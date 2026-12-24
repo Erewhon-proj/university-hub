@@ -1,0 +1,152 @@
+# AGENTS.md
+
+How this repository is organised and how work gets done in it. Contributors and AI agents follow the same rules, and every agent reads this file first.
+
+## Project
+
+University Hub is an open-source app that collects the public information of a university in one place: contacts, news, channels, subjects, exam dates and maps. It has a mobile app for Android and iOS, and a Python backend.
+
+The app is generic. It knows no university by name: what is specific to a university comes from the index and from that university's backend.
+
+Code, comments, commit messages, Pull Requests and documentation are in English. The interface is in Italian and English.
+
+This project is developed with the help of AI agents, under the rules in this file. A person reviews every change and is responsible for it.
+
+## Private context
+
+Decisions, priorities and open questions are in a private document of the team, titled "Agent context", in the team's issue tracker. Agents working for a team member read it before planning a ticket. If it cannot be reached, they stop and ask.
+
+Never copy its content into the repository, a commit, a Pull Request or a public issue. When a decision becomes a rule, write only the rule here.
+
+## Repository map
+
+Everything has one place. A change that needs a new top-level folder or a new kind of file updates this map in the same change.
+
+| Path | Holds | State |
+| --- | --- | --- |
+| `backend/` | Python backend (FastAPI) | Present |
+| `backend/openapi.json` | The API contract, generated | Present |
+| `index/` | One JSON file per university, and the generated `schema.json` | Planned |
+| `app/` | Expo app (React Native, TypeScript) | Planned |
+| `e2e/` | End-to-end tests with Playwright | Planned |
+| `docs/` | Project report | Planned |
+| `.github/workflows/` | Pipeline | Planned |
+| `.agents/skills/` | Workflow skills for agents | Present |
+| `.agents/plans/` | Ticket, requirements and plan files. Local only, never committed | Local |
+
+Inside `backend/src/hub_backend/`:
+
+| Folder | Holds |
+| --- | --- |
+| `api/` | HTTP routes. They convert input and output and call one service, with no logic |
+| `services/` | Application logic |
+| `collectors/` | One module per external source: download and parsing |
+| `repositories/` | Data access |
+| `models/` | Pydantic models |
+| `core/` | Settings and shared infrastructure |
+
+## Commands
+
+The backend needs [uv](https://docs.astral.sh/uv/), which also installs the right Python version. Run these from `backend/`.
+
+| Task | Command |
+| --- | --- |
+| Install the dependencies | `uv sync --locked` |
+| Run the server on port 8000 | `uv run uvicorn hub_backend.main:app --reload` |
+| Format | `uv run ruff format` |
+| Regenerate the API contract | `uv run python -m hub_backend.export_openapi` |
+
+**The checks** of the backend, all required before a commit is proposed:
+
+```bash
+uv sync --locked
+uv run ruff format --check
+uv run ruff check
+uv run mypy
+uv run pytest --cov
+```
+
+The minimum coverage is `fail_under` in `backend/pyproject.toml`, the only place where it is set. When a check fails, fix the cause. Never lower the threshold, silence a rule or skip a test.
+
+The commands of `app/` and `e2e/` are added here together with those folders. Install tools per project, never globally.
+
+## Architecture
+
+- **Dependencies point inwards.** Routes use services. Services depend on protocols (`typing.Protocol`) for repositories, collectors and the clock. `main.py` chooses the real implementations, tests pass fakes.
+- **One collector per source.** Parsing is a pure function from a page to Pydantic models. A page that yields no rows is an error, not an empty list.
+- **One contract.** The data format is written once, as Pydantic models. `backend/openapi.json`, `index/schema.json` and the TypeScript types of the app are generated from them, committed, and never edited by hand.
+- **Names.** snake_case in Python, camelCase in JSON. Every model of the API extends `ApiModel`, which converts between the two.
+- **Paths** start with `/v1/`, except `/health`.
+- **App.** Screens hold no logic: it lives in pure `.ts` modules. One module calls the network and one touches the local storage. Every library must work on Android, iOS and web.
+- **Sample data is always marked "demo".** A backend that does not answer is an error shown to the user, never a silent switch to sample data.
+
+## Data and privacy
+
+- Collect public information only. Contacts in the index are those published by the offices, never those of private people.
+- Grades and selected subjects stay on the user's device and never reach the backend.
+- Respect the `robots.txt` of each source and the delay it asks for.
+- No passwords, tokens, personal data or personal paths in the repository. Settings come from environment variables with the `HUB_` prefix.
+
+## Code style
+
+- Readability before compactness: explicit names, short functions, small files, no duplicated code.
+- Precise types on every parameter and return value. mypy and TypeScript run in strict mode.
+- Comments explain what the code does and why, never its history.
+
+## Tests
+
+| Test | Where |
+| --- | --- |
+| Backend unit tests | `backend/tests/unit/` |
+| HTTP API tests | `backend/tests/integration/` |
+| Recorded pages | `backend/tests/fixtures/` |
+| App unit tests (Jest) | Next to the module: `<module>.test.ts` |
+| End-to-end scenarios | `e2e/features/`, with Page Objects in `e2e/pages/` |
+
+- Unit tests follow Arrange, Act, Assert, marked by comments, and are parametrized when cases differ only in data.
+- No test reaches the internet. HTTP calls are mocked with respx.
+- End-to-end tests are Gherkin scenarios run against the web export of the app. They find elements by role, label or text, as a user would, and never wait for a fixed time.
+
+## Git
+
+- One ticket is one branch and one Pull Request, from an up-to-date `main`. Branch name: `<type>/<ticket-id>-<slug>`, for example `feat/ere-12-exam-dates`.
+- Commit messages follow [Conventional Commits 1.0.0](https://www.conventionalcommits.org/en/v1.0.0/).
+- Every change reaches `main` through a Pull Request approved by another member of the team.
+- **Agents never commit, push, open or merge a Pull Request unless the user asks for it in that moment.** They propose the branch name, the commit message and the Pull Request text.
+- Before proposing a commit, read the whole diff and remove debug prints, commented-out code and personal notes.
+
+## How agents work
+
+The user asks in plain words. The agent then:
+
+1. **Chooses** the lightest route below that fits the request.
+2. **Proposes** it in two or three lines: the route, the skills it will use and, when the choice is close, the lighter or heavier alternative. This is the only question about skills.
+3. **Runs** the route on a yes, without asking again before each skill. It stops only at the checkpoints (⏸) or when something blocks.
+4. **Closes** by reporting the result of the checks and what was not verified.
+
+| Route | When | Steps |
+| --- | --- | --- |
+| Answer | A question or an explanation | Answer, with no question about the route and no file changes |
+| Trivial | A typo, a rename, a configuration value | Edit → checks → `conventional-commit` ⏸ |
+| Small | One behaviour in one module, or a bug with a known cause | `fetch-ticket` if there is one → code and tests (`write-unit-test`) → checks → `fresh-eyes-review` → `conventional-commit` ⏸ |
+| Feature | Several modules or parts, a new source, a change to the contract or the database | `fetch-ticket` → `refine-ticket` ⏸ → `create-implementation-plan` ⏸ → `execute-plan-tasks` ⏸ after each task → checks → `self-review` → `handover` → `conventional-commit` ⏸ |
+
+At a checkpoint the agent stops and waits for the user: after the requirements, after the plan, after each task of a plan and before every commit. It also stops when a decision is open or a check fails twice for the same reason.
+
+Optional steps, proposed when they help:
+
+- `grill-me` when the idea is still unclear.
+- `harden-artifact` on the requirements or the plan of a risky change, in a fresh session.
+- `split-plan-tasks` when the plan does not fit one Pull Request.
+- `write-e2e-test` when a user flow is added or changed.
+- `prepare-prompt` when the work continues in a new session.
+
+The skills are in `.agents/skills/<name>/SKILL.md`. Outside a route, ask before running one the user did not name.
+
+## Definition of done
+
+- The requirements are met and every branch of the new logic has a test.
+- The checks pass locally.
+- Generated files are up to date, with only the intended changes.
+- Every review finding is fixed, or declined with a reason the user accepted.
+- This file is updated if a rule, a command or a place changed.
