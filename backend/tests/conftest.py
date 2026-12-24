@@ -2,6 +2,7 @@
 
 from collections.abc import Iterator
 from pathlib import Path
+from typing import Any
 
 import pytest
 from fastapi import FastAPI
@@ -34,3 +35,25 @@ def client(app: FastAPI) -> Iterator[TestClient]:
 def recorded_pages() -> Path:
     """Folder of the recorded pages of external sites."""
     return Path(__file__).parent / "fixtures"
+
+
+@pytest.fixture
+def university_data() -> dict[str, Any]:
+    """Smallest valid university, as read from its JSON file. Each test gets a new copy."""
+    return {
+        "id": "sample",
+        "name": {"it": "Università di Esempio"},
+        "shortName": "UNIES",
+        "city": "Esempio",
+        "language": "it",
+        "accent": {"light": "#112233", "dark": "#aabbcc"},
+        "info": {"address": "Via Roma 1", "website": "https://www.example.org"},
+        "departments": [
+            {
+                "id": "math",
+                "name": {"it": "Matematica"},
+                "shortName": "MAT",
+                "info": {"address": "Via Roma 2", "website": "https://math.example.org"},
+            }
+        ],
+    }
