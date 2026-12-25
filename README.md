@@ -15,7 +15,7 @@ Work in progress:
 | Part | State |
 | --- | --- |
 | `backend/` Python backend (FastAPI) | Scaffold with `/health` |
-| `app/` mobile app (Expo, React Native, TypeScript) | Planned |
+| `app/` mobile app (Expo, React Native, TypeScript) | Scaffold with one empty screen |
 | `index/` universities index | Catania and Torino, see [how to add one](index/README.md) |
 | `e2e/` end-to-end tests (Playwright) | Planned |
 
