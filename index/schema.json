@@ -1,0 +1,295 @@
+{
+  "$defs": {
+    "AccentColors": {
+      "additionalProperties": false,
+      "description": "Accent colour of a university in the two themes of the app.",
+      "properties": {
+        "light": {
+          "pattern": "^#[0-9a-fA-F]{6}$",
+          "title": "Light",
+          "type": "string"
+        },
+        "dark": {
+          "pattern": "^#[0-9a-fA-F]{6}$",
+          "title": "Dark",
+          "type": "string"
+        }
+      },
+      "required": [
+        "light",
+        "dark"
+      ],
+      "title": "AccentColors",
+      "type": "object"
+    },
+    "CourseLevel": {
+      "description": "Level of a degree course.",
+      "enum": [
+        "bachelor",
+        "master"
+      ],
+      "title": "CourseLevel",
+      "type": "string"
+    },
+    "DegreeCourse": {
+      "additionalProperties": false,
+      "description": "A degree course and its official page.",
+      "properties": {
+        "id": {
+          "pattern": "^[a-z0-9]+(-[a-z0-9]+)*$",
+          "title": "Id",
+          "type": "string"
+        },
+        "name": {
+          "additionalProperties": false,
+          "minProperties": 1,
+          "patternProperties": {
+            "^[a-z]{2}$": {
+              "minLength": 1,
+              "type": "string"
+            }
+          },
+          "title": "Name",
+          "type": "object"
+        },
+        "level": {
+          "$ref": "#/$defs/CourseLevel"
+        },
+        "website": {
+          "format": "uri",
+          "minLength": 1,
+          "pattern": "^https://",
+          "title": "Website",
+          "type": "string"
+        }
+      },
+      "required": [
+        "id",
+        "name",
+        "level",
+        "website"
+      ],
+      "title": "DegreeCourse",
+      "type": "object"
+    },
+    "Department": {
+      "additionalProperties": false,
+      "description": "A department and its degree courses.",
+      "properties": {
+        "id": {
+          "pattern": "^[a-z0-9]+(-[a-z0-9]+)*$",
+          "title": "Id",
+          "type": "string"
+        },
+        "name": {
+          "additionalProperties": false,
+          "minProperties": 1,
+          "patternProperties": {
+            "^[a-z]{2}$": {
+              "minLength": 1,
+              "type": "string"
+            }
+          },
+          "title": "Name",
+          "type": "object"
+        },
+        "shortName": {
+          "minLength": 1,
+          "title": "Shortname",
+          "type": "string"
+        },
+        "info": {
+          "$ref": "#/$defs/InfoSheet"
+        },
+        "degreeCourses": {
+          "items": {
+            "$ref": "#/$defs/DegreeCourse"
+          },
+          "title": "Degreecourses",
+          "type": "array"
+        }
+      },
+      "required": [
+        "id",
+        "name",
+        "shortName",
+        "info"
+      ],
+      "title": "Department",
+      "type": "object"
+    },
+    "InfoSheet": {
+      "additionalProperties": false,
+      "description": "Where a university or a department is, and how to reach it.",
+      "properties": {
+        "address": {
+          "minLength": 1,
+          "title": "Address",
+          "type": "string"
+        },
+        "website": {
+          "format": "uri",
+          "minLength": 1,
+          "pattern": "^https://",
+          "title": "Website",
+          "type": "string"
+        },
+        "studentOffice": {
+          "anyOf": [
+            {
+              "$ref": "#/$defs/StudentOffice"
+            },
+            {
+              "type": "null"
+            }
+          ],
+          "default": null
+        }
+      },
+      "required": [
+        "address",
+        "website"
+      ],
+      "title": "InfoSheet",
+      "type": "object"
+    },
+    "StudentOffice": {
+      "additionalProperties": false,
+      "description": "Public contacts of an office, never of a named person.",
+      "properties": {
+        "phones": {
+          "items": {
+            "pattern": "^\\+[0-9][0-9 ]{5,}$",
+            "type": "string"
+          },
+          "title": "Phones",
+          "type": "array"
+        },
+        "email": {
+          "anyOf": [
+            {
+              "format": "email",
+              "type": "string"
+            },
+            {
+              "type": "null"
+            }
+          ],
+          "default": null,
+          "title": "Email"
+        },
+        "openingHours": {
+          "anyOf": [
+            {
+              "additionalProperties": false,
+              "minProperties": 1,
+              "patternProperties": {
+                "^[a-z]{2}$": {
+                  "minLength": 1,
+                  "type": "string"
+                }
+              },
+              "type": "object"
+            },
+            {
+              "type": "null"
+            }
+          ],
+          "default": null,
+          "title": "Openinghours"
+        }
+      },
+      "title": "StudentOffice",
+      "type": "object"
+    }
+  },
+  "additionalProperties": false,
+  "description": "A university as written in its file, which may point to the JSON Schema.",
+  "properties": {
+    "id": {
+      "pattern": "^[a-z0-9]+(-[a-z0-9]+)*$",
+      "title": "Id",
+      "type": "string"
+    },
+    "name": {
+      "additionalProperties": false,
+      "minProperties": 1,
+      "patternProperties": {
+        "^[a-z]{2}$": {
+          "minLength": 1,
+          "type": "string"
+        }
+      },
+      "title": "Name",
+      "type": "object"
+    },
+    "shortName": {
+      "minLength": 1,
+      "title": "Shortname",
+      "type": "string"
+    },
+    "city": {
+      "minLength": 1,
+      "title": "City",
+      "type": "string"
+    },
+    "language": {
+      "pattern": "^[a-z]{2}$",
+      "title": "Language",
+      "type": "string"
+    },
+    "accent": {
+      "$ref": "#/$defs/AccentColors"
+    },
+    "info": {
+      "$ref": "#/$defs/InfoSheet"
+    },
+    "departments": {
+      "items": {
+        "$ref": "#/$defs/Department"
+      },
+      "minItems": 1,
+      "title": "Departments",
+      "type": "array"
+    },
+    "backend": {
+      "anyOf": [
+        {
+          "format": "uri",
+          "maxLength": 2083,
+          "minLength": 1,
+          "type": "string"
+        },
+        {
+          "type": "null"
+        }
+      ],
+      "default": null,
+      "title": "Backend"
+    },
+    "$schema": {
+      "anyOf": [
+        {
+          "type": "string"
+        },
+        {
+          "type": "null"
+        }
+      ],
+      "default": null,
+      "title": "$Schema"
+    }
+  },
+  "required": [
+    "id",
+    "name",
+    "shortName",
+    "city",
+    "language",
+    "accent",
+    "info",
+    "departments"
+  ],
+  "title": "UniversityFile",
+  "type": "object"
+}

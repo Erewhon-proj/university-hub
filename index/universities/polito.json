@@ -1,0 +1,39 @@
+{
+  "$schema": "../schema.json",
+  "id": "polito",
+  "name": { "it": "Politecnico di Torino" },
+  "shortName": "PoliTO",
+  "city": "Torino",
+  "language": "it",
+  "accent": { "light": "#1746b8", "dark": "#9bb8ff" },
+  "info": {
+    "address": "Corso Duca degli Abruzzi 24, 10129 Torino",
+    "website": "https://www.polito.it"
+  },
+  "departments": [
+    {
+      "id": "dauin",
+      "name": {
+        "it": "Dipartimento di Automatica e Informatica",
+        "en": "Department of Control and Computer Engineering"
+      },
+      "shortName": "DAUIN",
+      "info": {
+        "address": "Corso Castelfidardo 34D, 10129 Torino",
+        "website": "https://dauin.polito.it"
+      }
+    },
+    {
+      "id": "disma",
+      "name": {
+        "it": "Dipartimento di Scienze Matematiche \"G. L. Lagrange\"",
+        "en": "Department of Mathematical Sciences \"G. L. Lagrange\""
+      },
+      "shortName": "DISMA",
+      "info": {
+        "address": "Corso Duca degli Abruzzi 24, 10129 Torino",
+        "website": "https://www.disma.polito.it"
+      }
+    }
+  ]
+}

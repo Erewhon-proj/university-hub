@@ -1,0 +1,73 @@
+{
+  "$schema": "../schema.json",
+  "id": "unict",
+  "name": { "it": "Università di Catania", "en": "University of Catania" },
+  "shortName": "UNICT",
+  "city": "Catania",
+  "language": "it",
+  "accent": { "light": "#b3380c", "dark": "#ff9b73" },
+  "info": {
+    "address": "Piazza Università 2, 95131 Catania",
+    "website": "https://www.unict.it"
+  },
+  "departments": [
+    {
+      "id": "dmi",
+      "name": {
+        "it": "Dipartimento di Matematica e Informatica",
+        "en": "Department of Mathematics and Computer Science"
+      },
+      "shortName": "DMI",
+      "info": {
+        "address": "Via Santa Sofia 64, 95123 Catania",
+        "website": "https://www.dmi.unict.it",
+        "studentOffice": {
+          "phones": ["+39 095 7383091", "+39 095 7383092", "+39 095 7383093"],
+          "email": "dmi.didattica@unict.it"
+        }
+      },
+      "degreeCourses": [
+        {
+          "id": "l-31",
+          "name": { "it": "Informatica", "en": "Computer Science" },
+          "level": "bachelor",
+          "website": "https://www.dmi.unict.it/corsi/l-31"
+        },
+        {
+          "id": "l-35",
+          "name": { "it": "Matematica", "en": "Mathematics" },
+          "level": "bachelor",
+          "website": "https://www.dmi.unict.it/corsi/l-35"
+        },
+        {
+          "id": "lm-18",
+          "name": { "it": "Informatica", "en": "Computer Science" },
+          "level": "master",
+          "website": "https://www.dmi.unict.it/corsi/lm-18"
+        },
+        {
+          "id": "lm-40",
+          "name": { "it": "Matematica", "en": "Mathematics" },
+          "level": "master",
+          "website": "https://www.dmi.unict.it/corsi/lm-40"
+        }
+      ]
+    },
+    {
+      "id": "dieei",
+      "name": {
+        "it": "Dipartimento di Ingegneria Industriale, Elettrica, Elettronica e Informatica",
+        "en": "Department of Industrial, Electrical, Electronic and Computer Engineering"
+      },
+      "shortName": "DIEEI",
+      "info": {
+        "address": "Via Santa Sofia 64, 95123 Catania",
+        "website": "https://www.dieei.unict.it",
+        "studentOffice": {
+          "phones": ["+39 095 7382012", "+39 095 7382007"]
+        }
+      }
+    }
+  ],
+  "backend": "http://localhost:8000"
+}

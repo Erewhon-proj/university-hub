@@ -26,7 +26,7 @@ Everything has one place. A change that needs a new top-level folder or a new ki
 | --- | --- | --- |
 | `backend/` | Python backend (FastAPI) | Present |
 | `backend/openapi.json` | The API contract, generated | Present |
-| `index/` | One JSON file per university, and the generated `schema.json` | Planned |
+| `index/` | One JSON file per university, and the generated `schema.json` | Present |
 | `app/` | Expo app (React Native, TypeScript) | Planned |
 | `e2e/` | End-to-end tests with Playwright | Planned |
 | `docs/` | Project report | Planned |
@@ -55,6 +55,8 @@ The backend needs [uv](https://docs.astral.sh/uv/), which also installs the righ
 | Run the server on port 8000 | `uv run uvicorn hub_backend.main:app --reload` |
 | Format | `uv run ruff format` |
 | Regenerate the API contract | `uv run python -m hub_backend.export_openapi` |
+| Regenerate the schema of the index | `uv run python -m hub_backend.export_index_schema` |
+| Check the files of the index | `uv run python -m hub_backend.check_index` |
 
 **The checks** of the backend, all required before a commit is proposed:
 
