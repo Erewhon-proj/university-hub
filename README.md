@@ -1,0 +1,59 @@
+# University Hub
+
+University Hub is an open-source app that collects the public information of a university in
+one place: contacts, news, channels, subjects, exam dates and maps.
+
+The app is generic and knows no university by name. What is specific to a university comes from
+a shared index and from that university's own backend.
+
+It is a course project for Software Quality and Project Development (UNICT, 2026/27).
+
+## Status
+
+Work in progress. Only the backend scaffold exists so far:
+
+| Part | State |
+| --- | --- |
+| `backend/` Python backend (FastAPI) | Scaffold with `/health` |
+| `app/` mobile app (Expo, React Native, TypeScript) | Planned |
+| `index/` universities index | Planned |
+| `e2e/` end-to-end tests (Playwright) | Planned |
+
+The app will run on Android and iOS. The interface will be in Italian and English.
+
+## Try the backend
+
+You need [uv](https://docs.astral.sh/uv/), which also installs the right Python version.
+
+```bash
+cd backend
+uv sync --locked
+uv run uvicorn hub_backend.main:app --reload
+```
+
+The server listens on <http://localhost:8000>. Check it with
+<http://localhost:8000/health>, which answers `{"status": "ok"}`.
+
+## Run the checks
+
+From `backend/`:
+
+```bash
+uv run ruff format --check
+uv run ruff check
+uv run mypy
+uv run pytest --cov
+```
+
+## Contributing
+
+Rules, repository layout, commands and workflow are in [AGENTS.md](AGENTS.md). Contributors and
+AI agents follow the same rules, and a person reviews every change.
+
+## Licence
+
+University Hub is released under the [GNU General Public License v3.0](LICENSE).
+
+The workflow skills in `.agents/skills/` come from
+[agent-toolkit](https://github.com/eai-org/agent-toolkit) and keep their MIT licence, see
+`.agents/skills/LICENSE-agent-toolkit`.
