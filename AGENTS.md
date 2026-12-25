@@ -32,7 +32,7 @@ Everything has one place. A change that needs a new top-level folder or a new ki
 | `app/` | Expo app (React Native, TypeScript) | Planned |
 | `e2e/` | End-to-end tests with Playwright | Planned |
 | `docs/` | Project report | Planned |
-| `.github/workflows/` | Pipeline | Planned |
+| `.github/workflows/` | Pipeline: `lint.yml`, `test.yml` and `commits.yml` run on every Pull Request | Present |
 | `.agents/skills/` | Workflow skills for agents | Present |
 | `.agents/plans/` | Ticket, requirements and plan files. Local only, never committed | Local |
 

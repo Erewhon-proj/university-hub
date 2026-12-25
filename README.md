@@ -10,13 +10,13 @@ It is a course project for Software Quality and Project Development (UNICT, 2026
 
 ## Status
 
-Work in progress. Only the backend scaffold exists so far:
+Work in progress:
 
 | Part | State |
 | --- | --- |
 | `backend/` Python backend (FastAPI) | Scaffold with `/health` |
 | `app/` mobile app (Expo, React Native, TypeScript) | Planned |
-| `index/` universities index | Planned |
+| `index/` universities index | Catania and Torino, see [how to add one](index/README.md) |
 | `e2e/` end-to-end tests (Playwright) | Planned |
 
 The app will run on Android and iOS. The interface will be in Italian and English.
