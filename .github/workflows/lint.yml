@@ -1,0 +1,84 @@
+name: Lint
+
+on:
+  push:
+    branches: [main]
+  pull_request:
+    branches: [main]
+
+permissions:
+  contents: read
+
+concurrency:
+  group: ${{ github.workflow }}-${{ github.ref }}
+  cancel-in-progress: true
+
+jobs:
+  backend:
+    name: Backend (ruff, mypy)
+    runs-on: ubuntu-latest
+    defaults:
+      run:
+        working-directory: backend
+    steps:
+      - uses: actions/checkout@v7
+
+      # uv installs the Python version written in backend/.python-version.
+      # setup-uv has no major version tag, so the full version is needed.
+      - name: Set up uv
+        uses: astral-sh/setup-uv@v10.4.2
+
+      - name: Install dependencies
+        run: uv sync --locked
+
+      - name: Check formatting
+        run: uv run ruff format --check
+
+      # The next checks run even if one fails, so that a single run shows every problem.
+      - name: Run ruff
+        if: ${{ !cancelled() }}
+        run: uv run ruff check
+
+      - name: Check types
+        if: ${{ !cancelled() }}
+        run: uv run mypy
+
+  node:
+    name: ${{ matrix.part }} (Prettier, ESLint, TypeScript)
+    runs-on: ubuntu-latest
+    strategy:
+      fail-fast: false
+      matrix:
+        part: [app, e2e]
+    defaults:
+      run:
+        working-directory: ${{ matrix.part }}
+    env:
+      LOCK_FILE: ${{ matrix.part }}/package-lock.json
+    steps:
+      - uses: actions/checkout@v7
+
+      # Every step below is skipped until the part exists.
+      - name: Set up Node.js
+        if: hashFiles(env.LOCK_FILE) != ''
+        uses: actions/setup-node@v7
+        with:
+          node-version: 24
+          cache: npm
+          cache-dependency-path: ${{ env.LOCK_FILE }}
+
+      - name: Install dependencies
+        if: hashFiles(env.LOCK_FILE) != ''
+        run: npm ci
+
+      - name: Check formatting
+        if: hashFiles(env.LOCK_FILE) != ''
+        run: npm run format:check
+
+      - name: Run ESLint
+        if: ${{ !cancelled() && hashFiles(env.LOCK_FILE) != '' }}
+        run: npm run lint
+
+      - name: Check types
+        if: ${{ !cancelled() && hashFiles(env.LOCK_FILE) != '' }}
+        run: npm run typecheck
