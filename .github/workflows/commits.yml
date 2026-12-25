@@ -1,0 +1,43 @@
+name: Commits
+
+# Every change reaches main through a Pull Request, so checking its commits is enough.
+on:
+  pull_request:
+    branches: [main]
+
+permissions:
+  contents: read
+
+concurrency:
+  group: ${{ github.workflow }}-${{ github.ref }}
+  cancel-in-progress: true
+
+jobs:
+  commitlint:
+    name: Conventional Commits (commitlint)
+    runs-on: ubuntu-latest
+    steps:
+      - uses: actions/checkout@v7
+        with:
+          # The whole history is needed to find the commits of the Pull Request.
+          fetch-depth: 0
+
+      - name: Set up Node.js
+        uses: actions/setup-node@v7
+        with:
+          node-version: 24
+
+      # Installed in a temporary folder: the repository has no package.json at its root.
+      - name: Install commitlint
+        run: >
+          npm install --no-save --no-package-lock --prefix "$RUNNER_TEMP/commitlint"
+          @commitlint/cli@21.3.0 @commitlint/config-conventional@21.3.0
+
+      - name: Check commit messages
+        env:
+          FROM: ${{ github.event.pull_request.base.sha }}
+          TO: ${{ github.event.pull_request.head.sha }}
+        run: >
+          "$RUNNER_TEMP/commitlint/node_modules/.bin/commitlint"
+          --extends "$RUNNER_TEMP/commitlint/node_modules/@commitlint/config-conventional/lib/index.js"
+          --from "$FROM" --to "$TO" --verbose

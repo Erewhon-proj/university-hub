@@ -1,0 +1,72 @@
+name: Test
+
+on:
+  push:
+    branches: [main]
+  pull_request:
+    branches: [main]
+
+permissions:
+  contents: read
+
+concurrency:
+  group: ${{ github.workflow }}-${{ github.ref }}
+  cancel-in-progress: true
+
+jobs:
+  backend:
+    name: Backend (pytest, ${{ matrix.os }})
+    strategy:
+      # One failing system does not stop the others: it shows where the problem is.
+      fail-fast: false
+      matrix:
+        include:
+          - os: ubuntu-latest # x86
+          - os: ubuntu-24.04-arm # ARM
+          - os: windows-latest # x86
+          - os: macos-latest # ARM
+    runs-on: ${{ matrix.os }}
+    defaults:
+      run:
+        working-directory: backend
+    steps:
+      - uses: actions/checkout@v7
+
+      # uv installs the Python version written in backend/.python-version.
+      # setup-uv has no major version tag, so the full version is needed.
+      - name: Set up uv
+        uses: astral-sh/setup-uv@v10.4.2
+
+      - name: Install dependencies
+        run: uv sync --locked
+
+      # The minimum coverage is `fail_under` in backend/pyproject.toml, the only place to change it.
+      # These tests also fail on an invalid index and on generated files that are out of date.
+      - name: Run tests with coverage
+        run: uv run pytest --cov
+
+  app:
+    name: App (Jest)
+    runs-on: ubuntu-latest
+    defaults:
+      run:
+        working-directory: app
+    steps:
+      - uses: actions/checkout@v7
+
+      # Every step below is skipped until the app exists.
+      - name: Set up Node.js
+        if: hashFiles('app/package-lock.json') != ''
+        uses: actions/setup-node@v7
+        with:
+          node-version: 24
+          cache: npm
+          cache-dependency-path: app/package-lock.json
+
+      - name: Install dependencies
+        if: hashFiles('app/package-lock.json') != ''
+        run: npm ci
+
+      - name: Run tests with coverage
+        if: hashFiles('app/package-lock.json') != ''
+        run: npm test -- --coverage
