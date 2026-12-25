@@ -24,6 +24,8 @@ Everything has one place. A change that needs a new top-level folder or a new ki
 
 | Path | Holds | State |
 | --- | --- | --- |
+| `LICENSE` | GPL-3.0 licence text | Present |
+| `README.md` | What the project is and how to try it | Present |
 | `backend/` | Python backend (FastAPI) | Present |
 | `backend/openapi.json` | The API contract, generated | Present |
 | `index/` | One JSON file per university, and the generated `schema.json` | Planned |
