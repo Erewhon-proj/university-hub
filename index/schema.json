@@ -241,17 +241,6 @@
     "accent": {
       "$ref": "#/$defs/AccentColors"
     },
-    "info": {
-      "$ref": "#/$defs/InfoSheet"
-    },
-    "departments": {
-      "items": {
-        "$ref": "#/$defs/Department"
-      },
-      "minItems": 1,
-      "title": "Departments",
-      "type": "array"
-    },
     "backend": {
       "anyOf": [
         {
@@ -265,7 +254,19 @@
         }
       ],
       "default": null,
+      "description": "Address of the backend of the university. Without a path, the API returns it with a final slash: `http://localhost:8000/`.",
       "title": "Backend"
+    },
+    "info": {
+      "$ref": "#/$defs/InfoSheet"
+    },
+    "departments": {
+      "items": {
+        "$ref": "#/$defs/Department"
+      },
+      "minItems": 1,
+      "title": "Departments",
+      "type": "array"
     },
     "$schema": {
       "anyOf": [

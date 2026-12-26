@@ -16,6 +16,17 @@ class InvalidIndexError(Exception):
         self.problems = problems
 
 
+class IndexFileRepository:
+    """Gives the universities written in the files of the index."""
+
+    def __init__(self, folder: Path) -> None:
+        self._folder = folder
+
+    def load_all(self) -> list[University]:
+        """Read every file again at each call."""
+        return load_index(self._folder)
+
+
 def load_index(folder: Path) -> list[University]:
     """Read every university, sorted by file name.
 

@@ -1,5 +1,6 @@
 """Fixtures shared by every test."""
 
+import json
 from collections.abc import Iterator
 from pathlib import Path
 from typing import Any
@@ -13,9 +14,9 @@ from hub_backend.main import create_app
 
 
 @pytest.fixture
-def settings() -> Settings:
+def settings(index_folder: Path) -> Settings:
     """Settings for tests. Override this fixture in a test module to change them."""
-    return Settings(app_name="Test Hub")
+    return Settings(app_name="Test Hub", index_folder=index_folder)
 
 
 @pytest.fixture
@@ -57,3 +58,12 @@ def university_data() -> dict[str, Any]:
             }
         ],
     }
+
+
+@pytest.fixture
+def index_folder(tmp_path: Path, university_data: dict[str, Any]) -> Path:
+    """Index folder with one valid university."""
+    (tmp_path / "universities").mkdir()
+    file = tmp_path / "universities" / "sample.json"
+    file.write_text(json.dumps(university_data), encoding="utf-8")
+    return tmp_path
