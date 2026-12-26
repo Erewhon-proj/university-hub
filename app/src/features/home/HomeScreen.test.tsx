@@ -3,12 +3,12 @@ import { render, screen } from "@testing-library/react-native";
 import { HomeScreen } from "./HomeScreen";
 
 describe("HomeScreen", () => {
-  it("shows the name of the app", async () => {
+  it("shows its title as a header", async () => {
     // arrange
     await render(<HomeScreen />);
 
     // act
-    const title = screen.getByText("University Hub");
+    const title = screen.queryByRole("header", { name: "Home" });
 
     // assert
     expect(title).toBeTruthy();
