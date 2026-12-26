@@ -3,8 +3,11 @@
 from pathlib import Path
 
 import pytest
+from fastapi.testclient import TestClient
 
+from hub_backend.core.settings import Settings
 from hub_backend.export_index_schema import export_index_schema
+from hub_backend.main import create_app
 from hub_backend.models.index import University
 from hub_backend.repositories.index_files import load_index
 
@@ -58,3 +61,16 @@ def test_committed_schema_matches_the_models(tmp_path: Path) -> None:
     # assert
     committed = (INDEX_FOLDER / "schema.json").read_text(encoding="utf-8")
     assert output.read_text(encoding="utf-8") == committed
+
+
+def test_committed_index_is_served_with_both_universities() -> None:
+    # arrange
+    app = create_app(Settings(index_folder=INDEX_FOLDER))
+
+    # act
+    with TestClient(app) as client:
+        universities = client.get("/v1/universities").json()
+
+    # assert
+    backends = {university["id"]: university["backend"] for university in universities}
+    assert backends == {"polito": None, "unict": "http://localhost:8000/"}
