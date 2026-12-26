@@ -6,7 +6,7 @@ from typing import Any
 
 import pytest
 
-from hub_backend.repositories.index_files import InvalidIndexError, load_index
+from hub_backend.repositories.index_files import IndexFileRepository, InvalidIndexError, load_index
 
 
 def write_university(folder: Path, name: str, data: dict[str, Any]) -> None:
@@ -106,3 +106,14 @@ def test_load_index_reports_the_problems_of_every_file_together(
         "first.json: city: String should have at least 1 character",
         "second.json: name has no text in the main language 'en'",
     ]
+
+
+def test_index_file_repository_loads_the_universities_of_its_folder(index_folder: Path) -> None:
+    # arrange
+    repository = IndexFileRepository(index_folder)
+
+    # act
+    universities = repository.load_all()
+
+    # assert
+    assert [university.id for university in universities] == ["sample"]

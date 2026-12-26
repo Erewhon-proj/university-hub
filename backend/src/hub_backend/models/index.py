@@ -110,8 +110,8 @@ class AccentColors(IndexModel):
     dark: HexColor
 
 
-class University(IndexModel):
-    """A university: who it is and what it offers."""
+class UniversitySummary(IndexModel):
+    """The essential data of a university, enough to show it in a list."""
 
     id: Slug
     name: LocalizedText
@@ -119,10 +119,19 @@ class University(IndexModel):
     city: Text
     language: LanguageCode
     accent: AccentColors
+    # Without a backend the app shows sample data. Plain http is allowed for local networks.
+    backend: HttpUrl | None = Field(
+        default=None,
+        description="Address of the backend of the university. "
+        "Without a path, the API returns it with a final slash: `http://localhost:8000/`.",
+    )
+
+
+class University(UniversitySummary):
+    """A whole university: who it is and what it offers."""
+
     info: InfoSheet
     departments: Annotated[list[Department], Field(min_length=1)]
-    # Without a backend the app shows sample data. Plain http is allowed for local networks.
-    backend: HttpUrl | None = None
 
     @model_validator(mode="after")
     def check_unique_ids(self) -> Self:

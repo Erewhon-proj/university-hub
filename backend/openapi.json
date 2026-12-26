@@ -26,10 +26,235 @@
           }
         }
       }
+    },
+    "/v1/universities": {
+      "get": {
+        "tags": [
+          "universities"
+        ],
+        "summary": "List Universities",
+        "description": "List every university with its essential data.",
+        "operationId": "list_universities_v1_universities_get",
+        "responses": {
+          "200": {
+            "description": "Successful Response",
+            "content": {
+              "application/json": {
+                "schema": {
+                  "items": {
+                    "$ref": "#/components/schemas/UniversitySummary"
+                  },
+                  "type": "array",
+                  "title": "Response List Universities V1 Universities Get"
+                }
+              }
+            }
+          }
+        }
+      }
+    },
+    "/v1/universities/{university_id}": {
+      "get": {
+        "tags": [
+          "universities"
+        ],
+        "summary": "Read University",
+        "description": "Return one university with its departments, degree courses and contacts.",
+        "operationId": "read_university_v1_universities__university_id__get",
+        "parameters": [
+          {
+            "name": "university_id",
+            "in": "path",
+            "required": true,
+            "schema": {
+              "type": "string",
+              "title": "University Id"
+            }
+          }
+        ],
+        "responses": {
+          "200": {
+            "description": "Successful Response",
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/University"
+                }
+              }
+            }
+          },
+          "404": {
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/ErrorMessage"
+                }
+              }
+            },
+            "description": "Not Found"
+          },
+          "422": {
+            "description": "Validation Error",
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/HTTPValidationError"
+                }
+              }
+            }
+          }
+        }
+      }
     }
   },
   "components": {
     "schemas": {
+      "AccentColors": {
+        "properties": {
+          "light": {
+            "type": "string",
+            "pattern": "^#[0-9a-fA-F]{6}$",
+            "title": "Light"
+          },
+          "dark": {
+            "type": "string",
+            "pattern": "^#[0-9a-fA-F]{6}$",
+            "title": "Dark"
+          }
+        },
+        "additionalProperties": false,
+        "type": "object",
+        "required": [
+          "light",
+          "dark"
+        ],
+        "title": "AccentColors",
+        "description": "Accent colour of a university in the two themes of the app."
+      },
+      "CourseLevel": {
+        "type": "string",
+        "enum": [
+          "bachelor",
+          "master"
+        ],
+        "title": "CourseLevel",
+        "description": "Level of a degree course."
+      },
+      "DegreeCourse": {
+        "properties": {
+          "id": {
+            "type": "string",
+            "pattern": "^[a-z0-9]+(-[a-z0-9]+)*$",
+            "title": "Id"
+          },
+          "name": {
+            "patternProperties": {
+              "^[a-z]{2}$": {
+                "type": "string",
+                "minLength": 1
+              }
+            },
+            "additionalProperties": false,
+            "type": "object",
+            "minProperties": 1,
+            "title": "Name"
+          },
+          "level": {
+            "$ref": "#/components/schemas/CourseLevel"
+          },
+          "website": {
+            "type": "string",
+            "minLength": 1,
+            "pattern": "^https://",
+            "format": "uri",
+            "title": "Website"
+          }
+        },
+        "additionalProperties": false,
+        "type": "object",
+        "required": [
+          "id",
+          "name",
+          "level",
+          "website"
+        ],
+        "title": "DegreeCourse",
+        "description": "A degree course and its official page."
+      },
+      "Department": {
+        "properties": {
+          "id": {
+            "type": "string",
+            "pattern": "^[a-z0-9]+(-[a-z0-9]+)*$",
+            "title": "Id"
+          },
+          "name": {
+            "patternProperties": {
+              "^[a-z]{2}$": {
+                "type": "string",
+                "minLength": 1
+              }
+            },
+            "additionalProperties": false,
+            "type": "object",
+            "minProperties": 1,
+            "title": "Name"
+          },
+          "shortName": {
+            "type": "string",
+            "minLength": 1,
+            "title": "Shortname"
+          },
+          "info": {
+            "$ref": "#/components/schemas/InfoSheet"
+          },
+          "degreeCourses": {
+            "items": {
+              "$ref": "#/components/schemas/DegreeCourse"
+            },
+            "type": "array",
+            "title": "Degreecourses"
+          }
+        },
+        "additionalProperties": false,
+        "type": "object",
+        "required": [
+          "id",
+          "name",
+          "shortName",
+          "info",
+          "degreeCourses"
+        ],
+        "title": "Department",
+        "description": "A department and its degree courses."
+      },
+      "ErrorMessage": {
+        "properties": {
+          "detail": {
+            "type": "string",
+            "title": "Detail"
+          }
+        },
+        "type": "object",
+        "required": [
+          "detail"
+        ],
+        "title": "ErrorMessage",
+        "description": "Same shape FastAPI gives to an HTTPException."
+      },
+      "HTTPValidationError": {
+        "properties": {
+          "detail": {
+            "items": {
+              "$ref": "#/components/schemas/ValidationError"
+            },
+            "type": "array",
+            "title": "Detail"
+          }
+        },
+        "type": "object",
+        "title": "HTTPValidationError"
+      },
       "HealthStatus": {
         "properties": {
           "status": {
@@ -40,8 +265,285 @@
           }
         },
         "type": "object",
+        "required": [
+          "status"
+        ],
         "title": "HealthStatus",
         "description": "Answer of a running backend."
+      },
+      "InfoSheet": {
+        "properties": {
+          "address": {
+            "type": "string",
+            "minLength": 1,
+            "title": "Address"
+          },
+          "website": {
+            "type": "string",
+            "minLength": 1,
+            "pattern": "^https://",
+            "format": "uri",
+            "title": "Website"
+          },
+          "studentOffice": {
+            "anyOf": [
+              {
+                "$ref": "#/components/schemas/StudentOffice"
+              },
+              {
+                "type": "null"
+              }
+            ]
+          }
+        },
+        "additionalProperties": false,
+        "type": "object",
+        "required": [
+          "address",
+          "website",
+          "studentOffice"
+        ],
+        "title": "InfoSheet",
+        "description": "Where a university or a department is, and how to reach it."
+      },
+      "StudentOffice": {
+        "properties": {
+          "phones": {
+            "items": {
+              "type": "string",
+              "pattern": "^\\+[0-9][0-9 ]{5,}$"
+            },
+            "type": "array",
+            "title": "Phones"
+          },
+          "email": {
+            "anyOf": [
+              {
+                "type": "string",
+                "format": "email"
+              },
+              {
+                "type": "null"
+              }
+            ],
+            "title": "Email"
+          },
+          "openingHours": {
+            "anyOf": [
+              {
+                "patternProperties": {
+                  "^[a-z]{2}$": {
+                    "type": "string",
+                    "minLength": 1
+                  }
+                },
+                "additionalProperties": false,
+                "type": "object",
+                "minProperties": 1
+              },
+              {
+                "type": "null"
+              }
+            ],
+            "title": "Openinghours"
+          }
+        },
+        "additionalProperties": false,
+        "type": "object",
+        "required": [
+          "phones",
+          "email",
+          "openingHours"
+        ],
+        "title": "StudentOffice",
+        "description": "Public contacts of an office, never of a named person."
+      },
+      "University": {
+        "properties": {
+          "id": {
+            "type": "string",
+            "pattern": "^[a-z0-9]+(-[a-z0-9]+)*$",
+            "title": "Id"
+          },
+          "name": {
+            "patternProperties": {
+              "^[a-z]{2}$": {
+                "type": "string",
+                "minLength": 1
+              }
+            },
+            "additionalProperties": false,
+            "type": "object",
+            "minProperties": 1,
+            "title": "Name"
+          },
+          "shortName": {
+            "type": "string",
+            "minLength": 1,
+            "title": "Shortname"
+          },
+          "city": {
+            "type": "string",
+            "minLength": 1,
+            "title": "City"
+          },
+          "language": {
+            "type": "string",
+            "pattern": "^[a-z]{2}$",
+            "title": "Language"
+          },
+          "accent": {
+            "$ref": "#/components/schemas/AccentColors"
+          },
+          "backend": {
+            "anyOf": [
+              {
+                "type": "string",
+                "maxLength": 2083,
+                "minLength": 1,
+                "format": "uri"
+              },
+              {
+                "type": "null"
+              }
+            ],
+            "title": "Backend",
+            "description": "Address of the backend of the university. Without a path, the API returns it with a final slash: `http://localhost:8000/`."
+          },
+          "info": {
+            "$ref": "#/components/schemas/InfoSheet"
+          },
+          "departments": {
+            "items": {
+              "$ref": "#/components/schemas/Department"
+            },
+            "type": "array",
+            "minItems": 1,
+            "title": "Departments"
+          }
+        },
+        "additionalProperties": false,
+        "type": "object",
+        "required": [
+          "id",
+          "name",
+          "shortName",
+          "city",
+          "language",
+          "accent",
+          "backend",
+          "info",
+          "departments"
+        ],
+        "title": "University",
+        "description": "A whole university: who it is and what it offers."
+      },
+      "UniversitySummary": {
+        "properties": {
+          "id": {
+            "type": "string",
+            "pattern": "^[a-z0-9]+(-[a-z0-9]+)*$",
+            "title": "Id"
+          },
+          "name": {
+            "patternProperties": {
+              "^[a-z]{2}$": {
+                "type": "string",
+                "minLength": 1
+              }
+            },
+            "additionalProperties": false,
+            "type": "object",
+            "minProperties": 1,
+            "title": "Name"
+          },
+          "shortName": {
+            "type": "string",
+            "minLength": 1,
+            "title": "Shortname"
+          },
+          "city": {
+            "type": "string",
+            "minLength": 1,
+            "title": "City"
+          },
+          "language": {
+            "type": "string",
+            "pattern": "^[a-z]{2}$",
+            "title": "Language"
+          },
+          "accent": {
+            "$ref": "#/components/schemas/AccentColors"
+          },
+          "backend": {
+            "anyOf": [
+              {
+                "type": "string",
+                "maxLength": 2083,
+                "minLength": 1,
+                "format": "uri"
+              },
+              {
+                "type": "null"
+              }
+            ],
+            "title": "Backend",
+            "description": "Address of the backend of the university. Without a path, the API returns it with a final slash: `http://localhost:8000/`."
+          }
+        },
+        "additionalProperties": false,
+        "type": "object",
+        "required": [
+          "id",
+          "name",
+          "shortName",
+          "city",
+          "language",
+          "accent",
+          "backend"
+        ],
+        "title": "UniversitySummary",
+        "description": "The essential data of a university, enough to show it in a list."
+      },
+      "ValidationError": {
+        "properties": {
+          "loc": {
+            "items": {
+              "anyOf": [
+                {
+                  "type": "string"
+                },
+                {
+                  "type": "integer"
+                }
+              ]
+            },
+            "type": "array",
+            "title": "Location"
+          },
+          "msg": {
+            "type": "string",
+            "title": "Message"
+          },
+          "type": {
+            "type": "string",
+            "title": "Error Type"
+          },
+          "input": {
+            "title": "Input"
+          },
+          "ctx": {
+            "type": "object",
+            "title": "Context"
+          }
+        },
+        "type": "object",
+        "required": [
+          "loc",
+          "msg",
+          "type"
+        ],
+        "title": "ValidationError"
       }
     }
   }

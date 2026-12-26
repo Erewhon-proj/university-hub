@@ -14,7 +14,7 @@ Work in progress:
 
 | Part | State |
 | --- | --- |
-| `backend/` Python backend (FastAPI) | Scaffold with `/health` |
+| `backend/` Python backend (FastAPI) | Serves the universities of the index |
 | `app/` mobile app (Expo, React Native, TypeScript) | Scaffold with one empty screen |
 | `index/` universities index | Catania and Torino, see [how to add one](index/README.md) |
 | `e2e/` end-to-end tests (Playwright) | Planned |
@@ -31,8 +31,18 @@ uv sync --locked
 uv run uvicorn hub_backend.main:app --reload
 ```
 
-The server listens on <http://localhost:8000>. Check it with
-<http://localhost:8000/health>, which answers `{"status": "ok"}`.
+The server listens on <http://localhost:8000>:
+
+| Address | Answer |
+| --- | --- |
+| <http://localhost:8000/health> | `{"status": "ok"}` |
+| <http://localhost:8000/v1/universities> | Every university, with its essential data |
+| <http://localhost:8000/v1/universities/unict> | One university, with departments, courses and contacts |
+| <http://localhost:8000/docs> | Interactive documentation of the API |
+
+The backend reads the index once, when it starts: restart it after a change to a file. If a file
+is not valid, the backend does not start and lists every problem. To read the index from another
+folder, set the environment variable `HUB_INDEX_FOLDER`.
 
 ## Run the checks
 

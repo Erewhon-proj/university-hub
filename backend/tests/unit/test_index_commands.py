@@ -2,21 +2,11 @@
 
 import json
 from pathlib import Path
-from typing import Any
 
 import pytest
 
 from hub_backend.check_index import check_index
 from hub_backend.export_index_schema import export_index_schema
-
-
-@pytest.fixture
-def index_folder(tmp_path: Path, university_data: dict[str, Any]) -> Path:
-    """Index folder with one valid university."""
-    (tmp_path / "universities").mkdir()
-    file = tmp_path / "universities" / "sample.json"
-    file.write_text(json.dumps(university_data), encoding="utf-8")
-    return tmp_path
 
 
 def test_export_index_schema_writes_the_names_used_in_the_files(tmp_path: Path) -> None:
@@ -71,3 +61,18 @@ def test_check_index_with_an_invalid_index_prints_the_problem_and_returns_one(
     # assert
     assert exit_code == 1
     assert capsys.readouterr().err.startswith("broken.json: Invalid JSON")
+
+
+def test_check_index_without_a_folder_checks_the_one_in_the_settings(
+    tmp_path: Path, monkeypatch: pytest.MonkeyPatch, capsys: pytest.CaptureFixture[str]
+) -> None:
+    # arrange
+    empty_folder = tmp_path / "empty"
+    monkeypatch.setenv("HUB_INDEX_FOLDER", str(empty_folder))
+
+    # act
+    exit_code = check_index()
+
+    # assert
+    assert exit_code == 1
+    assert str(empty_folder) in capsys.readouterr().err
