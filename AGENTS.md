@@ -70,7 +70,7 @@ uv run mypy
 uv run pytest --cov
 ```
 
-The minimum coverage is `fail_under` in `backend/pyproject.toml`, the only place where it is set. When a check fails, fix the cause. Never lower the threshold, silence a rule or skip a test.
+The minimum coverage of the backend is `fail_under` in `backend/pyproject.toml`. The minimum of the app is `coverageThreshold` in the `jest` section of `app/package.json`, for lines and branches of the code in `app/src/`. Each is the only place where its threshold is set, so the same check runs locally and in the pipeline. When a check fails, fix the cause. Never lower a threshold, silence a rule or skip a test.
 
 The app needs Node.js 22.13 or later (24 is used) and npm. Run these from `app/`.
 
