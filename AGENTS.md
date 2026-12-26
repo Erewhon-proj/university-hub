@@ -56,7 +56,7 @@ The backend needs [uv](https://docs.astral.sh/uv/), which also installs the righ
 | Install the dependencies | `uv sync --locked` |
 | Run the server on port 8000 | `uv run uvicorn hub_backend.main:app --reload` |
 | Format | `uv run ruff format` |
-| Regenerate the API contract | `uv run python -m hub_backend.export_openapi` |
+| Regenerate the API contract, then the API types of the app with `npm run api:generate` in `app/` | `uv run python -m hub_backend.export_openapi` |
 | Regenerate the schema of the index | `uv run python -m hub_backend.export_index_schema` |
 | Check the files of the index | `uv run python -m hub_backend.check_index` |
 
@@ -82,6 +82,8 @@ The app needs Node.js 22.13 or later (24 is used) and npm. Run these from `app/`
 | Check the formatting | `npm run format:check` |
 | Lint | `npm run lint` |
 | Type check | `npm run typecheck` |
+| Regenerate the API types from `backend/openapi.json` | `npm run api:generate` |
+| Check that the API types are up to date | `npm run api:check` |
 | Unit tests with coverage | `npm test -- --coverage` |
 | Web export for the E2E tests (writes `app/dist/`) | `npx expo export --platform web` |
 | Compile the Android, iOS and web bundles | `npx expo export --platform all` |
@@ -93,6 +95,7 @@ npm ci
 npm run format:check
 npm run lint
 npm run typecheck
+npm run api:check
 npm test -- --coverage
 ```
 

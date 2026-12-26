@@ -82,3 +82,8 @@ jobs:
       - name: Check types
         if: ${{ !cancelled() && hashFiles(env.LOCK_FILE) != '' }}
         run: npm run typecheck
+
+      # The API types of the app are generated from backend/openapi.json and must match the committed copy.
+      - name: Check the generated API types
+        if: ${{ !cancelled() && matrix.part == 'app' && hashFiles(env.LOCK_FILE) != '' }}
+        run: npm run api:check
