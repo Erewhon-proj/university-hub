@@ -11,6 +11,10 @@ htmlcov/
 
 # Node
 node_modules/
+.expo/
+dist/
+coverage/
+expo-env.d.ts
 
 # OS
 .DS_Store

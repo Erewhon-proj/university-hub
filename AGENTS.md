@@ -29,7 +29,7 @@ Everything has one place. A change that needs a new top-level folder or a new ki
 | `backend/` | Python backend (FastAPI) | Present |
 | `backend/openapi.json` | The API contract, generated | Present |
 | `index/` | One JSON file per university, and the generated `schema.json` | Present |
-| `app/` | Expo app (React Native, TypeScript) | Planned |
+| `app/` | Expo app (React Native, TypeScript) | Present |
 | `e2e/` | End-to-end tests with Playwright | Planned |
 | `docs/` | Project report | Planned |
 | `.github/workflows/` | Pipeline: `lint.yml`, `test.yml` and `commits.yml` run on every Pull Request | Present |
@@ -72,7 +72,31 @@ uv run pytest --cov
 
 The minimum coverage is `fail_under` in `backend/pyproject.toml`, the only place where it is set. When a check fails, fix the cause. Never lower the threshold, silence a rule or skip a test.
 
-The commands of `app/` and `e2e/` are added here together with those folders. Install tools per project, never globally.
+The app needs Node.js 22.13 or later (24 is used) and npm. Run these from `app/`.
+
+| Task | Command |
+| --- | --- |
+| Install the dependencies | `npm ci` |
+| Start the app | `npx expo start` |
+| Format | `npm run format` |
+| Check the formatting | `npm run format:check` |
+| Lint | `npm run lint` |
+| Type check | `npm run typecheck` |
+| Unit tests with coverage | `npm test -- --coverage` |
+| Web export for the E2E tests (writes `app/dist/`) | `npx expo export --platform web` |
+| Compile the Android, iOS and web bundles | `npx expo export --platform all` |
+
+**The checks** of the app, all required before a commit is proposed:
+
+```bash
+npm ci
+npm run format:check
+npm run lint
+npm run typecheck
+npm test -- --coverage
+```
+
+The commands of `e2e/` are added here together with that folder. Install tools per project, never globally.
 
 ## Architecture
 
@@ -104,7 +128,7 @@ The commands of `app/` and `e2e/` are added here together with those folders. In
 | Backend unit tests | `backend/tests/unit/` |
 | HTTP API tests | `backend/tests/integration/` |
 | Recorded pages | `backend/tests/fixtures/` |
-| App unit tests (Jest) | Next to the module: `<module>.test.ts` |
+| App unit tests (Jest) | Next to the module: `<module>.test.ts` or `<module>.test.tsx`. Never in `app/app/`, where every file is a route |
 | End-to-end scenarios | `e2e/features/`, with Page Objects in `e2e/pages/` |
 
 - Unit tests follow Arrange, Act, Assert, marked by comments, and are parametrized when cases differ only in data.
