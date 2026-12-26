@@ -24,10 +24,114 @@ export interface paths {
         patch?: never;
         trace?: never;
     };
+    "/v1/universities": {
+        parameters: {
+            query?: never;
+            header?: never;
+            path?: never;
+            cookie?: never;
+        };
+        /**
+         * List Universities
+         * @description List every university with its essential data.
+         */
+        get: operations["list_universities_v1_universities_get"];
+        put?: never;
+        post?: never;
+        delete?: never;
+        options?: never;
+        head?: never;
+        patch?: never;
+        trace?: never;
+    };
+    "/v1/universities/{university_id}": {
+        parameters: {
+            query?: never;
+            header?: never;
+            path?: never;
+            cookie?: never;
+        };
+        /**
+         * Read University
+         * @description Return one university with its departments, degree courses and contacts.
+         */
+        get: operations["read_university_v1_universities__university_id__get"];
+        put?: never;
+        post?: never;
+        delete?: never;
+        options?: never;
+        head?: never;
+        patch?: never;
+        trace?: never;
+    };
 }
 export type webhooks = Record<string, never>;
 export interface components {
     schemas: {
+        /**
+         * AccentColors
+         * @description Accent colour of a university in the two themes of the app.
+         */
+        AccentColors: {
+            /** Light */
+            light: string;
+            /** Dark */
+            dark: string;
+        };
+        /**
+         * CourseLevel
+         * @description Level of a degree course.
+         * @enum {string}
+         */
+        CourseLevel: "bachelor" | "master";
+        /**
+         * DegreeCourse
+         * @description A degree course and its official page.
+         */
+        DegreeCourse: {
+            /** Id */
+            id: string;
+            /** Name */
+            name: {
+                [key: string]: string;
+            };
+            level: components["schemas"]["CourseLevel"];
+            /**
+             * Website
+             * Format: uri
+             */
+            website: string;
+        };
+        /**
+         * Department
+         * @description A department and its degree courses.
+         */
+        Department: {
+            /** Id */
+            id: string;
+            /** Name */
+            name: {
+                [key: string]: string;
+            };
+            /** Shortname */
+            shortName: string;
+            info: components["schemas"]["InfoSheet"];
+            /** Degreecourses */
+            degreeCourses: components["schemas"]["DegreeCourse"][];
+        };
+        /**
+         * ErrorMessage
+         * @description Same shape FastAPI gives to an HTTPException.
+         */
+        ErrorMessage: {
+            /** Detail */
+            detail: string;
+        };
+        /** HTTPValidationError */
+        HTTPValidationError: {
+            /** Detail */
+            detail?: components["schemas"]["ValidationError"][];
+        };
         /**
          * HealthStatus
          * @description Answer of a running backend.
@@ -39,6 +143,98 @@ export interface components {
              * @constant
              */
             status: "ok";
+        };
+        /**
+         * InfoSheet
+         * @description Where a university or a department is, and how to reach it.
+         */
+        InfoSheet: {
+            /** Address */
+            address: string;
+            /**
+             * Website
+             * Format: uri
+             */
+            website: string;
+            studentOffice: components["schemas"]["StudentOffice"] | null;
+        };
+        /**
+         * StudentOffice
+         * @description Public contacts of an office, never of a named person.
+         */
+        StudentOffice: {
+            /** Phones */
+            phones: string[];
+            /** Email */
+            email: string | null;
+            /** Openinghours */
+            openingHours: {
+                [key: string]: string;
+            } | null;
+        };
+        /**
+         * University
+         * @description A whole university: who it is and what it offers.
+         */
+        University: {
+            /** Id */
+            id: string;
+            /** Name */
+            name: {
+                [key: string]: string;
+            };
+            /** Shortname */
+            shortName: string;
+            /** City */
+            city: string;
+            /** Language */
+            language: string;
+            accent: components["schemas"]["AccentColors"];
+            /**
+             * Backend
+             * @description Address of the backend of the university. Without a path, the API returns it with a final slash: `http://localhost:8000/`.
+             */
+            backend: string | null;
+            info: components["schemas"]["InfoSheet"];
+            /** Departments */
+            departments: components["schemas"]["Department"][];
+        };
+        /**
+         * UniversitySummary
+         * @description The essential data of a university, enough to show it in a list.
+         */
+        UniversitySummary: {
+            /** Id */
+            id: string;
+            /** Name */
+            name: {
+                [key: string]: string;
+            };
+            /** Shortname */
+            shortName: string;
+            /** City */
+            city: string;
+            /** Language */
+            language: string;
+            accent: components["schemas"]["AccentColors"];
+            /**
+             * Backend
+             * @description Address of the backend of the university. Without a path, the API returns it with a final slash: `http://localhost:8000/`.
+             */
+            backend: string | null;
+        };
+        /** ValidationError */
+        ValidationError: {
+            /** Location */
+            loc: (string | number)[];
+            /** Message */
+            msg: string;
+            /** Error Type */
+            type: string;
+            /** Input */
+            input?: unknown;
+            /** Context */
+            ctx?: Record<string, never>;
         };
     };
     responses: never;
@@ -65,6 +261,66 @@ export interface operations {
                 };
                 content: {
                     "application/json": components["schemas"]["HealthStatus"];
+                };
+            };
+        };
+    };
+    list_universities_v1_universities_get: {
+        parameters: {
+            query?: never;
+            header?: never;
+            path?: never;
+            cookie?: never;
+        };
+        requestBody?: never;
+        responses: {
+            /** @description Successful Response */
+            200: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content: {
+                    "application/json": components["schemas"]["UniversitySummary"][];
+                };
+            };
+        };
+    };
+    read_university_v1_universities__university_id__get: {
+        parameters: {
+            query?: never;
+            header?: never;
+            path: {
+                university_id: string;
+            };
+            cookie?: never;
+        };
+        requestBody?: never;
+        responses: {
+            /** @description Successful Response */
+            200: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content: {
+                    "application/json": components["schemas"]["University"];
+                };
+            };
+            /** @description Not Found */
+            404: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content: {
+                    "application/json": components["schemas"]["ErrorMessage"];
+                };
+            };
+            /** @description Validation Error */
+            422: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content: {
+                    "application/json": components["schemas"]["HTTPValidationError"];
                 };
             };
         };
