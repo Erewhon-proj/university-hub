@@ -5,6 +5,7 @@ from pathlib import Path
 import pytest
 from fastapi.testclient import TestClient
 
+from hub_backend.collectors.dmi_subjects import DMI_COURSE_IDS
 from hub_backend.core.settings import Settings
 from hub_backend.export_index_schema import export_index_schema
 from hub_backend.main import create_app
@@ -49,6 +50,19 @@ def test_committed_dmi_lists_its_four_degree_courses(universities: dict[str, Uni
 
     # assert
     assert course_ids == ["l-31", "l-35", "lm-18", "lm-40"]
+
+
+def test_backend_serves_the_subjects_of_every_dmi_course(
+    universities: dict[str, University],
+) -> None:
+    # arrange
+    departments = {department.id: department for department in universities["unict"].departments}
+
+    # act
+    course_ids = [course.id for course in departments["dmi"].degree_courses]
+
+    # assert
+    assert sorted(DMI_COURSE_IDS) == sorted(course_ids)
 
 
 def test_committed_schema_matches_the_models(tmp_path: Path) -> None:

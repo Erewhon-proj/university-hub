@@ -105,6 +105,69 @@
           }
         }
       }
+    },
+    "/v1/degree-courses/{course_id}/subjects": {
+      "get": {
+        "tags": [
+          "subjects"
+        ],
+        "summary": "List Subjects",
+        "description": "List the subjects of a degree course in the current academic year.\n\n`collectedAt` says when they were read from the site of the university. It can be old when the\nsite does not answer.",
+        "operationId": "list_subjects_v1_degree_courses__course_id__subjects_get",
+        "parameters": [
+          {
+            "name": "course_id",
+            "in": "path",
+            "required": true,
+            "schema": {
+              "type": "string",
+              "title": "Course Id"
+            }
+          }
+        ],
+        "responses": {
+          "200": {
+            "description": "Successful Response",
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/SubjectCatalogue"
+                }
+              }
+            }
+          },
+          "404": {
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/ErrorMessage"
+                }
+              }
+            },
+            "description": "Not Found"
+          },
+          "502": {
+            "description": "The site of the university gave no usable data",
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/ErrorMessage"
+                }
+              }
+            }
+          },
+          "422": {
+            "description": "Validation Error",
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/HTTPValidationError"
+                }
+              }
+            }
+          }
+        }
+      }
     }
   },
   "components": {
@@ -306,6 +369,16 @@
         "title": "InfoSheet",
         "description": "Where a university or a department is, and how to reach it."
       },
+      "Semester": {
+        "type": "string",
+        "enum": [
+          "first",
+          "second",
+          "fullYear"
+        ],
+        "title": "Semester",
+        "description": "Part of the academic year in which a subject is taught."
+      },
       "StudentOffice": {
         "properties": {
           "phones": {
@@ -357,6 +430,70 @@
         ],
         "title": "StudentOffice",
         "description": "Public contacts of an office, never of a named person."
+      },
+      "Subject": {
+        "properties": {
+          "code": {
+            "type": "string",
+            "title": "Code"
+          },
+          "name": {
+            "type": "string",
+            "title": "Name"
+          },
+          "credits": {
+            "type": "integer",
+            "title": "Credits"
+          },
+          "years": {
+            "items": {
+              "type": "integer"
+            },
+            "type": "array",
+            "title": "Years"
+          },
+          "semester": {
+            "$ref": "#/components/schemas/Semester"
+          }
+        },
+        "type": "object",
+        "required": [
+          "code",
+          "name",
+          "credits",
+          "years",
+          "semester"
+        ],
+        "title": "Subject",
+        "description": "A subject, listed once even when it has several groups of students."
+      },
+      "SubjectCatalogue": {
+        "properties": {
+          "academicYear": {
+            "type": "string",
+            "title": "Academicyear"
+          },
+          "subjects": {
+            "items": {
+              "$ref": "#/components/schemas/Subject"
+            },
+            "type": "array",
+            "title": "Subjects"
+          },
+          "collectedAt": {
+            "type": "string",
+            "format": "date-time",
+            "title": "Collectedat"
+          }
+        },
+        "type": "object",
+        "required": [
+          "academicYear",
+          "subjects",
+          "collectedAt"
+        ],
+        "title": "SubjectCatalogue",
+        "description": "Subjects of a degree course, with the moment they were read from the source."
       },
       "University": {
         "properties": {
