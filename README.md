@@ -17,7 +17,7 @@ Work in progress:
 | `backend/` Python backend (FastAPI) | Serves the universities of the index |
 | `app/` mobile app (Expo, React Native, TypeScript) | Shell with five empty tabs, light and dark themes |
 | `index/` universities index | Catania and Torino, see [how to add one](index/README.md) |
-| `e2e/` end-to-end tests (Playwright) | Planned |
+| `e2e/` end-to-end tests (Playwright) | Tab bar on desktop, phone and tablet |
 
 The app will run on Android and iOS. The interface will be in Italian and English.
 
@@ -73,6 +73,27 @@ uv run ruff check
 uv run mypy
 uv run pytest --cov
 ```
+
+## Run the end-to-end tests
+
+They open the web version of the app in Chromium, on a desktop, a phone and a tablet screen. You
+need Node.js 22.13 or later. First export the app, from `app/`:
+
+```bash
+npm ci
+npx expo export --platform web
+```
+
+Then run the tests, from `e2e/`:
+
+```bash
+npm ci
+npx playwright install chromium
+npm run e2e
+```
+
+After a change to the app, export it again before running the tests. `npx playwright show-report`
+opens the report of the last run.
 
 ## Contributing
 

@@ -33,9 +33,9 @@ Everything has one place. A change that needs a new top-level folder or a new ki
 | `.dockerignore` | What may enter the Docker build: an allow-list | Present |
 | `index/` | One JSON file per university, and the generated `schema.json` | Present |
 | `app/` | Expo app (React Native, TypeScript) | Present |
-| `e2e/` | End-to-end tests with Playwright | Planned |
+| `e2e/` | End-to-end tests with Playwright | Present |
 | `docs/` | Project report | Planned |
-| `.github/workflows/` | Pipeline: `lint.yml`, `test.yml` and `commits.yml` run on every Pull Request; `docker.yml` builds the backend image on Pull Requests that change it and publishes it to ghcr.io from `main` | Present |
+| `.github/workflows/` | Pipeline: `lint.yml`, `test.yml`, `e2e.yml` and `commits.yml` run on every Pull Request; `docker.yml` builds the backend image on Pull Requests that change it and publishes it to ghcr.io from `main` | Present |
 | `.agents/skills/` | Workflow skills for agents | Present |
 | `.agents/plans/` | Ticket, requirements and plan files. Local only, never committed | Local |
 
@@ -109,7 +109,33 @@ npm run api:check
 npm test -- --coverage
 ```
 
-The commands of `e2e/` are added here together with that folder. Install tools per project, never globally.
+The end-to-end tests need Node.js as well. Run these from `e2e/`.
+
+| Task | Command |
+| --- | --- |
+| Install the dependencies | `npm ci` |
+| Download the browser, the first time and after an update of Playwright | `npx playwright install chromium` |
+| Format | `npm run format` |
+| Check the formatting | `npm run format:check` |
+| Lint | `npm run lint` |
+| Type check | `npm run typecheck` |
+| Run the scenarios on desktop, phone and tablet | `npm run e2e` |
+| Open the report of the last run | `npx playwright show-report` |
+
+`npm run e2e` starts its own server on port 8082 and tests the web export already in `app/dist/`. After a change to the app, export it again first.
+
+**The checks** of the end-to-end tests, required before a commit is proposed when `e2e/`, a screen or a user flow changes:
+
+```bash
+npm ci
+npm run format:check
+npm run lint
+npm run typecheck
+(cd ../app && npm ci && npx expo export --platform web)
+npm run e2e
+```
+
+Install tools per project, never globally.
 
 ## Architecture
 
@@ -147,6 +173,7 @@ The commands of `e2e/` are added here together with that folder. Install tools p
 - Unit tests follow Arrange, Act, Assert, marked by comments, and are parametrized when cases differ only in data.
 - No test reaches the internet. HTTP calls are mocked with respx.
 - End-to-end tests are Gherkin scenarios run against the web export of the app. They find elements by role, label or text, as a user would, and never wait for a fixed time.
+- An end-to-end scenario that needs the backend adds a second entry to `webServer` in `e2e/playwright.config.ts`. It starts the backend on port 8000 with `HUB_INDEX_FOLDER` set to a fixed index inside `e2e/`. The tests never use live sites.
 
 ## Git
 

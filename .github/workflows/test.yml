@@ -54,9 +54,7 @@ jobs:
     steps:
       - uses: actions/checkout@v7
 
-      # Every step below is skipped until the app exists.
       - name: Set up Node.js
-        if: hashFiles('app/package-lock.json') != ''
         uses: actions/setup-node@v7
         with:
           node-version: 24
@@ -64,9 +62,7 @@ jobs:
           cache-dependency-path: app/package-lock.json
 
       - name: Install dependencies
-        if: hashFiles('app/package-lock.json') != ''
         run: npm ci
 
       - name: Run tests with coverage
-        if: hashFiles('app/package-lock.json') != ''
         run: npm test -- --coverage
