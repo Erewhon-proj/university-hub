@@ -15,7 +15,7 @@ Work in progress:
 | Part | State |
 | --- | --- |
 | `backend/` Python backend (FastAPI) | Serves the universities of the index |
-| `app/` mobile app (Expo, React Native, TypeScript) | Scaffold with one empty screen |
+| `app/` mobile app (Expo, React Native, TypeScript) | Shell with five empty tabs, light and dark themes |
 | `index/` universities index | Catania and Torino, see [how to add one](index/README.md) |
 | `e2e/` end-to-end tests (Playwright) | Planned |
 

@@ -1,9 +1,6 @@
-import { Text, View } from "react-native";
+import { texts } from "../../texts";
+import { Screen } from "../../ui/Screen";
 
 export function HomeScreen() {
-  return (
-    <View>
-      <Text>University Hub</Text>
-    </View>
-  );
+  return <Screen title={texts.tabs.home} />;
 }
