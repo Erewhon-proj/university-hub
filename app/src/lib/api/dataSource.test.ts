@@ -57,6 +57,25 @@ describe("fetchFromBackend", () => {
     // assert
     await expect(loading).resolves.toEqual({ source: "error" });
   });
+
+  it("waits for the limit the call gives, not the default one", async () => {
+    // arrange
+    jest.useFakeTimers();
+    const longerLimit = 2 * REQUEST_TIMEOUT_MS;
+    let result: unknown = "pending";
+    void fetchFromBackend("http://hub.test", readHealth, neverAnswering(), longerLimit).then(
+      (value) => (result = value),
+    );
+
+    // act
+    await jest.advanceTimersByTimeAsync(REQUEST_TIMEOUT_MS);
+    const afterDefaultLimit = result;
+    await jest.advanceTimersByTimeAsync(longerLimit - REQUEST_TIMEOUT_MS);
+
+    // assert
+    expect(afterDefaultLimit).toBe("pending");
+    expect(result).toEqual({ source: "error" });
+  });
 });
 
 describe("loadCommunityData", () => {
