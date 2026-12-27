@@ -2,6 +2,7 @@ import { render, screen } from "@testing-library/react-native";
 import type { ComponentType } from "react";
 import * as ReactNative from "react-native";
 
+import { withSafeArea } from "../testing/withSafeArea";
 import { notte } from "../theme/themes";
 import { BookletScreen } from "./booklet/BookletScreen";
 import { MapsScreen } from "./maps/MapsScreen";
@@ -16,7 +17,7 @@ describe("the screens of the tabs", () => {
     ["Libretto", BookletScreen],
   ])("the %s screen shows its title as a header", async (title, Component) => {
     // arrange
-    await render(<Component />);
+    await render(withSafeArea(<Component />));
 
     // act
     const header = screen.queryByRole("header", { name: title });
@@ -28,7 +29,7 @@ describe("the screens of the tabs", () => {
   it("use the dark theme when the device is dark", async () => {
     // arrange
     jest.spyOn(ReactNative, "useColorScheme").mockReturnValue("dark");
-    await render(<NewsScreen />);
+    await render(withSafeArea(<NewsScreen />));
 
     // act
     const header = screen.getByRole("header", { name: "News" });
