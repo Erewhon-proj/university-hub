@@ -14,7 +14,7 @@ Work in progress:
 
 | Part | State |
 | --- | --- |
-| `backend/` Python backend (FastAPI) | Serves the universities of the index |
+| `backend/` Python backend (FastAPI) | Serves the universities of the index and the subjects of the DMI degree courses |
 | `app/` mobile app (Expo, React Native, TypeScript) | Shell with five empty tabs, light and dark themes |
 | `index/` universities index | Catania and Torino, see [how to add one](index/README.md) |
 | `e2e/` end-to-end tests (Playwright) | Tab bar on desktop, phone and tablet |
@@ -38,11 +38,17 @@ The server listens on <http://localhost:8000>:
 | <http://localhost:8000/health> | `{"status": "ok"}` |
 | <http://localhost:8000/v1/universities> | Every university, with its essential data |
 | <http://localhost:8000/v1/universities/unict> | One university, with departments, courses and contacts |
+| <http://localhost:8000/v1/degree-courses/l-31/subjects> | The subjects of a degree course of the DMI |
 | <http://localhost:8000/docs> | Interactive documentation of the API |
 
 The backend reads the index once, when it starts: restart it after a change to a file. If a file
 is not valid, the backend does not start and lists every problem. To read the index from another
 folder, set the environment variable `HUB_INDEX_FOLDER`.
+
+The subjects come from the site of the department, so they need a network. The first request for a
+course can take more than 10 seconds, the delay that the site asks between two requests. The answer
+is then kept in memory for a day. If the site does not answer and there is no earlier copy, the
+backend answers with the status 502.
 
 ## Try the backend with Docker
 

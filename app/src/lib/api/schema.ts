@@ -64,6 +64,29 @@ export interface paths {
         patch?: never;
         trace?: never;
     };
+    "/v1/degree-courses/{course_id}/subjects": {
+        parameters: {
+            query?: never;
+            header?: never;
+            path?: never;
+            cookie?: never;
+        };
+        /**
+         * List Subjects
+         * @description List the subjects of a degree course in the current academic year.
+         *
+         *     `collectedAt` says when they were read from the site of the university. It can be old when the
+         *     site does not answer.
+         */
+        get: operations["list_subjects_v1_degree_courses__course_id__subjects_get"];
+        put?: never;
+        post?: never;
+        delete?: never;
+        options?: never;
+        head?: never;
+        patch?: never;
+        trace?: never;
+    };
 }
 export type webhooks = Record<string, never>;
 export interface components {
@@ -159,6 +182,12 @@ export interface components {
             studentOffice: components["schemas"]["StudentOffice"] | null;
         };
         /**
+         * Semester
+         * @description Part of the academic year in which a subject is taught.
+         * @enum {string}
+         */
+        Semester: "first" | "second" | "fullYear";
+        /**
          * StudentOffice
          * @description Public contacts of an office, never of a named person.
          */
@@ -171,6 +200,36 @@ export interface components {
             openingHours: {
                 [key: string]: string;
             } | null;
+        };
+        /**
+         * Subject
+         * @description A subject, listed once even when it has several groups of students.
+         */
+        Subject: {
+            /** Code */
+            code: string;
+            /** Name */
+            name: string;
+            /** Credits */
+            credits: number;
+            /** Years */
+            years: number[];
+            semester: components["schemas"]["Semester"];
+        };
+        /**
+         * SubjectCatalogue
+         * @description Subjects of a degree course, with the moment they were read from the source.
+         */
+        SubjectCatalogue: {
+            /** Academicyear */
+            academicYear: string;
+            /** Subjects */
+            subjects: components["schemas"]["Subject"][];
+            /**
+             * Collectedat
+             * Format: date-time
+             */
+            collectedAt: string;
         };
         /**
          * University
@@ -321,6 +380,55 @@ export interface operations {
                 };
                 content: {
                     "application/json": components["schemas"]["HTTPValidationError"];
+                };
+            };
+        };
+    };
+    list_subjects_v1_degree_courses__course_id__subjects_get: {
+        parameters: {
+            query?: never;
+            header?: never;
+            path: {
+                course_id: string;
+            };
+            cookie?: never;
+        };
+        requestBody?: never;
+        responses: {
+            /** @description Successful Response */
+            200: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content: {
+                    "application/json": components["schemas"]["SubjectCatalogue"];
+                };
+            };
+            /** @description Not Found */
+            404: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content: {
+                    "application/json": components["schemas"]["ErrorMessage"];
+                };
+            };
+            /** @description Validation Error */
+            422: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content: {
+                    "application/json": components["schemas"]["HTTPValidationError"];
+                };
+            };
+            /** @description The site of the university gave no usable data */
+            502: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content: {
+                    "application/json": components["schemas"]["ErrorMessage"];
                 };
             };
         };
