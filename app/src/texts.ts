@@ -7,4 +7,9 @@ export const texts = {
     maps: "Mappe",
     booklet: "Libretto",
   },
+  dataSource: {
+    demo: "demo",
+    error: "Impossibile caricare i dati. Controlla la connessione o l'indirizzo del backend.",
+    retry: "Riprova",
+  },
 } as const;
