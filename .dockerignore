@@ -1,0 +1,11 @@
+# The build context is the repository root, because the backend image needs index/.
+# Everything is excluded, then only what the image needs is let in, so virtual
+# environments, node_modules, .git and private files never reach the build.
+*
+!backend/pyproject.toml
+!backend/uv.lock
+!backend/src/
+!index/
+
+**/__pycache__
+**/*.pyc

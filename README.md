@@ -44,6 +44,25 @@ The backend reads the index once, when it starts: restart it after a change to a
 is not valid, the backend does not start and lists every problem. To read the index from another
 folder, set the environment variable `HUB_INDEX_FOLDER`.
 
+## Try the backend with Docker
+
+You need Docker with Compose. From the root of the repository:
+
+```bash
+docker compose up --build
+```
+
+The backend answers on the same addresses as above. `docker compose down` stops it.
+
+Every change on `main` publishes the image for amd64 and arm64, so it also runs without the
+repository:
+
+```bash
+docker run -p 8000:8000 ghcr.io/erewhon-proj/university-hub-backend:latest
+```
+
+The index is inside the image: a change to the index needs a new image.
+
 ## Run the checks
 
 From `backend/`:
