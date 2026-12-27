@@ -28,11 +28,14 @@ Everything has one place. A change that needs a new top-level folder or a new ki
 | `README.md` | What the project is and how to try it | Present |
 | `backend/` | Python backend (FastAPI) | Present |
 | `backend/openapi.json` | The API contract, generated | Present |
+| `backend/Dockerfile` | Docker image of the backend, built from the repository root | Present |
+| `compose.yaml` | Starts the backend with Docker | Present |
+| `.dockerignore` | What may enter the Docker build: an allow-list | Present |
 | `index/` | One JSON file per university, and the generated `schema.json` | Present |
 | `app/` | Expo app (React Native, TypeScript) | Present |
 | `e2e/` | End-to-end tests with Playwright | Planned |
 | `docs/` | Project report | Planned |
-| `.github/workflows/` | Pipeline: `lint.yml`, `test.yml` and `commits.yml` run on every Pull Request | Present |
+| `.github/workflows/` | Pipeline: `lint.yml`, `test.yml` and `commits.yml` run on every Pull Request; `docker.yml` builds the backend image on Pull Requests that change it and publishes it to ghcr.io from `main` | Present |
 | `.agents/skills/` | Workflow skills for agents | Present |
 | `.agents/plans/` | Ticket, requirements and plan files. Local only, never committed | Local |
 
@@ -59,6 +62,13 @@ The backend needs [uv](https://docs.astral.sh/uv/), which also installs the righ
 | Regenerate the API contract, then the API types of the app with `npm run api:generate` in `app/` | `uv run python -m hub_backend.export_openapi` |
 | Regenerate the schema of the index | `uv run python -m hub_backend.export_index_schema` |
 | Check the files of the index | `uv run python -m hub_backend.check_index` |
+
+With Docker, run these from the repository root instead. Docker is optional and not one of the checks.
+
+| Task | Command |
+| --- | --- |
+| Build and start the backend on port 8000 | `docker compose up --build` |
+| Stop it | `docker compose down` |
 
 **The checks** of the backend, all required before a commit is proposed:
 
