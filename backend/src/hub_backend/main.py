@@ -9,11 +9,8 @@ from fastapi import FastAPI
 from fastapi.middleware.cors import CORSMiddleware
 
 from hub_backend.api import health, subjects, universities
-from hub_backend.collectors.dmi_subjects import (
-    DMI_COURSE_IDS,
-    DMI_CRAWL_DELAY_SECONDS,
-    DmiSubjectCollector,
-)
+from hub_backend.collectors.dmi_site import DMI_COURSE_IDS, DMI_CRAWL_DELAY_SECONDS
+from hub_backend.collectors.dmi_subjects import DmiSubjectCollector
 from hub_backend.core.polite_client import PoliteClient
 from hub_backend.core.settings import Settings
 from hub_backend.repositories.index_files import IndexFileRepository

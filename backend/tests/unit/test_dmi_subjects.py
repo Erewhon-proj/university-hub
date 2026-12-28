@@ -10,11 +10,8 @@ import httpx
 import pytest
 import respx
 
-from hub_backend.collectors.dmi_subjects import (
-    DMI_CRAWL_DELAY_SECONDS,
-    DmiSubjectCollector,
-    parse_subjects,
-)
+from hub_backend.collectors.dmi_site import DMI_CRAWL_DELAY_SECONDS
+from hub_backend.collectors.dmi_subjects import DmiSubjectCollector, parse_subjects
 from hub_backend.core.errors import SourceError
 from hub_backend.core.polite_client import PoliteClient
 from hub_backend.models.subjects import CourseSubjects, Semester, Subject

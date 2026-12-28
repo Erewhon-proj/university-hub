@@ -5,7 +5,7 @@ from pathlib import Path
 import pytest
 from fastapi.testclient import TestClient
 
-from hub_backend.collectors.dmi_subjects import DMI_COURSE_IDS
+from hub_backend.collectors.dmi_site import DMI_COURSE_IDS
 from hub_backend.core.settings import Settings
 from hub_backend.export_index_schema import export_index_schema
 from hub_backend.main import create_app
