@@ -1,11 +1,12 @@
 import { useState } from "react";
-import { Modal, Pressable, StyleSheet, Text, View } from "react-native";
+import { StyleSheet, Text, View } from "react-native";
 
 import { useSettings } from "../../settings/SettingsContext";
 import { ACCESS_LEVELS, levelTag, type AccessLevel } from "../../settings/settings";
 import { useTexts } from "../../texts";
 import { fontFamily } from "../../theme/fonts";
 import { useTheme } from "../../theme/useTheme";
+import { Sheet, SheetButton, SheetTitle } from "../../ui/Sheet";
 
 type AccessSheetProps = {
   visible: boolean;
@@ -19,7 +20,6 @@ type Page = "levels" | "verify";
  * verification. Nothing is sent anywhere: a real login needs an agreement with the university.
  */
 export function AccessSheet({ visible, onClose }: AccessSheetProps) {
-  const { colors } = useTheme();
   const [page, setPage] = useState<Page>("levels");
 
   function close() {
@@ -28,18 +28,13 @@ export function AccessSheet({ visible, onClose }: AccessSheetProps) {
   }
 
   return (
-    <Modal visible={visible} transparent animationType="slide" onRequestClose={close}>
-      <View style={styles.root}>
-        <Pressable style={[styles.backdrop, { backgroundColor: colors.shadow }]} onPress={close} />
-        <View style={[styles.sheet, { backgroundColor: colors.background }]}>
-          {page === "levels" ? (
-            <LevelsPage onVerify={() => setPage("verify")} onClose={close} />
-          ) : (
-            <VerifyPage onCancel={() => setPage("levels")} onDone={close} />
-          )}
-        </View>
-      </View>
-    </Modal>
+    <Sheet visible={visible} onClose={close}>
+      {page === "levels" ? (
+        <LevelsPage onVerify={() => setPage("verify")} onClose={close} />
+      ) : (
+        <VerifyPage onCancel={() => setPage("levels")} onDone={close} />
+      )}
+    </Sheet>
   );
 }
 
@@ -122,49 +117,7 @@ function LevelRow({ level, userLevel }: { level: AccessLevel; userLevel: AccessL
   );
 }
 
-function SheetTitle({ text }: { text: string }) {
-  const { colors } = useTheme();
-  return (
-    <Text role="heading" style={[styles.title, { color: colors.ink }]}>
-      {text}
-    </Text>
-  );
-}
-
-type SheetButtonProps = { label: string; primary?: boolean; onPress: () => void };
-
-function SheetButton({ label, primary = false, onPress }: SheetButtonProps) {
-  const { colors } = useTheme();
-  return (
-    <Pressable
-      role="button"
-      onPress={onPress}
-      style={[
-        styles.button,
-        { backgroundColor: primary ? colors.activeBackground : colors.surface },
-      ]}
-    >
-      <Text style={[styles.buttonText, { color: primary ? colors.activeTint : colors.ink }]}>
-        {label}
-      </Text>
-    </Pressable>
-  );
-}
-
 const styles = StyleSheet.create({
-  root: { flex: 1, justifyContent: "flex-end" },
-  backdrop: { ...StyleSheet.absoluteFill },
-  sheet: {
-    borderTopLeftRadius: 24,
-    borderTopRightRadius: 24,
-    padding: 20,
-    paddingBottom: 32,
-    gap: 10,
-    width: "100%",
-    maxWidth: 520,
-    alignSelf: "center",
-  },
-  title: { fontFamily: fontFamily.bold, fontSize: 26, marginBottom: 4 },
   row: {
     flexDirection: "row",
     alignItems: "center",
@@ -183,6 +136,4 @@ const styles = StyleSheet.create({
     paddingHorizontal: 8,
     paddingVertical: 2,
   },
-  button: { alignItems: "center", borderRadius: 16, paddingVertical: 14 },
-  buttonText: { fontFamily: fontFamily.semiBold, fontSize: 16 },
 });

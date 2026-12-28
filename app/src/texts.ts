@@ -83,6 +83,15 @@ const it = {
       cancel: "Annulla",
     },
   },
+  cover: {
+    title: "Copertina",
+    change: "Cambia copertina",
+    choose: "Scegli un'immagine",
+    own: "La tua immagine",
+    failed: "Non è stato possibile usare questa immagine.",
+    done: "Fatto",
+    names: { neutral: "Neutra", hills: "Colline", city: "Città", sea: "Mare" },
+  },
 };
 
 /** The shape of the texts of one language. */
@@ -157,6 +166,15 @@ const en: Texts = {
       simulate: "Simulate the verification",
       cancel: "Cancel",
     },
+  },
+  cover: {
+    title: "Cover",
+    change: "Change cover",
+    choose: "Choose an image",
+    own: "Your image",
+    failed: "This image could not be used.",
+    done: "Done",
+    names: { neutral: "Neutral", hills: "Hills", city: "City", sea: "Sea" },
   },
 };
 

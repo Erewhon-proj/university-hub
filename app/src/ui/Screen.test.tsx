@@ -1,5 +1,5 @@
 import { fireEvent, render, screen } from "@testing-library/react-native";
-import { StyleSheet } from "react-native";
+import { StyleSheet, Text } from "react-native";
 
 import { withSafeArea } from "../testing/withSafeArea";
 import { Screen, TAB_BAR_SPACE } from "./Screen";
@@ -40,5 +40,14 @@ describe("Screen", () => {
 
     // assert
     expect(onBack).toHaveBeenCalledTimes(1);
+  });
+
+  it("lays the title over the cover when there is one", async () => {
+    // act
+    await render(withSafeArea(<Screen title="Home" cover={<Text>picture</Text>} />));
+
+    // assert
+    expect(screen.getByRole("header", { name: "Home" })).toBeTruthy();
+    expect(screen.getByText("picture")).toBeTruthy();
   });
 });

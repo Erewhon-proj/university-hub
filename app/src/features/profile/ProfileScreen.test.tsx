@@ -3,6 +3,7 @@ import { fireEvent, render, screen } from "@testing-library/react-native";
 import { SETTINGS_KEY } from "../../lib/storage/settingsStorage";
 import { fakeStore } from "../../testing/fakeStore";
 import { withSafeArea } from "../../testing/withSafeArea";
+import { withCover } from "../../testing/withCover";
 import { withSettings } from "../../testing/withSettings";
 import { ProfileScreen } from "./ProfileScreen";
 
@@ -91,5 +92,14 @@ describe("ProfileScreen", () => {
       "Scrivi un indirizzo, per esempio 192.168.1.5:8000.",
     );
     expect(store.saved.has(SETTINGS_KEY)).toBe(false);
+  });
+
+  it("offers the cover choices in Aspetto, with the chosen one marked", async () => {
+    // act
+    await render(withSafeArea(withSettings(withCover(<ProfileScreen />, { choice: "hills" }))));
+
+    // assert
+    expect(screen.getByText("Copertina")).toBeTruthy();
+    expect(screen.getByRole("radio", { name: "Colline", checked: true })).toBeTruthy();
   });
 });

@@ -1,5 +1,6 @@
 {
   "ios": {
-    "NSLocalNetworkUsageDescription": "Serve per collegarsi al backend sulla rete locale."
+    "NSLocalNetworkUsageDescription": "Serve per collegarsi al backend sulla rete locale.",
+    "NSPhotoLibraryUsageDescription": "Serve per scegliere un'immagine di copertina dalle tue foto."
   }
 }
