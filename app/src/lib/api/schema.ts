@@ -87,6 +87,33 @@ export interface paths {
         patch?: never;
         trace?: never;
     };
+    "/v1/degree-courses/{course_id}/exams": {
+        parameters: {
+            query?: never;
+            header?: never;
+            path?: never;
+            cookie?: never;
+        };
+        /**
+         * List Exams
+         * @description List the exam dates of a degree course in the current academic year, under each subject.
+         *
+         *     Past dates are included. Some subjects belong to older students and are not in the list of the
+         *     subjects of the course: `code` is the link between the two lists.
+         *
+         *     The first request for a course takes more than 30 seconds, because the site of the university
+         *     asks for a delay between its pages. `collectedAt` says when they were read. It can be old when
+         *     the site does not answer.
+         */
+        get: operations["list_exams_v1_degree_courses__course_id__exams_get"];
+        put?: never;
+        post?: never;
+        delete?: never;
+        options?: never;
+        head?: never;
+        patch?: never;
+        trace?: never;
+    };
 }
 export type webhooks = Record<string, never>;
 export interface components {
@@ -150,6 +177,45 @@ export interface components {
             /** Detail */
             detail: string;
         };
+        /**
+         * ExamCalendar
+         * @description Exams of a degree course, with the moment they were read from the source.
+         */
+        ExamCalendar: {
+            /** Academicyear */
+            academicYear: string;
+            /** Subjects */
+            subjects: components["schemas"]["SubjectExams"][];
+            /**
+             * Collectedat
+             * Format: date-time
+             */
+            collectedAt: string;
+        };
+        /**
+         * ExamDate
+         * @description One date of the exam of a subject, in the local time of the university.
+         */
+        ExamDate: {
+            /**
+             * Day
+             * Format: date
+             */
+            day: string;
+            /** Starttime */
+            startTime: string | null;
+            /** Place */
+            place: string | null;
+            session: components["schemas"]["ExamSession"];
+            /** Teacher */
+            teacher: string;
+        };
+        /**
+         * ExamSession
+         * @description Part of the academic year in which an exam can be taken.
+         * @enum {string}
+         */
+        ExamSession: "first" | "second" | "third" | "special";
         /** HTTPValidationError */
         HTTPValidationError: {
             /** Detail */
@@ -230,6 +296,20 @@ export interface components {
              * Format: date-time
              */
             collectedAt: string;
+        };
+        /**
+         * SubjectExams
+         * @description A subject with all its exam dates, from every session and every teacher.
+         */
+        SubjectExams: {
+            /** Code */
+            code: string;
+            /** Name */
+            name: string;
+            /** Years */
+            years: number[];
+            /** Dates */
+            dates: components["schemas"]["ExamDate"][];
         };
         /**
          * University
@@ -402,6 +482,55 @@ export interface operations {
                 };
                 content: {
                     "application/json": components["schemas"]["SubjectCatalogue"];
+                };
+            };
+            /** @description Not Found */
+            404: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content: {
+                    "application/json": components["schemas"]["ErrorMessage"];
+                };
+            };
+            /** @description Validation Error */
+            422: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content: {
+                    "application/json": components["schemas"]["HTTPValidationError"];
+                };
+            };
+            /** @description The site of the university gave no usable data */
+            502: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content: {
+                    "application/json": components["schemas"]["ErrorMessage"];
+                };
+            };
+        };
+    };
+    list_exams_v1_degree_courses__course_id__exams_get: {
+        parameters: {
+            query?: never;
+            header?: never;
+            path: {
+                course_id: string;
+            };
+            cookie?: never;
+        };
+        requestBody?: never;
+        responses: {
+            /** @description Successful Response */
+            200: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content: {
+                    "application/json": components["schemas"]["ExamCalendar"];
                 };
             };
             /** @description Not Found */

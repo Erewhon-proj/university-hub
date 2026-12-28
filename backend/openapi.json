@@ -168,6 +168,69 @@
           }
         }
       }
+    },
+    "/v1/degree-courses/{course_id}/exams": {
+      "get": {
+        "tags": [
+          "exams"
+        ],
+        "summary": "List Exams",
+        "description": "List the exam dates of a degree course in the current academic year, under each subject.\n\nPast dates are included. Some subjects belong to older students and are not in the list of the\nsubjects of the course: `code` is the link between the two lists.\n\nThe first request for a course takes more than 30 seconds, because the site of the university\nasks for a delay between its pages. `collectedAt` says when they were read. It can be old when\nthe site does not answer.",
+        "operationId": "list_exams_v1_degree_courses__course_id__exams_get",
+        "parameters": [
+          {
+            "name": "course_id",
+            "in": "path",
+            "required": true,
+            "schema": {
+              "type": "string",
+              "title": "Course Id"
+            }
+          }
+        ],
+        "responses": {
+          "200": {
+            "description": "Successful Response",
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/ExamCalendar"
+                }
+              }
+            }
+          },
+          "404": {
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/ErrorMessage"
+                }
+              }
+            },
+            "description": "Not Found"
+          },
+          "502": {
+            "description": "The site of the university gave no usable data",
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/ErrorMessage"
+                }
+              }
+            }
+          },
+          "422": {
+            "description": "Validation Error",
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/HTTPValidationError"
+                }
+              }
+            }
+          }
+        }
+      }
     }
   },
   "components": {
@@ -304,6 +367,94 @@
         ],
         "title": "ErrorMessage",
         "description": "Same shape FastAPI gives to an HTTPException."
+      },
+      "ExamCalendar": {
+        "properties": {
+          "academicYear": {
+            "type": "string",
+            "title": "Academicyear"
+          },
+          "subjects": {
+            "items": {
+              "$ref": "#/components/schemas/SubjectExams"
+            },
+            "type": "array",
+            "title": "Subjects"
+          },
+          "collectedAt": {
+            "type": "string",
+            "format": "date-time",
+            "title": "Collectedat"
+          }
+        },
+        "type": "object",
+        "required": [
+          "academicYear",
+          "subjects",
+          "collectedAt"
+        ],
+        "title": "ExamCalendar",
+        "description": "Exams of a degree course, with the moment they were read from the source."
+      },
+      "ExamDate": {
+        "properties": {
+          "day": {
+            "type": "string",
+            "format": "date",
+            "title": "Day"
+          },
+          "startTime": {
+            "anyOf": [
+              {
+                "type": "string",
+                "format": "time"
+              },
+              {
+                "type": "null"
+              }
+            ],
+            "title": "Starttime"
+          },
+          "place": {
+            "anyOf": [
+              {
+                "type": "string"
+              },
+              {
+                "type": "null"
+              }
+            ],
+            "title": "Place"
+          },
+          "session": {
+            "$ref": "#/components/schemas/ExamSession"
+          },
+          "teacher": {
+            "type": "string",
+            "title": "Teacher"
+          }
+        },
+        "type": "object",
+        "required": [
+          "day",
+          "startTime",
+          "place",
+          "session",
+          "teacher"
+        ],
+        "title": "ExamDate",
+        "description": "One date of the exam of a subject, in the local time of the university."
+      },
+      "ExamSession": {
+        "type": "string",
+        "enum": [
+          "first",
+          "second",
+          "third",
+          "special"
+        ],
+        "title": "ExamSession",
+        "description": "Part of the academic year in which an exam can be taken."
       },
       "HTTPValidationError": {
         "properties": {
@@ -494,6 +645,41 @@
         ],
         "title": "SubjectCatalogue",
         "description": "Subjects of a degree course, with the moment they were read from the source."
+      },
+      "SubjectExams": {
+        "properties": {
+          "code": {
+            "type": "string",
+            "title": "Code"
+          },
+          "name": {
+            "type": "string",
+            "title": "Name"
+          },
+          "years": {
+            "items": {
+              "type": "integer"
+            },
+            "type": "array",
+            "title": "Years"
+          },
+          "dates": {
+            "items": {
+              "$ref": "#/components/schemas/ExamDate"
+            },
+            "type": "array",
+            "title": "Dates"
+          }
+        },
+        "type": "object",
+        "required": [
+          "code",
+          "name",
+          "years",
+          "dates"
+        ],
+        "title": "SubjectExams",
+        "description": "A subject with all its exam dates, from every session and every teacher."
       },
       "University": {
         "properties": {
