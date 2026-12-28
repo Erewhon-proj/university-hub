@@ -8,19 +8,23 @@ import httpx
 from fastapi import FastAPI
 from fastapi.middleware.cors import CORSMiddleware
 
-from hub_backend.api import health, subjects, universities
-from hub_backend.collectors.dmi_subjects import (
-    DMI_COURSE_IDS,
-    DMI_CRAWL_DELAY_SECONDS,
-    DmiSubjectCollector,
-)
+from hub_backend.api import exams, health, subjects, universities
+from hub_backend.collectors.dmi_exams import DmiExamCollector
+from hub_backend.collectors.dmi_site import DMI_COURSE_IDS, DMI_CRAWL_DELAY_SECONDS
+from hub_backend.collectors.dmi_subjects import DmiSubjectCollector
 from hub_backend.core.polite_client import PoliteClient
 from hub_backend.core.settings import Settings
 from hub_backend.repositories.index_files import IndexFileRepository
+from hub_backend.services.exams import ExamService
 from hub_backend.services.subjects import SubjectService
 from hub_backend.services.universities import UniversityService
 
 SOURCE_TIMEOUT_SECONDS = 10
+
+
+def utc_now() -> datetime:
+    """Return the current moment."""
+    return datetime.now(UTC)
 
 
 def create_app(settings: Settings | None = None) -> FastAPI:
@@ -37,10 +41,17 @@ def create_app(settings: Settings | None = None) -> FastAPI:
         repository = IndexFileRepository(active_settings.index_folder)
         application.state.university_service = UniversityService(repository)
         with httpx.Client(timeout=SOURCE_TIMEOUT_SECONDS) as http:
+            # One client for the whole site: the delay is between any two of its pages.
+            dmi_client = PoliteClient(http, DMI_CRAWL_DELAY_SECONDS)
             application.state.subject_service = SubjectService(
-                collector=DmiSubjectCollector(PoliteClient(http, DMI_CRAWL_DELAY_SECONDS)),
+                collector=DmiSubjectCollector(dmi_client),
                 course_ids=DMI_COURSE_IDS,
-                clock=lambda: datetime.now(UTC),
+                clock=utc_now,
+            )
+            application.state.exam_service = ExamService(
+                collector=DmiExamCollector(dmi_client, utc_now),
+                course_ids=DMI_COURSE_IDS,
+                clock=utc_now,
             )
             yield
 
@@ -50,6 +61,7 @@ def create_app(settings: Settings | None = None) -> FastAPI:
     application.include_router(health.router)
     application.include_router(universities.router)
     application.include_router(subjects.router)
+    application.include_router(exams.router)
     return application
 
 

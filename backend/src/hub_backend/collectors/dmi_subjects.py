@@ -10,21 +10,15 @@ import re
 
 from bs4 import BeautifulSoup, Tag
 
+from hub_backend.collectors.dmi_site import DMI_SITE_URL, read_academic_year, text_of
 from hub_backend.core.errors import SourceError
 from hub_backend.core.polite_client import PoliteClient
 from hub_backend.models.subjects import CourseSubjects, Semester, Subject
-
-DMI_SITE_URL = "https://web.dmi.unict.it"
-# The delay written in the robots.txt of the site.
-DMI_CRAWL_DELAY_SECONDS = 10
-# The same ids are in the index and in the addresses of the site.
-DMI_COURSE_IDS = ("l-31", "l-35", "lm-18", "lm-40")
 
 YEAR_ROW_CLASS = "table-row-anno"
 MODULE_ROW_CLASS = "mod-row"
 SUBJECT_CELLS = 4
 
-ACADEMIC_YEAR = re.compile(r"\d{4}/\d{4}")
 YEAR_TITLE = re.compile(r"(\d)° anno")
 CODE_AND_NAME = re.compile(r"(\d+) - (.+)")
 # Students are split into groups by surname: "FISICA A - E", "FISICA F - N".
@@ -54,7 +48,7 @@ def parse_subjects(page: str) -> CourseSubjects:
     A single unreadable row is an error: a missing subject would otherwise go unnoticed.
     """
     document = BeautifulSoup(page, "html.parser")
-    academic_year = _read_academic_year(document)
+    academic_year = read_academic_year(document)
     subjects: dict[str, Subject] = {}
     year: int | None = None
 
@@ -74,24 +68,15 @@ def parse_subjects(page: str) -> CourseSubjects:
     return CourseSubjects(academic_year=academic_year, subjects=list(subjects.values()))
 
 
-def _read_academic_year(document: BeautifulSoup) -> str:
-    """Return the year selected in the menu of the page, for example `2026/2027`."""
-    option = document.select_one("select#aa option[selected]")
-    academic_year = _text(option) if option else ""
-    if not ACADEMIC_YEAR.fullmatch(academic_year):
-        raise SourceError(f"unreadable academic year: '{academic_year}'")
-    return academic_year
-
-
 def _read_year(row: Tag) -> int:
-    match = YEAR_TITLE.fullmatch(_text(row))
+    match = YEAR_TITLE.fullmatch(text_of(row))
     if not match:
-        raise SourceError(f"unreadable year of the course: '{_text(row)}'")
+        raise SourceError(f"unreadable year of the course: '{text_of(row)}'")
     return int(match[1])
 
 
 def _read_subject(row: Tag, year: int) -> Subject:
-    cells = [_text(cell) for cell in row.find_all("td")]
+    cells = [text_of(cell) for cell in row.find_all("td")]
     if len(cells) != SUBJECT_CELLS:
         # The cells are not in the message: one of them is the name of a teacher.
         raise SourceError(f"subject with {len(cells)} cells instead of {SUBJECT_CELLS}")
@@ -128,8 +113,3 @@ def _merge(earlier: Subject, repeated: Subject) -> Subject:
             "years": sorted({*earlier.years, *repeated.years}),
         }
     )
-
-
-def _text(tag: Tag) -> str:
-    """Return the text of a tag, with every run of spaces and line breaks as one space."""
-    return " ".join(tag.get_text().split())
