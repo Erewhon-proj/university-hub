@@ -1,0 +1,95 @@
+import { fireEvent, render, screen } from "@testing-library/react-native";
+
+import { SETTINGS_KEY } from "../../lib/storage/settingsStorage";
+import { fakeStore } from "../../testing/fakeStore";
+import { withSafeArea } from "../../testing/withSafeArea";
+import { withSettings } from "../../testing/withSettings";
+import { ProfileScreen } from "./ProfileScreen";
+
+/** The settings the profile has stored in the fake store. */
+function storedSettings(store: ReturnType<typeof fakeStore>): unknown {
+  return JSON.parse(store.saved.get(SETTINGS_KEY) ?? "{}");
+}
+
+describe("ProfileScreen", () => {
+  it.each([
+    ["a guest", {}, "Ospite", "Nessun ateneo scelto", "Accedi"],
+    [
+      "a verified user",
+      { universityId: "uni-a", accessLevel: "verified" as const },
+      "Verificato",
+      "uni-a",
+      "Gestisci l'account",
+    ],
+  ])(
+    "shows the level, the university and the account button for %s",
+    async (_case, settings, level, university, accountButton) => {
+      // act
+      await render(withSafeArea(withSettings(<ProfileScreen />, settings)));
+
+      // assert
+      expect(screen.getByRole("header", { name: level })).toBeTruthy();
+      expect(screen.getAllByText(university)).toHaveLength(2);
+      expect(screen.getByRole("button", { name: accountButton })).toBeTruthy();
+    },
+  );
+
+  it("chooses a theme and stores it", async () => {
+    // arrange
+    const store = fakeStore();
+    await render(withSafeArea(withSettings(<ProfileScreen />, {}, store)));
+
+    // act
+    await fireEvent.press(screen.getByRole("radio", { name: "Notte" }));
+
+    // assert
+    expect(screen.getByRole("radio", { name: "Notte", checked: true })).toBeTruthy();
+    expect(screen.getByRole("radio", { name: "Automatico", checked: false })).toBeTruthy();
+    expect(storedSettings(store)).toMatchObject({ theme: "notte" });
+  });
+
+  it("changes the language of the texts at once", async () => {
+    // arrange
+    await render(withSafeArea(withSettings(<ProfileScreen />)));
+
+    // act
+    await fireEvent.press(screen.getByRole("radio", { name: "English" }));
+
+    // assert
+    expect(screen.getByRole("heading", { name: "Appearance" })).toBeTruthy();
+    expect(screen.getByRole("header", { name: "Guest" })).toBeTruthy();
+  });
+
+  it("stores the backend address normalized", async () => {
+    // arrange
+    const store = fakeStore();
+    await render(withSafeArea(withSettings(<ProfileScreen />, {}, store)));
+
+    // act
+    await fireEvent.changeText(screen.getByLabelText("Indirizzo del backend"), " hub.test:8000/ ");
+    await fireEvent.press(screen.getByRole("button", { name: "Salva" }));
+
+    // assert
+    expect(screen.getByLabelText("Indirizzo del backend")).toHaveDisplayValue(
+      "http://hub.test:8000",
+    );
+    expect(screen.getByText("Salvato")).toBeTruthy();
+    expect(storedSettings(store)).toMatchObject({ backendAddress: "http://hub.test:8000" });
+  });
+
+  it("refuses an empty backend address and keeps the saved one", async () => {
+    // arrange
+    const store = fakeStore();
+    await render(withSafeArea(withSettings(<ProfileScreen />, {}, store)));
+
+    // act
+    await fireEvent.changeText(screen.getByLabelText("Indirizzo del backend"), "   ");
+    await fireEvent.press(screen.getByRole("button", { name: "Salva" }));
+
+    // assert
+    expect(screen.getByRole("alert")).toHaveTextContent(
+      "Scrivi un indirizzo, per esempio 192.168.1.5:8000.",
+    );
+    expect(store.saved.has(SETTINGS_KEY)).toBe(false);
+  });
+});

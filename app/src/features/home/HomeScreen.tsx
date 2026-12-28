@@ -1,6 +1,8 @@
-import { texts } from "../../texts";
+import { useTexts } from "../../texts";
+import { ProfileButton } from "../../ui/ProfileButton";
 import { Screen } from "../../ui/Screen";
 
 export function HomeScreen() {
-  return <Screen title={texts.tabs.home} />;
+  const texts = useTexts();
+  return <Screen title={texts.tabs.home} action={<ProfileButton />} />;
 }

@@ -1,0 +1,5 @@
+{
+  "ios": {
+    "NSLocalNetworkUsageDescription": "Serve per collegarsi al backend sulla rete locale."
+  }
+}

@@ -1,3 +1,5 @@
+import type { ThemeChoice } from "../settings/settings";
+
 /** The colours of one theme. */
 export type Theme = {
   name: "mattina" | "notte";
@@ -49,7 +51,16 @@ export const notte: Theme = {
   },
 };
 
-/** The theme for the device colour scheme: dark gives Notte, anything else Mattina. */
-export function selectTheme(colorScheme: string | null | undefined): Theme {
+/**
+ * The theme for the theme choice. Mattina and Notte are fixed. Automatico follows the device
+ * colour scheme: dark gives Notte, anything else Mattina.
+ */
+export function selectTheme(choice: ThemeChoice, colorScheme: string | null | undefined): Theme {
+  if (choice === "mattina") {
+    return mattina;
+  }
+  if (choice === "notte") {
+    return notte;
+  }
   return colorScheme === "dark" ? notte : mattina;
 }

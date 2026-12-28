@@ -33,6 +33,7 @@ Everything has one place. A change that needs a new top-level folder or a new ki
 | `.dockerignore` | What may enter the Docker build: an allow-list | Present |
 | `index/` | One JSON file per university, and the generated `schema.json` | Present |
 | `app/` | Expo app (React Native, TypeScript) | Present |
+| `app/locales/` | Texts the phone shows outside the app, such as the iOS permission requests, one JSON file per language | Present |
 | `e2e/` | End-to-end tests with Playwright | Present |
 | `docs/` | Project report | Planned |
 | `.github/workflows/` | Pipeline: `lint.yml`, `test.yml`, `e2e.yml` and `commits.yml` run on every Pull Request; `docker.yml` builds the backend image on Pull Requests that change it and publishes it to ghcr.io from `main` | Present |
@@ -97,6 +98,8 @@ The app needs Node.js 22.13 or later (24 is used) and npm. Run these from `app/`
 | Unit tests with coverage | `npm test -- --coverage` |
 | Web export for the E2E tests (writes `app/dist/`) | `npx expo export --platform web` |
 | Compile the Android, iOS and web bundles | `npx expo export --platform all` |
+| Build an app to install on a phone (needs an Expo account; iOS also the Apple Developer Program) | `npx eas-cli@28.5.0 build --profile preview --platform android` (or `ios`) |
+| Register an iPhone for the installable builds | `npx eas-cli@28.5.0 device:create` |
 
 **The checks** of the app, all required before a commit is proposed:
 

@@ -69,6 +69,23 @@ docker run -p 8000:8000 ghcr.io/erewhon-proj/university-hub-backend:latest
 
 The index is inside the image: a change to the index needs a new image.
 
+## Use the app with your backend on a phone
+
+The phone and the computer must be on the same network.
+
+1. Start the backend so that other devices can reach it, from `backend/`:
+   `uv run uvicorn hub_backend.main:app --host 0.0.0.0`.
+2. Find the local address of the computer, for example `192.168.1.5`.
+3. In the app, open the profile from the avatar on Home, write the address with the port, for
+   example `192.168.1.5:8000`, in **Backend**, and press **Salva** (**Save** in English).
+
+The address stays saved on the phone. The app adds `http://` when it is missing. No screen loads
+data from the backend yet.
+
+A local backend answers on plain HTTP, so the builds of the app allow it. On iOS this is limited to
+the local network. Android cannot limit it to local addresses, so its builds accept plain HTTP to
+any address.
+
 ## Run the checks
 
 From `backend/`:
