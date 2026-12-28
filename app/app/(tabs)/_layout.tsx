@@ -9,7 +9,7 @@ import { tabs } from "../../src/navigation/tabs";
 export default function TabsLayout() {
   return (
     <Tabs>
-      <TabSlot />
+      <TabSlot style={styles.slot} />
       <TabList asChild>
         <TabBar>
           {tabs.map((tab) => (
@@ -27,5 +27,7 @@ export default function TabsLayout() {
 }
 
 const styles = StyleSheet.create({
+  // Without it the slot grows with its screen on web, so the page never scrolls.
+  slot: { flexShrink: 1 },
   hidden: { display: "none" },
 });
