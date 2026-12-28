@@ -1,7 +1,9 @@
+import { Ionicons } from "@expo/vector-icons";
 import type { ReactNode } from "react";
-import { ScrollView, StyleSheet, Text } from "react-native";
+import { Pressable, ScrollView, StyleSheet, Text, View } from "react-native";
 import { SafeAreaView, useSafeAreaInsets } from "react-native-safe-area-context";
 
+import { useTexts } from "../texts";
 import { fontFamily } from "../theme/fonts";
 import { useTheme } from "../theme/useTheme";
 
@@ -13,12 +15,17 @@ export const TAB_BAR_SPACE = 96;
 
 type ScreenProps = {
   title: string;
+  /** Shown at the end of the title row, for example the profile button. */
+  action?: ReactNode;
+  /** When given, a back button sits above the title and calls it. */
+  onBack?: () => void;
   children?: ReactNode;
 };
 
 /** The frame of a screen: theme background, a scrolling page and its title as a header. */
-export function Screen({ title, children }: ScreenProps) {
+export function Screen({ title, action, onBack, children }: ScreenProps) {
   const { colors } = useTheme();
+  const texts = useTexts();
   const insets = useSafeAreaInsets();
   return (
     <SafeAreaView
@@ -28,9 +35,22 @@ export function Screen({ title, children }: ScreenProps) {
       <ScrollView
         contentContainerStyle={[styles.content, { paddingBottom: TAB_BAR_SPACE + insets.bottom }]}
       >
-        <Text accessibilityRole="header" style={[styles.title, { color: colors.ink }]}>
-          {title}
-        </Text>
+        {onBack && (
+          <Pressable
+            role="button"
+            aria-label={texts.common.back}
+            onPress={onBack}
+            style={[styles.back, { backgroundColor: colors.surface }]}
+          >
+            <Ionicons name="chevron-back" size={22} color={colors.ink} aria-hidden />
+          </Pressable>
+        )}
+        <View style={styles.titleRow}>
+          <Text accessibilityRole="header" style={[styles.title, { color: colors.ink }]}>
+            {title}
+          </Text>
+          {action}
+        </View>
         {children}
       </ScrollView>
     </SafeAreaView>
@@ -40,5 +60,14 @@ export function Screen({ title, children }: ScreenProps) {
 const styles = StyleSheet.create({
   root: { flex: 1 },
   content: { padding: 16 },
-  title: { fontFamily: fontFamily.bold, fontSize: 28 },
+  back: {
+    width: 40,
+    height: 40,
+    borderRadius: 20,
+    alignItems: "center",
+    justifyContent: "center",
+    marginBottom: 8,
+  },
+  titleRow: { flexDirection: "row", alignItems: "center", gap: 12 },
+  title: { flex: 1, fontFamily: fontFamily.bold, fontSize: 28 },
 });

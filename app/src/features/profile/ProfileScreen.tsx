@@ -1,0 +1,100 @@
+import { router } from "expo-router";
+import { useState, type ReactNode } from "react";
+import { Pressable, StyleSheet, Text, View } from "react-native";
+
+import { goBack } from "../../navigation/goBack";
+import { useSettings } from "../../settings/SettingsContext";
+import { LANGUAGES } from "../../settings/settings";
+import { useTexts } from "../../texts";
+import { fontFamily } from "../../theme/fonts";
+import { useTheme } from "../../theme/useTheme";
+import { Screen } from "../../ui/Screen";
+import { AccessSheet } from "./AccessSheet";
+import { BackendAddressForm } from "./BackendAddressForm";
+import { LevelBar } from "./LevelBar";
+import { Segment } from "./Segment";
+import { ThemeCards } from "./ThemeCards";
+
+/** The profile: access level, theme, language, the chosen university and the backend. */
+export function ProfileScreen() {
+  const { colors } = useTheme();
+  const texts = useTexts();
+  const { settings, language, updateSettings } = useSettings();
+  const [sheetOpen, setSheetOpen] = useState(false);
+  const university = settings.universityId ?? texts.profile.noUniversity;
+  const accountLabel =
+    settings.accessLevel === "verified" ? texts.profile.manageAccount : texts.profile.signIn;
+
+  return (
+    <Screen title={texts.profile.levels[settings.accessLevel].short} onBack={() => goBack(router)}>
+      <View style={styles.header}>
+        <Text style={[styles.muted, { color: colors.muted }]}>{university}</Text>
+        <LevelBar level={settings.accessLevel} />
+        <Pressable
+          role="button"
+          onPress={() => setSheetOpen(true)}
+          style={[styles.account, { backgroundColor: colors.surface, borderColor: colors.line }]}
+        >
+          <Text style={[styles.accountText, { color: colors.ink }]}>{accountLabel}</Text>
+        </Pressable>
+      </View>
+
+      <Section title={texts.profile.appearance}>
+        <ThemeCards />
+      </Section>
+
+      <Section title={texts.profile.language}>
+        <Segment
+          label={texts.profile.language}
+          options={LANGUAGES.map((value) => ({ value, label: texts.profile.languageNames[value] }))}
+          value={language}
+          onChange={(value) => updateSettings({ language: value })}
+        />
+      </Section>
+
+      <Section title={texts.profile.yourApp}>
+        <View style={[styles.row, { backgroundColor: colors.surface }]}>
+          <Text style={[styles.rowLabel, { color: colors.ink }]}>{texts.profile.myUniversity}</Text>
+          <Text style={[styles.muted, { color: colors.muted }]}>{university}</Text>
+        </View>
+      </Section>
+
+      <Section title={texts.profile.backend.title}>
+        <Text style={[styles.muted, { color: colors.muted }]}>{texts.profile.backend.hint}</Text>
+        <BackendAddressForm />
+      </Section>
+
+      <AccessSheet visible={sheetOpen} onClose={() => setSheetOpen(false)} />
+    </Screen>
+  );
+}
+
+function Section({ title, children }: { title: string; children: ReactNode }) {
+  const { colors } = useTheme();
+  return (
+    <View style={styles.section}>
+      <Text role="heading" style={[styles.sectionTitle, { color: colors.ink }]}>
+        {title}
+      </Text>
+      {children}
+    </View>
+  );
+}
+
+const styles = StyleSheet.create({
+  header: { gap: 14, marginTop: 4 },
+  account: { alignItems: "center", borderRadius: 16, borderWidth: 1, paddingVertical: 14 },
+  accountText: { fontFamily: fontFamily.semiBold, fontSize: 16 },
+  section: { gap: 10, marginTop: 28 },
+  sectionTitle: { fontFamily: fontFamily.bold, fontSize: 20 },
+  row: {
+    flexDirection: "row",
+    alignItems: "center",
+    justifyContent: "space-between",
+    gap: 12,
+    borderRadius: 14,
+    padding: 14,
+  },
+  rowLabel: { fontFamily: fontFamily.semiBold, fontSize: 15 },
+  muted: { fontFamily: fontFamily.regular, fontSize: 14 },
+});

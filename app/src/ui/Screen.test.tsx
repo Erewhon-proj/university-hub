@@ -1,4 +1,4 @@
-import { render, screen } from "@testing-library/react-native";
+import { fireEvent, render, screen } from "@testing-library/react-native";
 import { StyleSheet } from "react-native";
 
 import { withSafeArea } from "../testing/withSafeArea";
@@ -12,12 +12,33 @@ describe("Screen", () => {
       await render(withSafeArea(<Screen title="Home" />, bottomInset));
 
       // act
-      // The title sits in the content of the scrolling page, which holds the padding.
-      const page = screen.getByRole("header", { name: "Home" }).parent?.parent;
+      // The title sits in its row, inside the content of the scrolling page, which holds the
+      // padding.
+      const page = screen.getByRole("header", { name: "Home" }).parent?.parent?.parent;
       const contentStyle = StyleSheet.flatten(page?.props.contentContainerStyle);
 
       // assert
       expect(contentStyle).toMatchObject({ paddingBottom: TAB_BAR_SPACE + bottomInset });
     },
   );
+
+  it("shows no back button without onBack", async () => {
+    // act
+    await render(withSafeArea(<Screen title="Home" />));
+
+    // assert
+    expect(screen.queryByRole("button", { name: "Indietro" })).toBeNull();
+  });
+
+  it("calls onBack when its back button is pressed", async () => {
+    // arrange
+    const onBack = jest.fn();
+    await render(withSafeArea(<Screen title="Profilo" onBack={onBack} />));
+
+    // act
+    await fireEvent.press(screen.getByRole("button", { name: "Indietro" }));
+
+    // assert
+    expect(onBack).toHaveBeenCalledTimes(1);
+  });
 });

@@ -7,7 +7,18 @@
     "icon": "./assets/icon.png",
     "userInterfaceStyle": "automatic",
     "ios": {
-      "supportsTablet": true
+      "supportsTablet": true,
+      "infoPlist": {
+        "NSAppTransportSecurity": {
+          "NSAllowsLocalNetworking": true
+        },
+        "NSLocalNetworkUsageDescription": "Needed to reach the backend on the local network.",
+        "CFBundleAllowMixedLocalizations": true
+      }
+    },
+    "locales": {
+      "it": "./locales/it.json",
+      "en": "./locales/en.json"
     },
     "android": {
       "adaptiveIcon": {
@@ -23,7 +34,21 @@
       "output": "static",
       "favicon": "./assets/favicon.png"
     },
-    "plugins": ["expo-router", "expo-font", "expo-splash-screen", "expo-asset"],
+    "plugins": [
+      "expo-router",
+      "expo-font",
+      "expo-splash-screen",
+      "expo-asset",
+      "expo-localization",
+      [
+        "expo-build-properties",
+        {
+          "android": {
+            "usesCleartextTraffic": true
+          }
+        }
+      ]
+    ],
     "scheme": "universityhub"
   }
 }

@@ -1,4 +1,5 @@
 import { TabList, Tabs, TabSlot, TabTrigger } from "expo-router/ui";
+import { StyleSheet } from "react-native";
 
 import { TabBar } from "../../src/navigation/TabBar";
 import { TabButton } from "../../src/navigation/TabButton";
@@ -8,7 +9,7 @@ import { tabs } from "../../src/navigation/tabs";
 export default function TabsLayout() {
   return (
     <Tabs>
-      <TabSlot />
+      <TabSlot style={styles.slot} />
       <TabList asChild>
         <TabBar>
           {tabs.map((tab) => (
@@ -16,8 +17,17 @@ export default function TabsLayout() {
               <TabButton tab={tab} />
             </TabTrigger>
           ))}
+          {/* The profile is a route of the tabs, so the tab bar stays visible on it. Its trigger
+              is never drawn: the profile opens from Home, and no tab is selected on it. */}
+          <TabTrigger name="profile" href="/profile" style={styles.hidden} />
         </TabBar>
       </TabList>
     </Tabs>
   );
 }
+
+const styles = StyleSheet.create({
+  // Without it the slot grows with its screen on web, so the page never scrolls.
+  slot: { flexShrink: 1 },
+  hidden: { display: "none" },
+});

@@ -1,0 +1,5 @@
+{
+  "ios": {
+    "NSLocalNetworkUsageDescription": "Needed to reach the backend on the local network."
+  }
+}

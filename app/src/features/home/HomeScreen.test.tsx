@@ -14,4 +14,15 @@ describe("HomeScreen", () => {
     // assert
     expect(title).toBeTruthy();
   });
+
+  it("has the link to the profile", async () => {
+    // arrange
+    await render(withSafeArea(<HomeScreen />));
+
+    // act
+    const link = screen.queryByRole("link", { name: "Profilo" });
+
+    // assert
+    expect(link).toBeTruthy();
+  });
 });

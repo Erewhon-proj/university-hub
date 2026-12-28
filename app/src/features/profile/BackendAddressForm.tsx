@@ -1,0 +1,87 @@
+import { useState } from "react";
+import { Pressable, StyleSheet, Text, TextInput, View } from "react-native";
+
+import { normalizeBackendAddress } from "../../settings/backendAddress";
+import { useSettings } from "../../settings/SettingsContext";
+import { useTexts } from "../../texts";
+import { fontFamily } from "../../theme/fonts";
+import { useTheme } from "../../theme/useTheme";
+
+type Feedback = "none" | "saved" | "invalid";
+
+/** The field of the backend address: saving normalizes it, an empty text is refused. */
+export function BackendAddressForm() {
+  const { colors } = useTheme();
+  const texts = useTexts();
+  const { settings, updateSettings } = useSettings();
+  const [text, setText] = useState(settings.backendAddress);
+  const [feedback, setFeedback] = useState<Feedback>("none");
+
+  function save() {
+    const address = normalizeBackendAddress(text);
+    if (address === null) {
+      setFeedback("invalid");
+      return;
+    }
+    updateSettings({ backendAddress: address });
+    setText(address);
+    setFeedback("saved");
+  }
+
+  return (
+    <View style={styles.form}>
+      <TextInput
+        aria-label={texts.profile.backend.label}
+        value={text}
+        onChangeText={(value) => {
+          setText(value);
+          setFeedback("none");
+        }}
+        autoCapitalize="none"
+        autoCorrect={false}
+        keyboardType="url"
+        style={[
+          styles.input,
+          { color: colors.ink, borderColor: colors.line, backgroundColor: colors.surface },
+        ]}
+      />
+      <View style={styles.row}>
+        <Pressable
+          role="button"
+          onPress={save}
+          style={[styles.button, { backgroundColor: colors.activeBackground }]}
+        >
+          <Text style={[styles.buttonText, { color: colors.activeTint }]}>
+            {texts.profile.backend.save}
+          </Text>
+        </Pressable>
+        {feedback === "saved" && (
+          <Text style={[styles.feedback, { color: colors.muted }]}>
+            {texts.profile.backend.saved}
+          </Text>
+        )}
+      </View>
+      {feedback === "invalid" && (
+        <Text role="alert" style={[styles.feedback, { color: colors.ink }]}>
+          {texts.profile.backend.invalid}
+        </Text>
+      )}
+    </View>
+  );
+}
+
+const styles = StyleSheet.create({
+  form: { gap: 10 },
+  input: {
+    borderWidth: 1,
+    borderRadius: 12,
+    paddingHorizontal: 12,
+    paddingVertical: 10,
+    fontFamily: fontFamily.regular,
+    fontSize: 15,
+  },
+  row: { flexDirection: "row", alignItems: "center", gap: 12 },
+  button: { borderRadius: 999, paddingHorizontal: 16, paddingVertical: 8 },
+  buttonText: { fontFamily: fontFamily.semiBold, fontSize: 14 },
+  feedback: { fontFamily: fontFamily.regular, fontSize: 14 },
+});

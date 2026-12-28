@@ -12,7 +12,7 @@ describe("ErrorBox", () => {
     const alert = screen.getByRole("alert");
 
     // assert
-    expect(alert).toHaveTextContent(texts.dataSource.error);
+    expect(alert).toHaveTextContent(texts.it.dataSource.error);
   });
 
   it("loads again when Riprova is pressed", async () => {
