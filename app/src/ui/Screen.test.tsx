@@ -42,6 +42,20 @@ describe("Screen", () => {
     expect(onBack).toHaveBeenCalledTimes(1);
   });
 
+  it.each([
+    ["without a cover", undefined],
+    ["over the cover", <Text key="cover">picture</Text>],
+  ])("shows the heading in place of the title %s", async (_case, cover) => {
+    // act
+    await render(
+      withSafeArea(<Screen title="Home" heading={<Text>switcher</Text>} cover={cover} />),
+    );
+
+    // assert
+    expect(screen.getByText("switcher")).toBeTruthy();
+    expect(screen.queryByRole("header", { name: "Home" })).toBeNull();
+  });
+
   it("lays the title over the cover when there is one", async () => {
     // act
     await render(withSafeArea(<Screen title="Home" cover={<Text>picture</Text>} />));

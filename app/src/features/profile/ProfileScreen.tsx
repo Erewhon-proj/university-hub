@@ -8,8 +8,11 @@ import { LANGUAGES } from "../../settings/settings";
 import { useTexts } from "../../texts";
 import { fontFamily } from "../../theme/fonts";
 import { useTheme } from "../../theme/useTheme";
+import { localizedText } from "../../university/localizedText";
+import { useUniversity } from "../../university/UniversityContext";
 import { Screen } from "../../ui/Screen";
 import { CoverChoices } from "../cover/CoverChoices";
+import { UniversitySheet } from "../university/UniversitySheet";
 import { AccessSheet } from "./AccessSheet";
 import { BackendAddressForm } from "./BackendAddressForm";
 import { LevelBar } from "./LevelBar";
@@ -21,19 +24,23 @@ export function ProfileScreen() {
   const { colors } = useTheme();
   const texts = useTexts();
   const { settings, language, updateSettings } = useSettings();
-  const [sheetOpen, setSheetOpen] = useState(false);
-  const university = settings.universityId ?? texts.profile.noUniversity;
+  const { university } = useUniversity();
+  const [openSheet, setOpenSheet] = useState<"access" | "university" | null>(null);
+  const universityName =
+    university === null
+      ? texts.university.none
+      : localizedText(university.name, language, university.language);
   const accountLabel =
     settings.accessLevel === "verified" ? texts.profile.manageAccount : texts.profile.signIn;
 
   return (
     <Screen title={texts.profile.levels[settings.accessLevel].short} onBack={() => goBack(router)}>
       <View style={styles.header}>
-        <Text style={[styles.muted, { color: colors.muted }]}>{university}</Text>
+        <Text style={[styles.muted, { color: colors.muted }]}>{universityName}</Text>
         <LevelBar level={settings.accessLevel} />
         <Pressable
           role="button"
-          onPress={() => setSheetOpen(true)}
+          onPress={() => setOpenSheet("access")}
           style={[styles.account, { backgroundColor: colors.surface, borderColor: colors.line }]}
         >
           <Text style={[styles.accountText, { color: colors.ink }]}>{accountLabel}</Text>
@@ -56,18 +63,24 @@ export function ProfileScreen() {
       </Section>
 
       <Section title={texts.profile.yourApp}>
-        <View style={[styles.row, { backgroundColor: colors.surface }]}>
+        <Pressable
+          role="button"
+          onPress={() => setOpenSheet("university")}
+          style={[styles.row, { backgroundColor: colors.surface }]}
+        >
           <Text style={[styles.rowLabel, { color: colors.ink }]}>{texts.profile.myUniversity}</Text>
-          <Text style={[styles.muted, { color: colors.muted }]}>{university}</Text>
-        </View>
+          <Text style={[styles.muted, styles.rowValue, { color: colors.muted }]}>
+            {universityName}
+          </Text>
+        </Pressable>
       </Section>
 
       <Section title={texts.profile.backend.title}>
-        <Text style={[styles.muted, { color: colors.muted }]}>{texts.profile.backend.hint}</Text>
         <BackendAddressForm />
       </Section>
 
-      <AccessSheet visible={sheetOpen} onClose={() => setSheetOpen(false)} />
+      <AccessSheet visible={openSheet === "access"} onClose={() => setOpenSheet(null)} />
+      <UniversitySheet visible={openSheet === "university"} onClose={() => setOpenSheet(null)} />
     </Screen>
   );
 }
@@ -100,5 +113,6 @@ const styles = StyleSheet.create({
     padding: 14,
   },
   rowLabel: { fontFamily: fontFamily.semiBold, fontSize: 15 },
+  rowValue: { flexShrink: 1, textAlign: "right" },
   muted: { fontFamily: fontFamily.regular, fontSize: 14 },
 });

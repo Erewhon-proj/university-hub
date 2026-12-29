@@ -8,6 +8,10 @@ import type { components } from "./schema";
 
 export type UniversitySummary = components["schemas"]["UniversitySummary"];
 export type University = components["schemas"]["University"];
+export type Department = components["schemas"]["Department"];
+export type DegreeCourse = components["schemas"]["DegreeCourse"];
+export type InfoSheet = components["schemas"]["InfoSheet"];
+export type StudentOffice = components["schemas"]["StudentOffice"];
 
 /** Load every university of the index, with its essential data. */
 export function loadUniversities(

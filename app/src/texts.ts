@@ -1,5 +1,8 @@
+import type { DegreeCourse } from "./lib/api/universities";
 import { useSettings } from "./settings/SettingsContext";
+import type { ContactKind } from "./features/info/contacts";
 import type { AccessLevel, Language, ThemeChoice } from "./settings/settings";
+import type { ChoiceStep } from "./university/choice";
 
 type LevelTexts = {
   /** The short name, in the profile header and its bar. */
@@ -26,10 +29,52 @@ const it = {
   },
   common: {
     back: "Indietro",
+    close: "Chiudi",
+    loading: "Caricamento…",
+  },
+  university: {
+    firstLaunch: {
+      title: "Da dove vuoi iniziare?",
+      text: "Scegli il tuo ateneo. Potrai cambiarlo quando vuoi.",
+    },
+    none: "Nessun ateneo scelto",
+    sheetTitle: "Dove studi",
+    // The parts of the choice, as headings of its steps and labels of its rows.
+    parts: {
+      university: "Ateneo",
+      department: "Dipartimento",
+      course: "Corso di laurea",
+    } satisfies Record<ChoiceStep, string>,
+    change: "Cambia",
+    // What each "Cambia" changes, for screen readers.
+    changePart: {
+      university: "Cambia ateneo",
+      department: "Cambia dipartimento",
+      course: "Cambia corso di laurea",
+    } satisfies Record<ChoiceStep, string>,
+    switch: "Cambia ateneo o dipartimento",
+    levels: { bachelor: "triennale", master: "magistrale" } satisfies Record<
+      DegreeCourse["level"],
+      string
+    >,
+  },
+  connection: {
+    unreachable: "Backend non raggiungibile",
+    savedData: "Vedi i dati salvati sul telefono.",
+    ok: "OK",
+  },
+  info: {
+    title: "Contatti e segreteria",
+    kinds: {
+      address: "Indirizzo",
+      phone: "Telefono",
+      email: "Email",
+      openingHours: "Orari",
+      website: "Sito",
+    } satisfies Record<ContactKind, string>,
   },
   profile: {
     open: "Profilo",
-    noUniversity: "Nessun ateneo scelto",
     signIn: "Accedi",
     manageAccount: "Gestisci l'account",
     appearance: "Aspetto",
@@ -112,10 +157,43 @@ const en: Texts = {
   },
   common: {
     back: "Back",
+    close: "Close",
+    loading: "Loading…",
+  },
+  university: {
+    firstLaunch: {
+      title: "Where do you want to start?",
+      text: "Choose your university. You can change it whenever you like.",
+    },
+    none: "No university chosen",
+    sheetTitle: "Where you study",
+    parts: { university: "University", department: "Department", course: "Degree course" },
+    change: "Change",
+    changePart: {
+      university: "Change university",
+      department: "Change department",
+      course: "Change degree course",
+    },
+    switch: "Change university or department",
+    levels: { bachelor: "bachelor", master: "master" },
+  },
+  connection: {
+    unreachable: "Backend not reachable",
+    savedData: "You are seeing the data saved on the phone.",
+    ok: "OK",
+  },
+  info: {
+    title: "Contacts and student office",
+    kinds: {
+      address: "Address",
+      phone: "Phone",
+      email: "Email",
+      openingHours: "Opening hours",
+      website: "Website",
+    },
   },
   profile: {
     open: "Profile",
-    noUniversity: "No university chosen",
     signIn: "Sign in",
     manageAccount: "Manage the account",
     appearance: "Appearance",

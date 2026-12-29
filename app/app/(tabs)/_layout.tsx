@@ -17,9 +17,11 @@ export default function TabsLayout() {
               <TabButton tab={tab} />
             </TabTrigger>
           ))}
-          {/* The profile is a route of the tabs, so the tab bar stays visible on it. Its trigger
-              is never drawn: the profile opens from Home, and no tab is selected on it. */}
+          {/* The profile and the contacts are routes of the tabs, so the tab bar stays visible on
+              them. Their triggers are never drawn: these pages open from Home, and no tab is
+              selected on them. */}
           <TabTrigger name="profile" href="/profile" style={styles.hidden} />
+          <TabTrigger name="info" href="/info" style={styles.hidden} />
         </TabBar>
       </TabList>
     </Tabs>

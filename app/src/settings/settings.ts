@@ -22,20 +22,27 @@ export type Settings = {
   language: Language | null;
   /** The chosen university, as its id in the index. `null` until one is chosen. */
   universityId: string | null;
+  /** The chosen department, as its id in the university. */
+  departmentId: string | null;
+  /** The chosen degree course, as its id in the department. `null` also when it has none. */
+  degreeCourseId: string | null;
   accessLevel: AccessLevel;
   /**
-   * The backend address the user saved, already normalized. `backendFor` gives it as the backend
-   * of a university that has one.
+   * The backend address the user wrote, already normalized. `null` until one is written: the
+   * app then uses the default of its build, which is never stored, so a new version of the app
+   * can change it. Read it through `backendAddress` in `backendAddress.ts`.
    */
-  backendAddress: string;
+  backendAddress: string | null;
 };
 
 export const DEFAULT_SETTINGS: Settings = {
   theme: "automatic",
   language: null,
   universityId: null,
+  departmentId: null,
+  degreeCourseId: null,
   accessLevel: "guest",
-  backendAddress: "http://localhost:8000",
+  backendAddress: null,
 };
 
 function isThemeChoice(value: unknown): value is ThemeChoice {
@@ -70,6 +77,12 @@ export function parseSettings(raw: unknown): Settings {
     universityId: isNonEmptyString(stored.universityId)
       ? stored.universityId
       : DEFAULT_SETTINGS.universityId,
+    departmentId: isNonEmptyString(stored.departmentId)
+      ? stored.departmentId
+      : DEFAULT_SETTINGS.departmentId,
+    degreeCourseId: isNonEmptyString(stored.degreeCourseId)
+      ? stored.degreeCourseId
+      : DEFAULT_SETTINGS.degreeCourseId,
     accessLevel: isAccessLevel(stored.accessLevel)
       ? stored.accessLevel
       : DEFAULT_SETTINGS.accessLevel,

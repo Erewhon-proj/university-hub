@@ -32,6 +32,8 @@ describe("loadSettings and saveSettings", () => {
     theme: "notte",
     language: "en",
     universityId: "demo",
+    departmentId: "science",
+    degreeCourseId: "l-01",
     accessLevel: "verified",
     backendAddress: "http://hub.test:8000",
   };
@@ -64,6 +66,8 @@ describe("loadSettings and saveSettings", () => {
     ["language", "fr"],
     ["accessLevel", "admin"],
     ["universityId", ""],
+    ["departmentId", 7],
+    ["degreeCourseId", ""],
     ["backendAddress", ""],
   ])("gives the default %s when the stored one is not valid", async (field, invalid) => {
     // arrange
