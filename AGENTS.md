@@ -35,6 +35,7 @@ Everything has one place. A change that needs a new top-level folder or a new ki
 | `app/` | Expo app (React Native, TypeScript) | Present |
 | `app/locales/` | Texts the phone shows outside the app, such as the iOS permission requests, one JSON file per language | Present |
 | `e2e/` | End-to-end tests with Playwright | Present |
+| `e2e/index/` | Invented index for the end-to-end tests, never real data | Present |
 | `docs/` | Project report | Planned |
 | `.github/workflows/` | Pipeline: `lint.yml`, `test.yml`, `e2e.yml` and `commits.yml` run on every Pull Request; `docker.yml` builds the backend image on Pull Requests that change it and publishes it to ghcr.io from `main` | Present |
 | `.agents/skills/` | Workflow skills for agents | Present |
@@ -112,7 +113,9 @@ npm run api:check
 npm test -- --coverage
 ```
 
-The end-to-end tests need Node.js as well. Run these from `e2e/`.
+The app looks for the backend on `http://localhost:8000`. A build with the variable `EXPO_PUBLIC_BACKEND_ADDRESS` uses that address instead (for `eas-cli`, set it in `app/eas.json`), and an address written in the app wins over both.
+
+The end-to-end tests need Node.js and uv. Run these from `e2e/`.
 
 | Task | Command |
 | --- | --- |
@@ -125,7 +128,7 @@ The end-to-end tests need Node.js as well. Run these from `e2e/`.
 | Run the scenarios on desktop, phone and tablet | `npm run e2e` |
 | Open the report of the last run | `npx playwright show-report` |
 
-`npm run e2e` starts its own server on port 8082 and tests the web export already in `app/dist/`. After a change to the app, export it again first.
+`npm run e2e` starts two servers: the web export already in `app/dist/` on port 8082, and the backend on port 8000 with the index in `e2e/index/`. Both ports must be free. After a change to the app, export it again first, without `EXPO_PUBLIC_BACKEND_ADDRESS`.
 
 **The checks** of the end-to-end tests, required before a commit is proposed when `e2e/`, a screen or a user flow changes:
 
@@ -155,7 +158,7 @@ Install tools per project, never globally.
 - Collect public information only. Contacts in the index are those published by the offices, never those of private people.
 - Grades and selected subjects stay on the user's device and never reach the backend.
 - Respect the `robots.txt` of each source and the delay it asks for.
-- No passwords, tokens, personal data or personal paths in the repository. Settings come from environment variables with the `HUB_` prefix.
+- No passwords, tokens, personal data or personal paths in the repository. Settings come from environment variables: with the `HUB_` prefix in the backend, and with the `EXPO_PUBLIC_` prefix, which Expo asks for, in the app. The values of the app end up inside it, where anyone can read them.
 
 ## Code style
 
@@ -176,7 +179,7 @@ Install tools per project, never globally.
 - Unit tests follow Arrange, Act, Assert, marked by comments, and are parametrized when cases differ only in data.
 - No test reaches the internet. HTTP calls are mocked with respx.
 - End-to-end tests are Gherkin scenarios run against the web export of the app. They find elements by role, label or text, as a user would, and never wait for a fixed time.
-- An end-to-end scenario that needs the backend adds a second entry to `webServer` in `e2e/playwright.config.ts`. It starts the backend on port 8000 with `HUB_INDEX_FOLDER` set to a fixed index inside `e2e/`. The tests never use live sites.
+- End-to-end scenarios use the real backend on the invented index in `e2e/index/`. The tests never use live sites.
 
 ## Git
 
