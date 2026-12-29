@@ -31,6 +31,15 @@ jobs:
             app/package-lock.json
             e2e/package-lock.json
 
+      # The scenarios use the real backend: the tests start it with uv.
+      # setup-uv has no major version tag, so the full version is needed.
+      - name: Set up uv
+        uses: astral-sh/setup-uv@v10.4.2
+
+      - name: Install the dependencies of the backend
+        working-directory: backend
+        run: uv sync --locked
+
       - name: Install the dependencies of the app
         working-directory: app
         run: npm ci

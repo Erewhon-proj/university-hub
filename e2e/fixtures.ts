@@ -2,12 +2,16 @@ import { expect } from "@playwright/test";
 import { createBdd, test as base } from "playwright-bdd";
 
 import { AppShell } from "./pages/app-shell.page";
+import { FirstLaunchPage } from "./pages/first-launch.page";
 import { HomePage } from "./pages/home.page";
+import { InfoPage } from "./pages/info.page";
 import { NewsPage } from "./pages/news.page";
 
 type PageObjects = {
   appShell: AppShell;
+  firstLaunchPage: FirstLaunchPage;
   homePage: HomePage;
+  infoPage: InfoPage;
   newsPage: NewsPage;
 };
 
@@ -20,7 +24,9 @@ type AppChecks = {
 /** The Playwright test, which gives every step the Page Objects it asks for. */
 export const test = base.extend<PageObjects & AppChecks>({
   appShell: async ({ page }, use) => use(new AppShell(page)),
+  firstLaunchPage: async ({ page }, use) => use(new FirstLaunchPage(page)),
   homePage: async ({ page }, use) => use(new HomePage(page)),
+  infoPage: async ({ page }, use) => use(new InfoPage(page)),
   newsPage: async ({ page }, use) => use(new NewsPage(page)),
   // Automatic, so that it listens before the first page opens.
   pageLoads: [
