@@ -1,5 +1,6 @@
 {
   "ios": {
-    "NSLocalNetworkUsageDescription": "Needed to reach the backend on the local network."
+    "NSLocalNetworkUsageDescription": "Needed to reach the backend on the local network.",
+    "NSPhotoLibraryUsageDescription": "Needed to choose a cover image from your photos."
   }
 }

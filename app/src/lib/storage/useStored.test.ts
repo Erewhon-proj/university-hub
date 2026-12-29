@@ -1,12 +1,12 @@
 import { renderHook, waitFor } from "@testing-library/react-native";
 
-import { SETTINGS_KEY } from "../lib/storage/settingsStorage";
-import { fakeStore } from "../testing/fakeStore";
-import { DEFAULT_SETTINGS, type Settings } from "./settings";
-import { useStoredSettings } from "./useStoredSettings";
+import { DEFAULT_SETTINGS, type Settings } from "../../settings/settings";
+import { fakeStore } from "../../testing/fakeStore";
+import { loadSettings, SETTINGS_KEY } from "./settingsStorage";
+import { useStored } from "./useStored";
 
-describe("useStoredSettings", () => {
-  it("gives null until the settings are read, then the stored settings", async () => {
+describe("useStored", () => {
+  it("gives null until the value is read, then the stored value", async () => {
     // arrange
     const stored = { ...DEFAULT_SETTINGS, theme: "notte" };
     const store = fakeStore({ [SETTINGS_KEY]: JSON.stringify(stored) });
@@ -15,7 +15,7 @@ describe("useStoredSettings", () => {
 
     // act
     const { result } = await renderHook(() => {
-      const settings = useStoredSettings(store);
+      const settings = useStored(store, loadSettings);
       seen.push(settings);
       return settings;
     });

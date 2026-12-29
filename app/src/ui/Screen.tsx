@@ -19,11 +19,13 @@ type ScreenProps = {
   action?: ReactNode;
   /** When given, a back button sits above the title and calls it. */
   onBack?: () => void;
+  /** When given, a picture as wide as the screen behind the title row, as on Home. */
+  cover?: ReactNode;
   children?: ReactNode;
 };
 
 /** The frame of a screen: theme background, a scrolling page and its title as a header. */
-export function Screen({ title, action, onBack, children }: ScreenProps) {
+export function Screen({ title, action, onBack, cover, children }: ScreenProps) {
   const { colors } = useTheme();
   const texts = useTexts();
   const insets = useSafeAreaInsets();
@@ -45,12 +47,34 @@ export function Screen({ title, action, onBack, children }: ScreenProps) {
             <Ionicons name="chevron-back" size={22} color={colors.ink} aria-hidden />
           </Pressable>
         )}
-        <View style={styles.titleRow}>
-          <Text accessibilityRole="header" style={[styles.title, { color: colors.ink }]}>
-            {title}
-          </Text>
-          {action}
-        </View>
+        {cover === undefined ? (
+          <View style={styles.titleRow}>
+            <Text accessibilityRole="header" style={[styles.title, { color: colors.ink }]}>
+              {title}
+            </Text>
+            {action}
+          </View>
+        ) : (
+          <View style={styles.cover}>
+            {cover}
+            {/* Over a picture, the title sits on a translucent pill so it stays readable. */}
+            <View style={[styles.titleRow, styles.titleOverCover]}>
+              <View style={styles.titleSpace}>
+                <Text
+                  accessibilityRole="header"
+                  style={[
+                    styles.title,
+                    styles.pill,
+                    { color: colors.ink, backgroundColor: colors.overlay },
+                  ]}
+                >
+                  {title}
+                </Text>
+              </View>
+              {action}
+            </View>
+          </View>
+        )}
         {children}
       </ScrollView>
     </SafeAreaView>
@@ -69,5 +93,16 @@ const styles = StyleSheet.create({
     marginBottom: 8,
   },
   titleRow: { flexDirection: "row", alignItems: "center", gap: 12 },
+  // The cover reaches the edges of the screen, past the padding of the page.
+  cover: { marginHorizontal: -16, marginTop: -16, marginBottom: 16 },
+  titleOverCover: { position: "absolute", top: 0, left: 0, right: 0, padding: 16 },
+  titleSpace: { flex: 1, alignItems: "flex-start" },
+  pill: {
+    flex: 0,
+    borderRadius: 20,
+    paddingHorizontal: 14,
+    paddingVertical: 2,
+    overflow: "hidden",
+  },
   title: { flex: 1, fontFamily: fontFamily.bold, fontSize: 28 },
 });

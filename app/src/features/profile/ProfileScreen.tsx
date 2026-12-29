@@ -9,6 +9,7 @@ import { useTexts } from "../../texts";
 import { fontFamily } from "../../theme/fonts";
 import { useTheme } from "../../theme/useTheme";
 import { Screen } from "../../ui/Screen";
+import { CoverChoices } from "../cover/CoverChoices";
 import { AccessSheet } from "./AccessSheet";
 import { BackendAddressForm } from "./BackendAddressForm";
 import { LevelBar } from "./LevelBar";
@@ -41,6 +42,8 @@ export function ProfileScreen() {
 
       <Section title={texts.profile.appearance}>
         <ThemeCards />
+        <Text style={[styles.subheading, { color: colors.muted }]}>{texts.cover.title}</Text>
+        <CoverChoices />
       </Section>
 
       <Section title={texts.profile.language}>
@@ -87,6 +90,7 @@ const styles = StyleSheet.create({
   accountText: { fontFamily: fontFamily.semiBold, fontSize: 16 },
   section: { gap: 10, marginTop: 28 },
   sectionTitle: { fontFamily: fontFamily.bold, fontSize: 20 },
+  subheading: { fontFamily: fontFamily.semiBold, fontSize: 14, marginTop: 6 },
   row: {
     flexDirection: "row",
     alignItems: "center",

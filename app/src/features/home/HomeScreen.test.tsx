@@ -1,5 +1,6 @@
-import { render, screen } from "@testing-library/react-native";
+import { fireEvent, render, screen } from "@testing-library/react-native";
 
+import { withCover } from "../../testing/withCover";
 import { withSafeArea } from "../../testing/withSafeArea";
 import { HomeScreen } from "./HomeScreen";
 
@@ -24,5 +25,33 @@ describe("HomeScreen", () => {
 
     // assert
     expect(link).toBeTruthy();
+  });
+
+  it("opens the cover choices from the cover and changes the cover there", async () => {
+    // arrange
+    await render(withSafeArea(withCover(<HomeScreen />)));
+    await fireEvent.press(screen.getByRole("button", { name: "Cambia copertina" }));
+
+    // act
+    await fireEvent.press(screen.getByRole("radio", { name: "Città" }));
+
+    // assert
+    expect(screen.getByRole("radio", { name: "Città", checked: true })).toBeTruthy();
+    // One in the choices, and now one on Home.
+    expect(screen.getAllByTestId("cover-art-city", { includeHiddenElements: true })).toHaveLength(
+      2,
+    );
+  });
+
+  it("closes the cover choices with Fatto", async () => {
+    // arrange
+    await render(withSafeArea(withCover(<HomeScreen />)));
+    await fireEvent.press(screen.getByRole("button", { name: "Cambia copertina" }));
+
+    // act
+    await fireEvent.press(screen.getByRole("button", { name: "Fatto" }));
+
+    // assert
+    expect(screen.queryByRole("radio", { name: "Città" })).toBeNull();
   });
 });
