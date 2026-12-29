@@ -1,14 +1,16 @@
-import { screen, userEvent } from "@testing-library/react-native";
+import { fireEvent, screen, userEvent } from "@testing-library/react-native";
 import { renderRouter } from "expo-router/testing-library";
 
 import TabsLayout from "../../app/(tabs)/_layout";
 import { BookletScreen } from "../features/booklet/BookletScreen";
 import { HomeScreen } from "../features/home/HomeScreen";
+import { InfoScreen } from "../features/info/InfoScreen";
 import { MapsScreen } from "../features/maps/MapsScreen";
 import { NewsScreen } from "../features/news/NewsScreen";
 import { ProfileScreen } from "../features/profile/ProfileScreen";
 import { ServicesScreen } from "../features/services/ServicesScreen";
 import { withSettings } from "../testing/withSettings";
+import { withUniversity } from "../testing/withUniversity";
 
 const screens = {
   "(tabs)/index": HomeScreen,
@@ -17,7 +19,11 @@ const screens = {
   "(tabs)/maps": MapsScreen,
   "(tabs)/booklet": BookletScreen,
   "(tabs)/profile": ProfileScreen,
+  "(tabs)/info": InfoScreen,
 };
+
+/** Home has no title: its switcher tells it apart from the other pages. */
+const homeSwitcher = { name: /^Cambia ateneo o dipartimento/ };
 
 const routes = { "(tabs)/_layout": TabsLayout, ...screens };
 
@@ -27,7 +33,6 @@ describe("the tab bar", () => {
     ["News", "/"],
     ["Mappe", "/"],
     ["Libretto", "/"],
-    ["Home", "/news"],
   ])("the %s tab opens its screen and becomes selected", async (name, startUrl) => {
     // arrange
     await renderRouter(routes, { initialUrl: startUrl });
@@ -39,6 +44,18 @@ describe("the tab bar", () => {
     expect(await screen.findByRole("header", { name })).toBeTruthy();
     expect(screen.getByRole("tab", { name, selected: true })).toBeTruthy();
     expect(screen.getAllByRole("tab")).toHaveLength(5);
+  });
+
+  it("the Home tab opens Home and becomes selected", async () => {
+    // arrange
+    await renderRouter(routes, { initialUrl: "/news" });
+
+    // act
+    await userEvent.press(screen.getByRole("tab", { name: "Home" }));
+
+    // assert
+    expect(await screen.findByRole("button", homeSwitcher)).toBeTruthy();
+    expect(screen.getByRole("tab", { name: "Home", selected: true })).toBeTruthy();
   });
 
   it("names the tabs in English when English is chosen", async () => {
@@ -67,6 +84,22 @@ describe("the tab bar", () => {
     expect(screen.queryByRole("tab", { selected: true })).toBeNull();
   });
 
+  it("opens the contacts of the department from Home with no tab selected", async () => {
+    // arrange
+    jest.useFakeTimers();
+    const chosenTabs = () => withUniversity(<TabsLayout />);
+    await renderRouter({ "(tabs)/_layout": chosenTabs, ...screens }, { initialUrl: "/" });
+
+    // act
+    const shortcut = "Contatti e segreteria, Dipartimento di Scienze";
+    await fireEvent.press(screen.getByRole("link", { name: shortcut }));
+
+    // assert
+    expect(await screen.findByRole("header", { name: "Contatti e segreteria" })).toBeTruthy();
+    expect(screen.queryByRole("tab", { selected: true })).toBeNull();
+    jest.useRealTimers();
+  });
+
   it("goes back to Home from the profile", async () => {
     // arrange
     await renderRouter(routes, { initialUrl: "/" });
@@ -77,6 +110,6 @@ describe("the tab bar", () => {
     await userEvent.press(screen.getByRole("button", { name: "Indietro" }));
 
     // assert
-    expect(await screen.findByRole("header", { name: "Home" })).toBeTruthy();
+    expect(await screen.findByRole("button", homeSwitcher)).toBeTruthy();
   });
 });

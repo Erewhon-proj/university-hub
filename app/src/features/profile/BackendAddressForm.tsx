@@ -1,7 +1,11 @@
 import { useState } from "react";
 import { Pressable, StyleSheet, Text, TextInput, View } from "react-native";
 
-import { normalizeBackendAddress } from "../../settings/backendAddress";
+import {
+  addressToStore,
+  backendAddress,
+  normalizeBackendAddress,
+} from "../../settings/backendAddress";
 import { useSettings } from "../../settings/SettingsContext";
 import { useTexts } from "../../texts";
 import { fontFamily } from "../../theme/fonts";
@@ -9,12 +13,12 @@ import { useTheme } from "../../theme/useTheme";
 
 type Feedback = "none" | "saved" | "invalid";
 
-/** The field of the backend address: saving normalizes it, an empty text is refused. */
+/** The field of the backend address, with what it is for: saving normalizes it, an empty text is refused. */
 export function BackendAddressForm() {
   const { colors } = useTheme();
   const texts = useTexts();
   const { settings, updateSettings } = useSettings();
-  const [text, setText] = useState(settings.backendAddress);
+  const [text, setText] = useState(backendAddress(settings));
   const [feedback, setFeedback] = useState<Feedback>("none");
 
   function save() {
@@ -23,13 +27,14 @@ export function BackendAddressForm() {
       setFeedback("invalid");
       return;
     }
-    updateSettings({ backendAddress: address });
+    updateSettings({ backendAddress: addressToStore(address) });
     setText(address);
     setFeedback("saved");
   }
 
   return (
     <View style={styles.form}>
+      <Text style={[styles.text, { color: colors.muted }]}>{texts.profile.backend.hint}</Text>
       <TextInput
         aria-label={texts.profile.backend.label}
         value={text}
@@ -56,13 +61,11 @@ export function BackendAddressForm() {
           </Text>
         </Pressable>
         {feedback === "saved" && (
-          <Text style={[styles.feedback, { color: colors.muted }]}>
-            {texts.profile.backend.saved}
-          </Text>
+          <Text style={[styles.text, { color: colors.muted }]}>{texts.profile.backend.saved}</Text>
         )}
       </View>
       {feedback === "invalid" && (
-        <Text role="alert" style={[styles.feedback, { color: colors.ink }]}>
+        <Text role="alert" style={[styles.text, { color: colors.ink }]}>
           {texts.profile.backend.invalid}
         </Text>
       )}
@@ -83,5 +86,5 @@ const styles = StyleSheet.create({
   row: { flexDirection: "row", alignItems: "center", gap: 12 },
   button: { borderRadius: 999, paddingHorizontal: 16, paddingVertical: 8 },
   buttonText: { fontFamily: fontFamily.semiBold, fontSize: 14 },
-  feedback: { fontFamily: fontFamily.regular, fontSize: 14 },
+  text: { fontFamily: fontFamily.regular, fontSize: 14 },
 });

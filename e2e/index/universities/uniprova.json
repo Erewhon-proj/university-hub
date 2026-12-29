@@ -1,0 +1,54 @@
+{
+  "$schema": "../../../index/schema.json",
+  "id": "uniprova",
+  "name": { "it": "Università di Prova", "en": "Test University" },
+  "shortName": "UNIPROVA",
+  "city": "Provopoli",
+  "language": "it",
+  "accent": { "light": "#1746b8", "dark": "#9bb8ff" },
+  "info": {
+    "address": "Piazza della Prova 1, 00000 Provopoli",
+    "website": "https://www.example.org"
+  },
+  "departments": [
+    {
+      "id": "fisica",
+      "name": { "it": "Dipartimento di Fisica", "en": "Department of Physics" },
+      "shortName": "DF",
+      "info": {
+        "address": "Via degli Atomi 10, 00000 Provopoli",
+        "website": "https://physics.example.org",
+        "studentOffice": {
+          "phones": ["+39 000 0000001"],
+          "email": "physics@example.org",
+          "openingHours": { "it": "Lunedì, 9:00-12:00", "en": "Monday, 9:00-12:00" }
+        }
+      },
+      "degreeCourses": [
+        {
+          "id": "l-30",
+          "name": { "it": "Fisica", "en": "Physics" },
+          "level": "bachelor",
+          "website": "https://physics.example.org/l-30"
+        },
+        {
+          "id": "lm-17",
+          "name": { "it": "Fisica", "en": "Physics" },
+          "level": "master",
+          "website": "https://physics.example.org/lm-17"
+        }
+      ]
+    },
+    {
+      "id": "lettere",
+      "name": { "it": "Dipartimento di Lettere", "en": "Department of Humanities" },
+      "shortName": "DL",
+      "info": {
+        "address": "Via dei Libri 20, 00000 Provopoli",
+        "website": "https://humanities.example.org",
+        "studentOffice": { "phones": ["+39 000 0000002"] }
+      }
+    }
+  ],
+  "backend": "http://localhost:8000"
+}

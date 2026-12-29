@@ -12,7 +12,9 @@ from hub_backend.main import create_app
 from hub_backend.models.index import University
 from hub_backend.repositories.index_files import load_index
 
-INDEX_FOLDER = Path(__file__).parents[3] / "index"
+REPOSITORY = Path(__file__).parents[3]
+INDEX_FOLDER = REPOSITORY / "index"
+E2E_INDEX_FOLDER = REPOSITORY / "e2e" / "index"
 
 
 @pytest.fixture
@@ -75,6 +77,17 @@ def test_committed_schema_matches_the_models(tmp_path: Path) -> None:
     # assert
     committed = (INDEX_FOLDER / "schema.json").read_text(encoding="utf-8")
     assert output.read_text(encoding="utf-8") == committed
+
+
+def test_index_of_the_e2e_tests_is_valid() -> None:
+    # arrange
+    folder = E2E_INDEX_FOLDER
+
+    # act
+    universities = load_index(folder)
+
+    # assert
+    assert [university.id for university in universities] == ["poliprova", "uniprova"]
 
 
 def test_committed_index_is_served_with_both_universities() -> None:

@@ -10,6 +10,8 @@ import { useTheme } from "../../theme/useTheme";
 import { ProfileButton } from "../../ui/ProfileButton";
 import { Screen } from "../../ui/Screen";
 import { CoverSheet } from "../cover/CoverSheet";
+import { InfoShortcut } from "../info/InfoShortcut";
+import { UniversitySwitcher } from "../university/UniversitySwitcher";
 
 export function HomeScreen() {
   const texts = useTexts();
@@ -17,9 +19,11 @@ export function HomeScreen() {
   return (
     <Screen
       title={texts.tabs.home}
+      heading={<UniversitySwitcher />}
       action={<ProfileButton />}
       cover={<HomeCover onChange={() => setSheetOpen(true)} />}
     >
+      <InfoShortcut />
       <CoverSheet visible={sheetOpen} onClose={() => setSheetOpen(false)} />
     </Screen>
   );

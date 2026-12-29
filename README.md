@@ -15,9 +15,9 @@ Work in progress:
 | Part | State |
 | --- | --- |
 | `backend/` Python backend (FastAPI) | Serves the universities of the index, and the subjects and the exam dates of the DMI degree courses |
-| `app/` mobile app (Expo, React Native, TypeScript) | Shell with five empty tabs, light and dark themes |
+| `app/` mobile app (Expo, React Native, TypeScript) | Choice of university, department and degree course, contacts of the offices, light and dark themes. The pages of the other tabs are still empty |
 | `index/` universities index | Catania and Torino, see [how to add one](index/README.md) |
-| `e2e/` end-to-end tests (Playwright) | Tab bar on desktop, phone and tablet |
+| `e2e/` end-to-end tests (Playwright) | Choice of university, contacts and tab bar, on desktop, phone and tablet |
 
 The app will run on Android and iOS. The interface will be in Italian and English.
 
@@ -78,11 +78,32 @@ The phone and the computer must be on the same network.
 1. Start the backend so that other devices can reach it, from `backend/`:
    `uv run uvicorn hub_backend.main:app --host 0.0.0.0`.
 2. Find the local address of the computer, for example `192.168.1.5`.
-3. In the app, open the profile from the avatar on Home, write the address with the port, for
-   example `192.168.1.5:8000`, in **Backend**, and press **Salva** (**Save** in English).
+3. Open the app. The first time it cannot find the backend: write the address with the port, for
+   example `192.168.1.5:8000`, in the field under the error, and press **Salva** (**Save** in
+   English). Then choose the university.
 
-The address stays saved on the phone. The app adds `http://` when it is missing. No screen loads
-data from the backend yet.
+The address stays saved on the phone, and the app adds `http://` when it is missing. To change it
+later, open the profile from the avatar on Home and look for **Backend**.
+
+The data of the chosen university is saved on the phone too. When the backend does not answer, the
+app says so and shows the saved data.
+
+The app can already know the address of its backend, so that nobody has to write it. Set
+`EXPO_PUBLIC_BACKEND_ADDRESS` when you start it, from `app/`:
+
+```bash
+EXPO_PUBLIC_BACKEND_ADDRESS=http://192.168.1.5:8000 npx expo start
+```
+
+The installable app is built on the servers of Expo, which do not see the variables of your
+computer. For that one, write the address in the `preview` profile of `app/eas.json`:
+
+```json
+"env": { "EXPO_PUBLIC_BACKEND_ADDRESS": "https://hub.example.org" }
+```
+
+Without it the app looks for the backend on `http://localhost:8000`. An address written in the app
+always wins.
 
 A local backend answers on plain HTTP, so the builds of the app allow it. On iOS this is limited to
 the local network. Android cannot limit it to local addresses, so its builds accept plain HTTP to
@@ -101,8 +122,9 @@ uv run pytest --cov
 
 ## Run the end-to-end tests
 
-They open the web version of the app in Chromium, on a desktop, a phone and a tablet screen. You
-need Node.js 22.13 or later. First export the app, from `app/`:
+They open the web version of the app in Chromium, on a desktop, a phone and a tablet screen, with
+the real backend on an invented index. You need Node.js 22.13 or later and
+[uv](https://docs.astral.sh/uv/). First export the app, from `app/`:
 
 ```bash
 npm ci
@@ -117,7 +139,8 @@ npx playwright install chromium
 npm run e2e
 ```
 
-After a change to the app, export it again before running the tests. `npx playwright show-report`
+The tests start the backend on port 8000 and the app on port 8082: stop a backend that is already
+running first. After a change to the app, export it again before running the tests. `npx playwright show-report`
 opens the report of the last run.
 
 ## Contributing

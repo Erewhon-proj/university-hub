@@ -1,6 +1,6 @@
 import type { Locator, Page } from "@playwright/test";
 
-/** What stays on the screen on every page: the title at the top and the tab bar at the bottom. */
+/** What every page can show: the title, the tab bar, and the messages and icons of the app. */
 export class AppShell {
   constructor(private readonly page: Page) {}
 
@@ -15,5 +15,16 @@ export class AppShell {
 
   title(name: string): Locator {
     return this.page.getByRole("heading", { name, exact: true });
+  }
+
+  /** Reads the title of the message first, so that another message does not pass for it. */
+  async closeMessage(title: string): Promise<void> {
+    await this.title(title).waitFor();
+    await this.page.getByRole("button", { name: "OK", exact: true }).click();
+  }
+
+  /** A round button in the header. It is found by the name that screen readers say. */
+  icon(name: string): Locator {
+    return this.page.getByRole("button", { name, exact: true });
   }
 }

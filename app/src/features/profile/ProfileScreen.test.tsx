@@ -5,6 +5,7 @@ import { fakeStore } from "../../testing/fakeStore";
 import { withSafeArea } from "../../testing/withSafeArea";
 import { withCover } from "../../testing/withCover";
 import { withSettings } from "../../testing/withSettings";
+import { withUniversity } from "../../testing/withUniversity";
 import { ProfileScreen } from "./ProfileScreen";
 
 /** The settings the profile has stored in the fake store. */
@@ -14,26 +15,45 @@ function storedSettings(store: ReturnType<typeof fakeStore>): unknown {
 
 describe("ProfileScreen", () => {
   it.each([
-    ["a guest", {}, "Ospite", "Nessun ateneo scelto", "Accedi"],
-    [
-      "a verified user",
-      { universityId: "uni-a", accessLevel: "verified" as const },
-      "Verificato",
-      "uni-a",
-      "Gestisci l'account",
-    ],
-  ])(
-    "shows the level, the university and the account button for %s",
-    async (_case, settings, level, university, accountButton) => {
+    ["a guest", "guest", "Ospite", "Accedi"],
+    ["a verified user", "verified", "Verificato", "Gestisci l'account"],
+  ] as const)(
+    "shows the level and the account button for %s",
+    async (_case, accessLevel, level, accountButton) => {
       // act
-      await render(withSafeArea(withSettings(<ProfileScreen />, settings)));
+      await render(withSafeArea(withSettings(<ProfileScreen />, { accessLevel })));
 
       // assert
       expect(screen.getByRole("header", { name: level })).toBeTruthy();
-      expect(screen.getAllByText(university)).toHaveLength(2);
       expect(screen.getByRole("button", { name: accountButton })).toBeTruthy();
+      expect(screen.getAllByText("Nessun ateneo scelto")).toHaveLength(2);
     },
   );
+
+  it("shows the name of the university and opens the choice from its row", async () => {
+    // arrange
+    jest.useFakeTimers();
+    await render(withSafeArea(withUniversity(<ProfileScreen />)));
+    expect(screen.getAllByText("Università di Esempio")).toHaveLength(2);
+
+    // act
+    await fireEvent.press(screen.getByRole("button", { name: /^Il mio ateneo/ }));
+
+    // assert
+    expect(screen.getByRole("heading", { name: "Dove studi" })).toBeTruthy();
+    jest.useRealTimers();
+  });
+
+  it("opens the access levels from the account button", async () => {
+    // arrange
+    await render(withSafeArea(withSettings(<ProfileScreen />)));
+
+    // act
+    await fireEvent.press(screen.getByRole("button", { name: "Accedi" }));
+
+    // assert
+    expect(screen.getByRole("heading", { name: "Accedi" })).toBeTruthy();
+  });
 
   it("chooses a theme and stores it", async () => {
     // arrange
@@ -76,6 +96,19 @@ describe("ProfileScreen", () => {
     );
     expect(screen.getByText("Salvato")).toBeTruthy();
     expect(storedSettings(store)).toMatchObject({ backendAddress: "http://hub.test:8000" });
+  });
+
+  it("does not store the default backend address when it is saved without a change", async () => {
+    // arrange
+    const store = fakeStore();
+    await render(withSafeArea(withSettings(<ProfileScreen />, {}, store)));
+
+    // act
+    await fireEvent.press(screen.getByRole("button", { name: "Salva" }));
+
+    // assert
+    expect(screen.getByText("Salvato")).toBeTruthy();
+    expect(storedSettings(store)).toMatchObject({ backendAddress: null });
   });
 
   it("refuses an empty backend address and keeps the saved one", async () => {

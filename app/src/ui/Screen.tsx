@@ -3,6 +3,7 @@ import type { ReactNode } from "react";
 import { Pressable, ScrollView, StyleSheet, Text, View } from "react-native";
 import { SafeAreaView, useSafeAreaInsets } from "react-native-safe-area-context";
 
+import { ConnectionBadge } from "../features/connection/ConnectionBadge";
 import { useTexts } from "../texts";
 import { fontFamily } from "../theme/fonts";
 import { useTheme } from "../theme/useTheme";
@@ -14,7 +15,10 @@ import { useTheme } from "../theme/useTheme";
 export const TAB_BAR_SPACE = 96;
 
 type ScreenProps = {
+  /** The name of the page, shown as its header unless `heading` takes its place. */
   title: string;
+  /** Shown in place of the title, as the university switcher on Home. */
+  heading?: ReactNode;
   /** Shown at the end of the title row, for example the profile button. */
   action?: ReactNode;
   /** When given, a back button sits above the title and calls it. */
@@ -24,8 +28,11 @@ type ScreenProps = {
   children?: ReactNode;
 };
 
-/** The frame of a screen: theme background, a scrolling page and its title as a header. */
-export function Screen({ title, action, onBack, cover, children }: ScreenProps) {
+/**
+ * The frame of a screen: theme background, a scrolling page and its title as a header. While the
+ * backend cannot be reached, the title row also shows the icon that says so.
+ */
+export function Screen({ title, heading, action, onBack, cover, children }: ScreenProps) {
   const { colors } = useTheme();
   const texts = useTexts();
   const insets = useSafeAreaInsets();
@@ -49,9 +56,14 @@ export function Screen({ title, action, onBack, cover, children }: ScreenProps) 
         )}
         {cover === undefined ? (
           <View style={styles.titleRow}>
-            <Text accessibilityRole="header" style={[styles.title, { color: colors.ink }]}>
-              {title}
-            </Text>
+            {heading === undefined ? (
+              <Text accessibilityRole="header" style={[styles.title, { color: colors.ink }]}>
+                {title}
+              </Text>
+            ) : (
+              <View style={styles.titleSpace}>{heading}</View>
+            )}
+            <ConnectionBadge />
             {action}
           </View>
         ) : (
@@ -60,17 +72,20 @@ export function Screen({ title, action, onBack, cover, children }: ScreenProps) 
             {/* Over a picture, the title sits on a translucent pill so it stays readable. */}
             <View style={[styles.titleRow, styles.titleOverCover]}>
               <View style={styles.titleSpace}>
-                <Text
-                  accessibilityRole="header"
-                  style={[
-                    styles.title,
-                    styles.pill,
-                    { color: colors.ink, backgroundColor: colors.overlay },
-                  ]}
-                >
-                  {title}
-                </Text>
+                {heading ?? (
+                  <Text
+                    accessibilityRole="header"
+                    style={[
+                      styles.title,
+                      styles.pill,
+                      { color: colors.ink, backgroundColor: colors.overlay },
+                    ]}
+                  >
+                    {title}
+                  </Text>
+                )}
               </View>
+              <ConnectionBadge />
               {action}
             </View>
           </View>

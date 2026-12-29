@@ -1,0 +1,24 @@
+{
+  "$schema": "../../../index/schema.json",
+  "id": "poliprova",
+  "name": { "it": "Politecnico di Prova", "en": "Test Polytechnic" },
+  "shortName": "POLIPROVA",
+  "city": "Provopoli",
+  "language": "it",
+  "accent": { "light": "#b3380c", "dark": "#ff9b73" },
+  "info": {
+    "address": "Corso della Prova 2, 00000 Provopoli",
+    "website": "https://polytechnic.example.org"
+  },
+  "departments": [
+    {
+      "id": "meccanica",
+      "name": { "it": "Dipartimento di Meccanica", "en": "Department of Mechanics" },
+      "shortName": "DM",
+      "info": {
+        "address": "Corso della Prova 3, 00000 Provopoli",
+        "website": "https://mechanics.example.org"
+      }
+    }
+  ]
+}

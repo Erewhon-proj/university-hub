@@ -6,12 +6,12 @@ import { loadSettings, SETTINGS_KEY } from "./settingsStorage";
 import { useStored } from "./useStored";
 
 describe("useStored", () => {
-  it("gives null until the value is read, then the stored value", async () => {
+  it("gives undefined until the value is read, then the stored value", async () => {
     // arrange
     const stored = { ...DEFAULT_SETTINGS, theme: "notte" };
     const store = fakeStore({ [SETTINGS_KEY]: JSON.stringify(stored) });
 
-    const seen: (Settings | null)[] = [];
+    const seen: (Settings | undefined)[] = [];
 
     // act
     const { result } = await renderHook(() => {
@@ -21,7 +21,7 @@ describe("useStored", () => {
     });
 
     // assert
-    expect(seen[0]).toBeNull();
+    expect(seen[0]).toBeUndefined();
     await waitFor(() => expect(result.current).toEqual(stored));
   });
 });

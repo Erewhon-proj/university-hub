@@ -5,15 +5,17 @@ import { withSafeArea } from "../../testing/withSafeArea";
 import { HomeScreen } from "./HomeScreen";
 
 describe("HomeScreen", () => {
-  it("shows its title as a header", async () => {
+  it("shows the switcher in place of its title, also when no university is chosen", async () => {
     // arrange
     await render(withSafeArea(<HomeScreen />));
 
     // act
-    const title = screen.queryByRole("header", { name: "Home" });
+    const name = "Cambia ateneo o dipartimento, Nessun ateneo scelto";
+    const switcher = screen.queryByRole("button", { name });
 
     // assert
-    expect(title).toBeTruthy();
+    expect(switcher).toBeTruthy();
+    expect(screen.queryByRole("header", { name: "Home" })).toBeNull();
   });
 
   it("has the link to the profile", async () => {
