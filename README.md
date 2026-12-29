@@ -14,7 +14,7 @@ Work in progress:
 
 | Part | State |
 | --- | --- |
-| `backend/` Python backend (FastAPI) | Serves the universities of the index, and the subjects and the exam dates of the DMI degree courses |
+| `backend/` Python backend (FastAPI) | Serves the universities of the index, the subjects and the exam dates of the DMI degree courses, and the news of the University of Catania and of its DMI and DIEEI departments |
 | `app/` mobile app (Expo, React Native, TypeScript) | Choice of university, department and degree course, contacts of the offices, light and dark themes. The pages of the other tabs are still empty |
 | `index/` universities index | Catania and Torino, see [how to add one](index/README.md) |
 | `e2e/` end-to-end tests (Playwright) | Choice of university, contacts and tab bar, on desktop, phone and tablet |
@@ -40,6 +40,7 @@ The server listens on <http://localhost:8000>:
 | <http://localhost:8000/v1/universities/unict> | One university, with departments, courses and contacts |
 | <http://localhost:8000/v1/degree-courses/l-31/subjects> | The subjects of a degree course of the DMI |
 | <http://localhost:8000/v1/degree-courses/l-31/exams> | The exam dates of a degree course of the DMI, all together under each subject |
+| <http://localhost:8000/v1/departments/dmi/news> | The news of a department of Catania and of the university, newest first |
 | <http://localhost:8000/docs> | Interactive documentation of the API |
 
 The backend reads the index once, when it starts: restart it after a change to a file. If a file
@@ -51,6 +52,18 @@ asks for a delay of 10 seconds between two pages, so the first request for a cou
 take more than 10 seconds for the subjects, and more than 30 for the exams, which are on four pages.
 The answer is then kept in memory for a day. If the site does not answer and there is no earlier
 copy, the backend answers with the status 502.
+
+The news are collected in the background, every 15 minutes, and kept in an SQLite database, so an
+answer never waits for a site. The first collection starts with the backend and takes a few minutes,
+because the sites ask for a delay of 10 seconds between two pages: until it ends, some news are
+missing. A backend that restarts, as `--reload` does at every change, waits for the next collection
+instead of reading the sites again. These environment variables change the defaults:
+
+| Variable | Default | Meaning |
+| --- | --- | --- |
+| `HUB_DATABASE_PATH` | `hub.sqlite3` | The file of the database, created when the backend starts |
+| `HUB_NEWS_REFRESH_INTERVAL` | `PT15M` | The time between two collections, for example `PT1H` |
+| `HUB_COLLECT_NEWS` | `true` | `false` serves the stored news and reads no site, as the tests do |
 
 ## Try the backend with Docker
 
@@ -69,7 +82,9 @@ repository:
 docker run -p 8000:8000 ghcr.io/erewhon-proj/university-hub-backend:latest
 ```
 
-The index is inside the image: a change to the index needs a new image.
+The index is inside the image: a change to the index needs a new image. Compose keeps the database
+of the news in the volume `hub-data`, so the news stay after a restart; `docker compose down -v`
+deletes it.
 
 ## Use the app with your backend on a phone
 
@@ -151,6 +166,10 @@ AI agents follow the same rules, and a person reviews every change.
 ## Licence
 
 University Hub is released under the [GNU General Public License v3.0](LICENSE).
+
+The list of the pages of news follows the notice groups of
+[Telegram-UNICT-Bot](https://github.com/UNICT-DMI/Telegram-UNICT-Bot) by UNICT Devs, released under
+the GPL-3.0 as well.
 
 The workflow skills in `.agents/skills/` come from
 [agent-toolkit](https://github.com/eai-org/agent-toolkit) and keep their MIT licence, see

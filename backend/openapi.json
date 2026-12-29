@@ -231,6 +231,59 @@
           }
         }
       }
+    },
+    "/v1/departments/{department_id}/news": {
+      "get": {
+        "tags": [
+          "news"
+        ],
+        "summary": "List News",
+        "description": "List the news of the university and of a department, newest first, without duplicates.\n\nEach item names only its most precise place: `department` is null for the university, and\n`courses` is empty for the whole department. The levels above it are in the index. `author` is\nthe teacher who signed a teacher notice. `type` comes from the page and from the title. Every\naddress is absolute, and `url` opens the official page.\n\nThe news are collected in the background, so the answer is immediate. `collectedAt` says when\nthe last collection finished, and is null until the first one has.",
+        "operationId": "list_news_v1_departments__department_id__news_get",
+        "parameters": [
+          {
+            "name": "department_id",
+            "in": "path",
+            "required": true,
+            "schema": {
+              "type": "string",
+              "title": "Department Id"
+            }
+          }
+        ],
+        "responses": {
+          "200": {
+            "description": "Successful Response",
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/NewsFeed"
+                }
+              }
+            }
+          },
+          "404": {
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/ErrorMessage"
+                }
+              }
+            },
+            "description": "Not Found"
+          },
+          "422": {
+            "description": "Validation Error",
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/HTTPValidationError"
+                }
+              }
+            }
+          }
+        }
+      }
     }
   },
   "components": {
@@ -519,6 +572,151 @@
         ],
         "title": "InfoSheet",
         "description": "Where a university or a department is, and how to reach it."
+      },
+      "NewsFeed": {
+        "properties": {
+          "news": {
+            "items": {
+              "$ref": "#/components/schemas/NewsItem"
+            },
+            "type": "array",
+            "title": "News"
+          },
+          "collectedAt": {
+            "anyOf": [
+              {
+                "type": "string",
+                "format": "date-time"
+              },
+              {
+                "type": "null"
+              }
+            ],
+            "title": "Collectedat"
+          }
+        },
+        "type": "object",
+        "required": [
+          "news",
+          "collectedAt"
+        ],
+        "title": "NewsFeed",
+        "description": "The news of a department and of its university, newest first."
+      },
+      "NewsItem": {
+        "properties": {
+          "url": {
+            "type": "string",
+            "title": "Url"
+          },
+          "title": {
+            "type": "string",
+            "title": "Title"
+          },
+          "publishedAt": {
+            "type": "string",
+            "format": "date-time",
+            "title": "Publishedat"
+          },
+          "department": {
+            "anyOf": [
+              {
+                "type": "string"
+              },
+              {
+                "type": "null"
+              }
+            ],
+            "title": "Department"
+          },
+          "courses": {
+            "items": {
+              "type": "string"
+            },
+            "type": "array",
+            "title": "Courses"
+          },
+          "type": {
+            "$ref": "#/components/schemas/NewsType"
+          },
+          "author": {
+            "anyOf": [
+              {
+                "type": "string"
+              },
+              {
+                "type": "null"
+              }
+            ],
+            "title": "Author"
+          },
+          "paragraphs": {
+            "items": {
+              "type": "string"
+            },
+            "type": "array",
+            "title": "Paragraphs"
+          },
+          "links": {
+            "items": {
+              "$ref": "#/components/schemas/NewsLink"
+            },
+            "type": "array",
+            "title": "Links"
+          },
+          "language": {
+            "type": "string",
+            "title": "Language"
+          }
+        },
+        "type": "object",
+        "required": [
+          "url",
+          "title",
+          "publishedAt",
+          "department",
+          "courses",
+          "type",
+          "author",
+          "paragraphs",
+          "links",
+          "language"
+        ],
+        "title": "NewsItem",
+        "description": "One news item, with only its most precise place in the university.\n\nThe place is university → department → degree course. An item names only its own level:\n`department` is null for the university, and `courses` is empty for a whole department. The\nlevels above it are in the index, so they are not repeated here."
+      },
+      "NewsLink": {
+        "properties": {
+          "text": {
+            "type": "string",
+            "title": "Text"
+          },
+          "url": {
+            "type": "string",
+            "title": "Url"
+          }
+        },
+        "type": "object",
+        "required": [
+          "text",
+          "url"
+        ],
+        "title": "NewsLink",
+        "description": "A link of the text of a news item, attachments included."
+      },
+      "NewsType": {
+        "type": "string",
+        "enum": [
+          "exams",
+          "calls",
+          "teaching",
+          "graduation",
+          "events",
+          "internships",
+          "other"
+        ],
+        "title": "NewsType",
+        "description": "What a news item is about, read from its page or from its title."
       },
       "Semester": {
         "type": "string",

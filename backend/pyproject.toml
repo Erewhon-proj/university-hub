@@ -4,11 +4,14 @@ version = "0.1.0"
 description = "University Hub backend: collects public university data and serves it over HTTP."
 requires-python = ">=3.14"
 dependencies = [
+    "alembic>=1.20.1",
     "beautifulsoup4>=4.15.0",
     "fastapi[standard]>=0.168.4",
     "httpx>=0.29.0",
     "pydantic>=2.14.4",
     "pydantic-settings>=2.16.4",
+    "sqlalchemy>=2.1.10",
+    "tzdata>=2026.6",
 ]
 
 [build-system]
@@ -37,7 +40,8 @@ filterwarnings = ["error"]
 
 [tool.coverage.run]
 branch = true
-source = ["hub_backend"]
+# A folder rather than the package: Alembic loads the migrations under other module names.
+source = ["src/hub_backend"]
 
 [tool.coverage.report]
 # The only place where the threshold is set: the same check runs locally and in the pipeline.

@@ -114,6 +114,34 @@ export interface paths {
         patch?: never;
         trace?: never;
     };
+    "/v1/departments/{department_id}/news": {
+        parameters: {
+            query?: never;
+            header?: never;
+            path?: never;
+            cookie?: never;
+        };
+        /**
+         * List News
+         * @description List the news of the university and of a department, newest first, without duplicates.
+         *
+         *     Each item names only its most precise place: `department` is null for the university, and
+         *     `courses` is empty for the whole department. The levels above it are in the index. `author` is
+         *     the teacher who signed a teacher notice. `type` comes from the page and from the title. Every
+         *     address is absolute, and `url` opens the official page.
+         *
+         *     The news are collected in the background, so the answer is immediate. `collectedAt` says when
+         *     the last collection finished, and is null until the first one has.
+         */
+        get: operations["list_news_v1_departments__department_id__news_get"];
+        put?: never;
+        post?: never;
+        delete?: never;
+        options?: never;
+        head?: never;
+        patch?: never;
+        trace?: never;
+    };
 }
 export type webhooks = Record<string, never>;
 export interface components {
@@ -247,6 +275,64 @@ export interface components {
             website: string;
             studentOffice: components["schemas"]["StudentOffice"] | null;
         };
+        /**
+         * NewsFeed
+         * @description The news of a department and of its university, newest first.
+         */
+        NewsFeed: {
+            /** News */
+            news: components["schemas"]["NewsItem"][];
+            /** Collectedat */
+            collectedAt: string | null;
+        };
+        /**
+         * NewsItem
+         * @description One news item, with only its most precise place in the university.
+         *
+         *     The place is university → department → degree course. An item names only its own level:
+         *     `department` is null for the university, and `courses` is empty for a whole department. The
+         *     levels above it are in the index, so they are not repeated here.
+         */
+        NewsItem: {
+            /** Url */
+            url: string;
+            /** Title */
+            title: string;
+            /**
+             * Publishedat
+             * Format: date-time
+             */
+            publishedAt: string;
+            /** Department */
+            department: string | null;
+            /** Courses */
+            courses: string[];
+            type: components["schemas"]["NewsType"];
+            /** Author */
+            author: string | null;
+            /** Paragraphs */
+            paragraphs: string[];
+            /** Links */
+            links: components["schemas"]["NewsLink"][];
+            /** Language */
+            language: string;
+        };
+        /**
+         * NewsLink
+         * @description A link of the text of a news item, attachments included.
+         */
+        NewsLink: {
+            /** Text */
+            text: string;
+            /** Url */
+            url: string;
+        };
+        /**
+         * NewsType
+         * @description What a news item is about, read from its page or from its title.
+         * @enum {string}
+         */
+        NewsType: "exams" | "calls" | "teaching" | "graduation" | "events" | "internships" | "other";
         /**
          * Semester
          * @description Part of the academic year in which a subject is taught.
@@ -558,6 +644,46 @@ export interface operations {
                 };
                 content: {
                     "application/json": components["schemas"]["ErrorMessage"];
+                };
+            };
+        };
+    };
+    list_news_v1_departments__department_id__news_get: {
+        parameters: {
+            query?: never;
+            header?: never;
+            path: {
+                department_id: string;
+            };
+            cookie?: never;
+        };
+        requestBody?: never;
+        responses: {
+            /** @description Successful Response */
+            200: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content: {
+                    "application/json": components["schemas"]["NewsFeed"];
+                };
+            };
+            /** @description Not Found */
+            404: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content: {
+                    "application/json": components["schemas"]["ErrorMessage"];
+                };
+            };
+            /** @description Validation Error */
+            422: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content: {
+                    "application/json": components["schemas"]["HTTPValidationError"];
                 };
             };
         };

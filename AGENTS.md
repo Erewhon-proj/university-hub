@@ -28,6 +28,7 @@ Everything has one place. A change that needs a new top-level folder or a new ki
 | `README.md` | What the project is and how to try it | Present |
 | `backend/` | Python backend (FastAPI) | Present |
 | `backend/openapi.json` | The API contract, generated | Present |
+| `backend/alembic.ini` | Alembic settings for the command line, used to create migrations | Present |
 | `backend/Dockerfile` | Docker image of the backend, built from the repository root | Present |
 | `compose.yaml` | Starts the backend with Docker | Present |
 | `.dockerignore` | What may enter the Docker build: an allow-list | Present |
@@ -51,6 +52,7 @@ Inside `backend/src/hub_backend/`:
 | `repositories/` | Data access |
 | `models/` | Pydantic models |
 | `core/` | Settings and shared infrastructure |
+| `migrations/` | Alembic migrations of the database, one file per change, never edited after they reach `main` |
 
 ## Commands
 
@@ -64,6 +66,7 @@ The backend needs [uv](https://docs.astral.sh/uv/), which also installs the righ
 | Regenerate the API contract, then the API types of the app with `npm run api:generate` in `app/` | `uv run python -m hub_backend.export_openapi` |
 | Regenerate the schema of the index | `uv run python -m hub_backend.export_index_schema` |
 | Check the files of the index | `uv run python -m hub_backend.check_index` |
+| Create a migration after a change to the tables | `uv run alembic revision --autogenerate -m "<what>"` |
 
 With Docker, run these from the repository root instead. Docker is optional and not one of the checks.
 
@@ -150,6 +153,7 @@ Install tools per project, never globally.
 - **One contract.** The data format is written once, as Pydantic models. `backend/openapi.json`, `index/schema.json` and the TypeScript types of the app are generated from them, committed, and never edited by hand.
 - **Names.** snake_case in Python, camelCase in JSON. Every model of the API extends `ApiModel`, which converts between the two.
 - **Paths** start with `/v1/`, except `/health`.
+- **Database.** SQLite, created and migrated when the backend starts. Its file is `HUB_DATABASE_PATH`. News are collected in a background thread and served from the database; `HUB_COLLECT_NEWS=false` turns the collection off, as the tests do.
 - **App.** Screens hold no logic: it lives in pure `.ts` modules. One module calls the network and one touches the local storage. Every library must work on Android, iOS and web.
 - **Sample data is always marked "demo".** A backend that does not answer is an error shown to the user, never a silent switch to sample data.
 
