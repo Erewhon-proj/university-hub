@@ -22,3 +22,5 @@ class Settings(BaseSettings):
     news_refresh_interval: timedelta = timedelta(minutes=15)
     # Off in the tests, so that starting the backend never contacts the sites.
     collect_news: bool = True
+    # Relative to `backend/`, like the index.
+    catalogue_folder: Path = Path("catalogue")

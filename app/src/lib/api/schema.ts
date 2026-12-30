@@ -144,6 +144,52 @@ export interface paths {
         patch?: never;
         trace?: never;
     };
+    "/v1/departments/{department_id}/services": {
+        parameters: {
+            query?: never;
+            header?: never;
+            path?: never;
+            cookie?: never;
+        };
+        /**
+         * List Services
+         * @description List the services of the whole university and of the department, in catalogue order.
+         *
+         *     `category` keeps only the services of that category. A native service gives the `module` of
+         *     the app it opens, every other one the `url`.
+         */
+        get: operations["list_services_v1_departments__department_id__services_get"];
+        put?: never;
+        post?: never;
+        delete?: never;
+        options?: never;
+        head?: never;
+        patch?: never;
+        trace?: never;
+    };
+    "/v1/departments/{department_id}/channels": {
+        parameters: {
+            query?: never;
+            header?: never;
+            path?: never;
+            cookie?: never;
+        };
+        /**
+         * List Channels
+         * @description List the channels and links of the whole university and of the department, in catalogue
+         *     order.
+         *
+         *     `category` keeps only the channels of that category.
+         */
+        get: operations["list_channels_v1_departments__department_id__channels_get"];
+        put?: never;
+        post?: never;
+        delete?: never;
+        options?: never;
+        head?: never;
+        patch?: never;
+        trace?: never;
+    };
 }
 export type webhooks = Record<string, never>;
 export interface components {
@@ -158,6 +204,56 @@ export interface components {
             /** Dark */
             dark: string;
         };
+        /**
+         * AccessLevel
+         * @description The mock access level of the app that a service needs.
+         * @enum {string}
+         */
+        AccessLevel: "guest" | "verified" | "official";
+        /**
+         * Channel
+         * @description A public channel, profile, site or bot, official or kept by the community.
+         */
+        Channel: {
+            /** Id */
+            id: string;
+            /** Department */
+            department: string | null;
+            /** Name */
+            name: {
+                [key: string]: string;
+            };
+            platform: components["schemas"]["ChannelPlatform"];
+            form: components["schemas"]["ChannelForm"];
+            category: components["schemas"]["ChannelCategory"];
+            /** Official */
+            official: boolean;
+            /** Maintainer */
+            maintainer: string;
+            /**
+             * Url
+             * Format: uri
+             */
+            url: string;
+        };
+        /**
+         * ChannelCategory
+         * @description What a channel or link is about.
+         * @enum {string}
+         */
+        ChannelCategory: "university" | "department" | "subjects" | "activities";
+        /**
+         * ChannelForm
+         * @description What a channel or link is on its platform.
+         * @enum {string}
+         */
+        ChannelForm: "site" | "profile" | "channel" | "bot" | "group" | "app" | "web";
+        /**
+         * ChannelPlatform
+         * @description Where a channel or link is published.
+         * @enum {string}
+         */
+        ChannelPlatform: "website" | "telegram" | "instagram" | "facebook" | "youtube" | "linkedin" | "github" | "teams" | "other";
         /**
          * CourseLevel
          * @description Level of a degree course.
@@ -341,6 +437,72 @@ export interface components {
          * @enum {string}
          */
         Semester: "first" | "second" | "fullYear";
+        /**
+         * Service
+         * @description A service built by the community: a module of the app, a web app, a bot or another app.
+         */
+        Service: {
+            /** Id */
+            id: string;
+            /** Department */
+            department: string | null;
+            /** Name */
+            name: {
+                [key: string]: string;
+            };
+            /** Description */
+            description: {
+                [key: string]: string;
+            };
+            category: components["schemas"]["ServiceCategory"];
+            /** Tags */
+            tags: {
+                [key: string]: string;
+            }[];
+            kind: components["schemas"]["ServiceKind"];
+            /** Author */
+            author: string;
+            /** Code */
+            code: string | null;
+            /** Icon */
+            icon: string | null;
+            /** @default guest */
+            access: components["schemas"]["AccessLevel"];
+            /** Url */
+            url: string | null;
+            /** Module */
+            module: string | null;
+            /**
+             * Official
+             * @default false
+             */
+            official: boolean;
+            app: components["schemas"]["StoreApp"] | null;
+            /** Logo */
+            logo: string | null;
+        };
+        /**
+         * ServiceCategory
+         * @description What a service helps with.
+         * @enum {string}
+         */
+        ServiceCategory: "study" | "information" | "canteen" | "community" | "work" | "sport" | "representation" | "transport";
+        /**
+         * ServiceKind
+         * @description How a service opens.
+         * @enum {string}
+         */
+        ServiceKind: "native" | "web" | "telegram" | "external";
+        /**
+         * StoreApp
+         * @description The app of a service in the stores, which the hub opens directly in place of its site.
+         */
+        StoreApp: {
+            /** Android */
+            android: string | null;
+            /** Ios */
+            ios: string | null;
+        };
         /**
          * StudentOffice
          * @description Public contacts of an office, never of a named person.
@@ -668,6 +830,90 @@ export interface operations {
                 };
                 content: {
                     "application/json": components["schemas"]["NewsFeed"];
+                };
+            };
+            /** @description Not Found */
+            404: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content: {
+                    "application/json": components["schemas"]["ErrorMessage"];
+                };
+            };
+            /** @description Validation Error */
+            422: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content: {
+                    "application/json": components["schemas"]["HTTPValidationError"];
+                };
+            };
+        };
+    };
+    list_services_v1_departments__department_id__services_get: {
+        parameters: {
+            query?: {
+                category?: components["schemas"]["ServiceCategory"] | null;
+            };
+            header?: never;
+            path: {
+                department_id: string;
+            };
+            cookie?: never;
+        };
+        requestBody?: never;
+        responses: {
+            /** @description Successful Response */
+            200: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content: {
+                    "application/json": components["schemas"]["Service"][];
+                };
+            };
+            /** @description Not Found */
+            404: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content: {
+                    "application/json": components["schemas"]["ErrorMessage"];
+                };
+            };
+            /** @description Validation Error */
+            422: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content: {
+                    "application/json": components["schemas"]["HTTPValidationError"];
+                };
+            };
+        };
+    };
+    list_channels_v1_departments__department_id__channels_get: {
+        parameters: {
+            query?: {
+                category?: components["schemas"]["ChannelCategory"] | null;
+            };
+            header?: never;
+            path: {
+                department_id: string;
+            };
+            cookie?: never;
+        };
+        requestBody?: never;
+        responses: {
+            /** @description Successful Response */
+            200: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content: {
+                    "application/json": components["schemas"]["Channel"][];
                 };
             };
             /** @description Not Found */

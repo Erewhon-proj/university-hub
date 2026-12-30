@@ -9,7 +9,7 @@ from fastapi import FastAPI
 from fastapi.middleware.cors import CORSMiddleware
 from sqlalchemy import Engine
 
-from hub_backend.api import exams, health, news, subjects, universities
+from hub_backend.api import catalogue, exams, health, news, subjects, universities
 from hub_backend.collectors.department_news import DepartmentNewsCollector
 from hub_backend.collectors.dmi_exams import DmiExamCollector
 from hub_backend.collectors.dmi_site import DMI_COURSE_IDS, DMI_CRAWL_DELAY_SECONDS, DMI_SITE_URL
@@ -27,9 +27,11 @@ from hub_backend.core.background import RepeatingJob
 from hub_backend.core.polite_client import PoliteClient
 from hub_backend.core.settings import Settings
 from hub_backend.models.index import University
+from hub_backend.repositories.catalogue_files import CatalogueFileRepository
 from hub_backend.repositories.database import create_database_engine, upgrade_database
 from hub_backend.repositories.index_files import IndexFileRepository
 from hub_backend.repositories.news_database import SqlNewsRepository
+from hub_backend.services.catalogue import CatalogueService
 from hub_backend.services.exams import ExamService
 from hub_backend.services.news import NewsService
 from hub_backend.services.subjects import SubjectService
@@ -77,13 +79,17 @@ def create_app(settings: Settings | None = None) -> FastAPI:
     async def lifespan(application: FastAPI) -> AsyncIterator[None]:
         """Read the index and upgrade the database when the server starts.
 
-        An invalid index stops the server here. The news are collected in a background thread,
-        so the server starts, and answers from the database, even without a network. Building
-        the application needs neither, so the contract can be exported alone.
+        An invalid index stops the server here, and so does an invalid catalogue of a
+        university, read next. The news are collected in a background thread, so the server
+        starts, and answers from the database, even without a network. Building the
+        application needs neither, so the contract can be exported alone.
         """
         repository = IndexFileRepository(active_settings.index_folder)
         university_service = UniversityService(repository)
         application.state.university_service = university_service
+        application.state.catalogue_service = CatalogueService(
+            CatalogueFileRepository(active_settings.catalogue_folder), university_service.list_all()
+        )
         engine = create_database_engine(active_settings.database_path)
         try:
             upgrade_database(engine)
@@ -129,6 +135,7 @@ def create_app(settings: Settings | None = None) -> FastAPI:
     application.include_router(subjects.router)
     application.include_router(exams.router)
     application.include_router(news.router)
+    application.include_router(catalogue.router)
     return application
 
 

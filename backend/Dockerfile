@@ -38,9 +38,13 @@ COPY --from=build /app/.venv /app/.venv
 # The index travels inside the image, so the image works alone. A new index needs a new image.
 COPY index /app/index
 
+# The catalogue of services and channels travels inside the image too, for the same reason.
+COPY backend/catalogue /app/catalogue
+
 ENV PATH="/app/.venv/bin:$PATH" \
     HUB_INDEX_FOLDER=/app/index \
-    HUB_DATABASE_PATH=/app/data/hub.sqlite3
+    HUB_DATABASE_PATH=/app/data/hub.sqlite3 \
+    HUB_CATALOGUE_FOLDER=/app/catalogue
 
 USER hub
 

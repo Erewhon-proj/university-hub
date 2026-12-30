@@ -5,6 +5,7 @@
 !backend/pyproject.toml
 !backend/uv.lock
 !backend/src/
+!backend/catalogue/
 !index/
 
 **/__pycache__
