@@ -61,6 +61,17 @@ describe("NewsDetailScreen", () => {
     expect(screen.getByText("Le domande si presentano online.")).toBeTruthy();
     expect(screen.getByText("La sessione si tiene a marzo.")).toBeTruthy();
     expect(screen.getByRole("button", { name: "Togli dalle salvate" })).toBeTruthy();
+    expect(screen.queryByText(/si legge sul sito ufficiale/)).toBeNull();
+  });
+
+  it("sends to the official page a notice that comes without its text", async () => {
+    // act
+    await openDetail(item.url, [{ ...item, paragraphs: [], links: [] }]);
+
+    // assert
+    expect(await screen.findByRole("heading", { name: "Sessione di laurea" })).toBeTruthy();
+    expect(screen.getByText("Il testo di questo avviso si legge sul sito ufficiale.")).toBeTruthy();
+    expect(screen.getByRole("button", { name: "Apri sul sito ufficiale" })).toBeTruthy();
   });
 
   it("has no author line when the item is not signed", async () => {

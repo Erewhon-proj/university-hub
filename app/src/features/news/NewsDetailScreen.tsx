@@ -76,6 +76,10 @@ function NewsDetail({ item }: { item: NewsItem }) {
       <Text role="heading" style={[styles.title, { color: colors.ink }]}>
         {item.title}
       </Text>
+      {item.paragraphs.length === 0 && (
+        // A teacher notice comes without its text, which may list students with their marks.
+        <Text style={[styles.text, { color: colors.muted }]}>{texts.news.onlyOnTheSite}</Text>
+      )}
       {item.paragraphs.map((paragraph, index) => (
         <Text key={index} style={[styles.text, { color: colors.ink }]}>
           {paragraph}

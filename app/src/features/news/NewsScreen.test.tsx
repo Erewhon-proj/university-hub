@@ -68,7 +68,9 @@ describe("NewsScreen", () => {
     expect(screen.getAllByText("10", { includeHiddenElements: true })).toHaveLength(2);
     expect(screen.getAllByText("dic", { includeHiddenElements: true })).toHaveLength(2);
     expect(screen.getByText("Le prenotazioni aprono il 15 gennaio.")).toBeTruthy();
-    expect(screen.getByText(`Aggiornate alle ${timeOfDay(COLLECTED, "it")}`)).toBeTruthy();
+    expect(
+      screen.getByText(`2 notizie · aggiornate alle ${timeOfDay(COLLECTED, "it")}`),
+    ).toBeTruthy();
     expect(screen.queryByText("demo")).toBeNull();
   });
 

@@ -126,7 +126,8 @@ function open(item: NewsItem) {
 
 type CollectedLineProps = { feed: NewsFeed; demo: boolean; onRefresh: () => void };
 
-/** When the backend last read the sources, with a button that loads the news again. */
+/** How many news were loaded and when the backend last read the sources, with a button that
+ * loads the news again. */
 function CollectedLine({ feed, demo, onRefresh }: CollectedLineProps) {
   const texts = useTexts();
   const { language } = useSettings();
@@ -137,7 +138,7 @@ function CollectedLine({ feed, demo, onRefresh }: CollectedLineProps) {
       <Text style={[styles.collectedText, { color: colors.muted }]}>
         {feed.collectedAt === null
           ? texts.news.collecting
-          : texts.news.updatedAt(timeOfDay(feed.collectedAt, language))}
+          : texts.news.collected(feed.news.length, timeOfDay(feed.collectedAt, language))}
       </Text>
       <Pressable
         role="button"
