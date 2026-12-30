@@ -15,7 +15,7 @@ Work in progress:
 | Part | State |
 | --- | --- |
 | `backend/` Python backend (FastAPI) | Serves the universities of the index, the subjects and the exam dates of the DMI degree courses, and the news of the University of Catania and of its DMI and DIEEI departments |
-| `app/` mobile app (Expo, React Native, TypeScript) | Choice of university, department and degree course, contacts of the offices, light and dark themes. The pages of the other tabs are still empty |
+| `app/` mobile app (Expo, React Native, TypeScript) | Choice of university, department and degree course, contacts of the offices, the news of the department with search, filters and saved news, light and dark themes. The pages of the other tabs are still empty |
 | `index/` universities index | Catania and Torino, see [how to add one](index/README.md) |
 | `e2e/` end-to-end tests (Playwright) | Choice of university, contacts and tab bar, on desktop, phone and tablet |
 
