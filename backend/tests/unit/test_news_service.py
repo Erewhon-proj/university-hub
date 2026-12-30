@@ -216,6 +216,39 @@ def test_notice_announcing_a_list_of_people_keeps_only_a_pointer_to_its_page() -
     assert repository.items["lesson"].paragraphs == ("La lezione si terrà online.",)
 
 
+@pytest.mark.parametrize(
+    ("kind", "authors"),
+    [
+        pytest.param(PageKind.TEACHER_NOTICES, ("Teacher 1", "Teacher 2"), id="two_teachers"),
+        pytest.param(PageKind.COURSE_NOTICES, (None, None), id="two_course_pages"),
+    ],
+)
+def test_results_of_two_courses_with_the_same_title_are_both_served(
+    kind: PageKind, authors: tuple[str | None, str | None]
+) -> None:
+    # arrange
+    repository = MemoryRepository()
+    first, second = authors
+    sources = [
+        source("l-31", [notice("a", title="Esiti prova scritta", author=first)], kind=kind),
+        source(
+            "l-35",
+            [notice("b", title="Esiti prova scritta", days_ago=3, author=second)],
+            kind=kind,
+            course="l-35",
+        ),
+    ]
+    news = service(repository, sources, frozenset({"dmi"}))
+    news.refresh()
+
+    # act
+    feed = news.find("dmi")
+
+    # assert
+    assert feed is not None
+    assert [(item.url, item.courses) for item in feed.news] == [("a", ["l-31"]), ("b", ["l-35"])]
+
+
 def test_news_older_than_the_limit_are_deleted() -> None:
     # arrange
     repository = MemoryRepository()

@@ -4,7 +4,8 @@ All the department sites are built on the same template, so one collector reads 
 
 - the news of the department, as an RSS feed whose items hold the HTML of the notice;
 - the lists of notices of a degree course, its teachers and its internships, one card per notice
-  with its date, its title, its text and, for a teacher, a signature;
+  with its date, its title, its text and, for a teacher, a signature. The text of a teacher
+  notice is not kept;
 - the lists of events and of international news, one row per item with its dates and a summary.
 
 Only the first page of each list is read: the collection runs every few minutes, so it never falls
@@ -160,7 +161,9 @@ def _read_card(card: Tag, site_url: str, signed: bool) -> CollectedNotice:
     for part in (date.find_parent("div") or date, anchor, signature):
         if part is not None:
             part.decompose()
-    paragraphs, links = read_body(card, url)
+    # The text of a teacher notice often holds marks next to the names of the students, in forms
+    # no rule recognises, so it is never stored: the notice links to its official page.
+    paragraphs, links = ((), ()) if signed else read_body(card, url)
     return CollectedNotice(
         url=url,
         title=title,

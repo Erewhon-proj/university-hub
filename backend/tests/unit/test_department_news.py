@@ -20,7 +20,6 @@ from hub_backend.collectors.department_news import (
     parse_event_list,
     parse_feed,
 )
-from hub_backend.collectors.notice_body import TABLE_NOTICE
 from hub_backend.core.errors import SourceError
 from hub_backend.core.polite_client import PoliteClient
 from hub_backend.models.news import CollectedNotice, PageKind
@@ -168,27 +167,24 @@ def test_only_teacher_notices_have_an_author(
         assert all(notice.author is None for notice in notices)
 
 
-def test_teacher_notices_keep_no_table_and_no_student_id(recorded_pages: Path) -> None:
+def test_teacher_notices_keep_neither_their_text_nor_their_links(recorded_pages: Path) -> None:
     # arrange
     # act
     notices = read_recorded(recorded_pages, "dmi_teacher_l-31.html", read_teacher_notices)
 
     # assert
-    paragraphs = [paragraph for notice in notices for paragraph in notice.paragraphs]
-    assert not any("100000000" in paragraph for paragraph in paragraphs)
-    assert [notice.paragraphs.count(TABLE_NOTICE) for notice in notices[:5]] == [0, 1, 0, 0, 1]
+    assert all(notice.paragraphs == () and notice.links == () for notice in notices)
 
 
-def test_card_keeps_neither_its_date_nor_its_title_nor_its_signature(
-    recorded_pages: Path,
-) -> None:
+def test_card_keeps_neither_its_date_nor_its_title(recorded_pages: Path) -> None:
     # arrange
     # act
-    [first, *_] = read_recorded(recorded_pages, "dmi_teacher_l-31.html", read_teacher_notices)
+    [first, *_] = read_recorded(recorded_pages, "dmi_course_l-31.html", read_course_notices)
 
     # assert
-    assert first.paragraphs[0] == "Esiti complessivi delle prove"
-    assert not any("Teacher" in paragraph for paragraph in first.paragraphs)
+    assert first.paragraphs[0] == "Cari studenti,"
+    assert not any(first.title in paragraph for paragraph in first.paragraphs)
+    assert not any("09/12/2026" in paragraph for paragraph in first.paragraphs)
 
 
 @pytest.mark.parametrize(

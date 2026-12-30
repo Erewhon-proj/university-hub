@@ -6,6 +6,11 @@ them comes from the university), are published within a week of each other and t
 text are at least 90 % alike. Notices of two departments are never joined: the students of one
 department would lose a notice kept for the other. A notice that says more than another
 is less alike, so both are kept: the second one may add something new.
+
+Titles such as "Esiti prova scritta" repeat, so a title alone does not tell a notice. Notices
+signed by two different teachers are never joined, and a notice with no text of its own is
+joined only with one of the same teacher, who publishes the same notice on the page of each
+of their courses.
 """
 
 import re
@@ -33,7 +38,10 @@ class DedupCandidate:
     rank: int
     published_at: datetime
     title: str
+    # Empty when the notice keeps no text of its own, as a teacher notice does.
     text: str
+    # The teacher who signed the notice, or None.
+    author: str | None
 
 
 def find_duplicates(candidates: Sequence[DedupCandidate]) -> dict[str, str]:
@@ -76,8 +84,11 @@ def similarity(first: str, second: str) -> float:
 
 
 def _may_be_the_same(first: DedupCandidate, second: DedupCandidate) -> bool:
-    """Notices of the same source are always different; departments are kept apart."""
-    if first.source_key == second.source_key:
+    """Notices of the same source or of two teachers are always different, a notice with no text
+    is compared only with those of its teacher, and departments are kept apart."""
+    if first.source_key == second.source_key or first.author != second.author:
+        return False
+    if first.author is None and not (first.text and second.text):
         return False
     return (
         first.department is None

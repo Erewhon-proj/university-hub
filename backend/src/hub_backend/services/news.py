@@ -222,7 +222,9 @@ def _candidate(item: StoredNews) -> DedupCandidate:
         rank=item.rank,
         published_at=item.published_at,
         title=item.title,
-        text=" ".join(item.paragraphs),
+        # The pointer to the official page is the same in every notice, so it is no text of its own.
+        text="" if item.paragraphs == (TEXT_ON_THE_OFFICIAL_PAGE,) else " ".join(item.paragraphs),
+        author=item.author,
     )
 
 

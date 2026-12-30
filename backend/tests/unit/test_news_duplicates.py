@@ -29,6 +29,7 @@ def candidate(
     days_later: int = 0,
     text: str = TEXT,
     department: str | None = "dmi",
+    author: str | None = None,
 ) -> DedupCandidate:
     """A notice of a source, published some days after `DAY`."""
     return DedupCandidate(
@@ -39,6 +40,7 @@ def candidate(
         published_at=DAY + timedelta(days=days_later),
         title=TITLE,
         text=text,
+        author=author,
     )
 
 
@@ -114,6 +116,40 @@ def candidate(
             ],
             {"b": "a", "c": "a"},
             id="group_joined_through_each_other",
+        ),
+        pytest.param(
+            [
+                candidate("a", "dmi/l-31/avvisi-docente", text="", author="Teacher 1"),
+                candidate("b", "dmi/l-35/avvisi-docente", text="", author="Teacher 1"),
+            ],
+            {"b": "a"},
+            id="same_teacher_in_two_courses_is_the_same",
+        ),
+        pytest.param(
+            [
+                candidate("a", "dmi/l-31/avvisi-docente", text="", author="Teacher 1"),
+                candidate(
+                    "b", "dmi/l-35/avvisi-docente", days_later=2, text="", author="Teacher 2"
+                ),
+            ],
+            {},
+            id="two_teachers_keep_both",
+        ),
+        pytest.param(
+            [
+                candidate("a", "dmi/l-31/avvisi-docente", author="Teacher 1"),
+                candidate("b", "dmi/l-31/avvisi"),
+            ],
+            {},
+            id="teacher_and_course_keep_both",
+        ),
+        pytest.param(
+            [
+                candidate("a", "dmi/l-31/avvisi", text=""),
+                candidate("b", "dmi/l-35/avvisi", text=""),
+            ],
+            {},
+            id="no_text_without_a_teacher_keeps_both",
         ),
     ],
 )
