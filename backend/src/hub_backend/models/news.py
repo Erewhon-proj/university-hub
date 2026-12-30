@@ -74,7 +74,7 @@ class NewsFeed(ApiModel):
     """The news of a department and of its university, newest first."""
 
     news: list[NewsItem]
-    # Null until the first collection has finished.
+    # Null until a collection that read at least one site has finished.
     collected_at: AwareDatetime | None
 
 

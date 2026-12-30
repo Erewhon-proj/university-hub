@@ -128,10 +128,11 @@ export interface paths {
          *     Each item names only its most precise place: `department` is null for the university, and
          *     `courses` is empty for the whole department. The levels above it are in the index. `author` is
          *     the teacher who signed a teacher notice. `type` comes from the page and from the title. Every
-         *     address is absolute, and `url` opens the official page.
+         *     address is absolute, and `url` opens the official page. No list of people is served: its lines,
+         *     or the whole text of a notice whose title announces one, become a pointer to the official page.
          *
          *     The news are collected in the background, so the answer is immediate. `collectedAt` says when
-         *     the last collection finished, and is null until the first one has.
+         *     the last collection that read at least one site finished, and is null until one has.
          */
         get: operations["list_news_v1_departments__department_id__news_get"];
         put?: never;

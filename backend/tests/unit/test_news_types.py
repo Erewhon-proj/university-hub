@@ -3,7 +3,7 @@
 import pytest
 
 from hub_backend.models.news import NewsType, PageKind
-from hub_backend.services.news_types import classify
+from hub_backend.services.news_types import announces_a_list_of_people, classify
 
 
 @pytest.mark.parametrize(
@@ -133,3 +133,35 @@ def test_title_without_keywords_gets_the_default_of_its_page(
 
     # assert
     assert found is news_type
+
+
+@pytest.mark.parametrize(
+    ("title", "lists_people"),
+    [
+        pytest.param("Esiti della prova scritta del 10 dicembre", True, id="results"),
+        pytest.param("Risultati Sistemi Operativi", True, id="results_in_other_words"),
+        pytest.param("Elenco ammessi alla prova orale", True, id="admissions"),
+        pytest.param("Graduatoria definitiva borse di studio", True, id="ranking"),
+        pytest.param("Turni della prova di laboratorio", True, id="exam_shifts"),
+        pytest.param("Elenco degli ammessi alla prova orale", True, id="list_of_admitted"),
+        pytest.param("Calendario della seduta di laurea", True, id="graduation_sitting"),
+        pytest.param("PROCLAMAZIONE DEI LAUREATI", True, id="capital_letters"),
+        pytest.param("Admitted students to the oral exam", True, id="english"),
+        pytest.param("Appello di Reti di Calcolatori - Dicembre 2026", False, id="exam_date"),
+        pytest.param("Lezione di Programmazione 1 del 10 dicembre", False, id="lesson"),
+        pytest.param("Scadenze per la domanda di laurea", False, id="graduation_deadlines"),
+        pytest.param("Candidature aperte per il programma Erasmus+", False, id="applications"),
+        pytest.param("Seduta del Consiglio di Dipartimento", False, id="council_sitting"),
+        pytest.param("Elenco degli insegnamenti a scelta", False, id="list_of_subjects"),
+        pytest.param("Turni di apertura della biblioteca", False, id="library_shifts"),
+        pytest.param("Test di idoneità linguistica: calendario", False, id="language_test"),
+        pytest.param("Convocata l'assemblea degli studenti", False, id="assembly"),
+    ],
+)
+def test_title_may_announce_a_list_of_people(title: str, lists_people: bool) -> None:
+    # arrange
+    # act
+    found = announces_a_list_of_people(title)
+
+    # assert
+    assert found is lists_people

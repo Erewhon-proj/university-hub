@@ -238,7 +238,7 @@
           "news"
         ],
         "summary": "List News",
-        "description": "List the news of the university and of a department, newest first, without duplicates.\n\nEach item names only its most precise place: `department` is null for the university, and\n`courses` is empty for the whole department. The levels above it are in the index. `author` is\nthe teacher who signed a teacher notice. `type` comes from the page and from the title. Every\naddress is absolute, and `url` opens the official page.\n\nThe news are collected in the background, so the answer is immediate. `collectedAt` says when\nthe last collection finished, and is null until the first one has.",
+        "description": "List the news of the university and of a department, newest first, without duplicates.\n\nEach item names only its most precise place: `department` is null for the university, and\n`courses` is empty for the whole department. The levels above it are in the index. `author` is\nthe teacher who signed a teacher notice. `type` comes from the page and from the title. Every\naddress is absolute, and `url` opens the official page. No list of people is served: its lines,\nor the whole text of a notice whose title announces one, become a pointer to the official page.\n\nThe news are collected in the background, so the answer is immediate. `collectedAt` says when\nthe last collection that read at least one site finished, and is null until one has.",
         "operationId": "list_news_v1_departments__department_id__news_get",
         "parameters": [
           {

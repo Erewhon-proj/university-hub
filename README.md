@@ -56,8 +56,10 @@ copy, the backend answers with the status 502.
 The news are collected in the background, every 15 minutes, and kept in an SQLite database, so an
 answer never waits for a site. The first collection starts with the backend and takes a few minutes,
 because the sites ask for a delay of 10 seconds between two pages: until it ends, some news are
-missing. A backend that restarts, as `--reload` does at every change, waits for the next collection
-instead of reading the sites again. These environment variables change the defaults:
+missing. A collection counts only if it read at least one site: `collectedAt` in the answer says when
+the last one ended. A backend that restarts, as `--reload` does at every change, waits for the next
+collection instead of reading the sites again, unless no site could be read the last time. These
+environment variables change the defaults:
 
 | Variable | Default | Meaning |
 | --- | --- | --- |

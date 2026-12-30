@@ -9,7 +9,13 @@ import pytest
 
 from hub_backend.core.errors import SourceError
 from hub_backend.models.news import CollectedNotice, NewsLink, NewsType, PageKind
-from hub_backend.services.news import KEEP_NEWS_FOR, NewsService, NewsSource, StoredNews
+from hub_backend.services.news import (
+    KEEP_NEWS_FOR,
+    TEXT_ON_THE_OFFICIAL_PAGE,
+    NewsService,
+    NewsSource,
+    StoredNews,
+)
 
 NOW = datetime(2026, 12, 29, 12, 0, tzinfo=UTC)
 TEXT = (
@@ -147,6 +153,19 @@ def test_unexpected_failure_of_a_source_does_not_stop_the_collection(
     assert repository.finished_at == NOW
 
 
+def test_collection_where_every_source_fails_is_not_recorded() -> None:
+    # arrange
+    repository = MemoryRepository()
+    repository.finished_at = NOW - timedelta(hours=1)
+    sources = [source("l-31"), source("lm-18")]
+
+    # act
+    service(repository, sources, frozenset({"dmi"})).refresh()
+
+    # assert
+    assert repository.finished_at == NOW - timedelta(hours=1)
+
+
 def test_each_source_receives_the_addresses_it_already_has() -> None:
     # arrange
     repository = MemoryRepository()
@@ -178,6 +197,23 @@ def test_saved_news_get_their_place_type_and_author() -> None:
     item = repository.items["a"]
     assert (item.department, item.courses, item.rank) == ("dmi", ("l-31",), 2)
     assert (item.type, item.author, item.first_seen_at) == (NewsType.EXAMS, "Teacher 1", NOW)
+
+
+def test_notice_announcing_a_list_of_people_keeps_only_a_pointer_to_its_page() -> None:
+    # arrange
+    repository = MemoryRepository()
+    notices = [
+        notice("results", title="Esiti della prova del 10 dicembre", text="Rossi, Maria 28"),
+        notice("lesson", title="Lezione del 10 dicembre", text="La lezione si terrà online."),
+    ]
+
+    # act
+    service(repository, [source("l-31", notices)], frozenset({"dmi"})).refresh()
+
+    # assert
+    assert repository.items["results"].paragraphs == (TEXT_ON_THE_OFFICIAL_PAGE,)
+    assert repository.items["results"].links == notices[0].links
+    assert repository.items["lesson"].paragraphs == ("La lezione si terrà online.",)
 
 
 def test_news_older_than_the_limit_are_deleted() -> None:

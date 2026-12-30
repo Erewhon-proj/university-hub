@@ -21,9 +21,13 @@ from hub_backend.models.news import (
     PageKind,
 )
 from hub_backend.services.news_duplicates import DedupCandidate, find_duplicates
-from hub_backend.services.news_types import classify
+from hub_backend.services.news_types import announces_a_list_of_people, classify
 
 KEEP_NEWS_FOR = timedelta(days=180)
+# The whole text of a notice whose title announces a list of people.
+TEXT_ON_THE_OFFICIAL_PAGE = (
+    "Questo avviso può contenere un elenco di persone: aprilo sul sito ufficiale."
+)
 
 logger = logging.getLogger(__name__)
 
@@ -113,12 +117,18 @@ class NewsService:
         self._clock = clock
 
     def refresh(self) -> None:
-        """Read every source once. A source that fails keeps the news it had."""
+        """Read every source once. A source that fails keeps the news it had.
+
+        The collection is recorded as finished only when at least one source was read, so that
+        `collectedAt` never says the news are fresh when no site could be reached.
+        """
+        read_any = False
         for source in self._sources:
             try:
                 notices = source.collect(self._repository.known_urls(source.key))
                 seen_at = self._clock()
                 self._repository.save([_stored(source, notice, seen_at) for notice in notices])
+                read_any = True
             except SourceError as error:
                 logger.warning("The news of '%s' were not updated: %s", source.key, error)
             except Exception:
@@ -130,13 +140,15 @@ class NewsService:
         self._repository.set_duplicates(
             find_duplicates([_candidate(item) for item in self._repository.all_since(oldest)])
         )
-        self._repository.finish_collection(self._clock())
+        if read_any:
+            self._repository.finish_collection(self._clock())
 
     def time_until_due(self, interval: timedelta) -> timedelta:
         """How long until a collection is due, when they run every `interval`.
 
         A server that restarts, for example at every change in development, does not read the
-        sites again before the interval has passed since the last collection. The wait is never
+        sites again before the interval has passed since the last collection that read at least one
+        site: a collection where every site failed does not count. The wait is never
         longer than one interval, even when the last collection seems to lie in the future
         because the clock was moved back.
         """
@@ -179,12 +191,20 @@ def _stored(source: NewsSource, notice: CollectedNotice, seen_at: datetime) -> S
         published_at=notice.published_at,
         type=classify(notice.title, source.kind),
         author=notice.author,
-        paragraphs=notice.paragraphs,
+        paragraphs=_text_to_keep(notice),
         links=notice.links,
         language=notice.language,
         duplicate_of=None,
         first_seen_at=seen_at,
     )
+
+
+def _text_to_keep(notice: CollectedNotice) -> tuple[str, ...]:
+    """The paragraphs of a notice, or only a pointer to the official page when its title announces
+    a list of people: such a list may be written in a way no rule recognises."""
+    if announces_a_list_of_people(notice.title):
+        return (TEXT_ON_THE_OFFICIAL_PAGE,)
+    return notice.paragraphs
 
 
 def _order(item: StoredNews) -> datetime:

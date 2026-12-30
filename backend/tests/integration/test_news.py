@@ -18,7 +18,7 @@ from hub_backend.core.settings import Settings
 from hub_backend.main import create_app
 from hub_backend.repositories.database import create_database_engine, upgrade_database
 from hub_backend.repositories.news_database import SqlNewsRepository
-from hub_backend.services.news import StoredNews
+from hub_backend.services.news import TEXT_ON_THE_OFFICIAL_PAGE, StoredNews
 
 ROUTE = "/v1/departments/{}/news"
 NOW = datetime(2026, 12, 29, 12, 0, tzinfo=UTC)
@@ -205,6 +205,6 @@ def test_collection_at_start_fills_the_database_and_a_restart_answers_without_si
     assert all(
         datetime.fromisoformat(item["publishedAt"]) >= NOW - timedelta(days=180) for item in news
     )
-    assert "Questo avviso contiene una tabella: aprilo sul sito ufficiale." in {
-        paragraph for item in news for paragraph in item["paragraphs"]
-    }
+    results = [item for item in news if item["title"].startswith("Risultati")]
+    assert results
+    assert all(item["paragraphs"] == [TEXT_ON_THE_OFFICIAL_PAGE] for item in results)

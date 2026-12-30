@@ -168,6 +168,19 @@ def test_links_of_the_body_are_absolute_and_listed_once(
     assert read_links == links
 
 
+# Ordinary paragraphs, each naming a teacher: they are not a list of people.
+PARAGRAPHS_NAMING_PEOPLE = (
+    "Il seminario del professore Mario Rossi si terrà in aula magna il giorno 12 dicembre "
+    "alle ore 15, con la partecipazione degli studenti.",
+    "La professoressa Anna Verdi riceverà gli studenti del primo anno il martedì pomeriggio "
+    "nel suo studio al secondo piano del dipartimento.",
+    "Per informazioni sulle tesi di laurea si può scrivere al professore Luca Bianchi, "
+    "che coordina le attività del corso di studi.",
+    "Il dottor Paolo Neri presenterà i risultati del progetto di ricerca durante la giornata "
+    "di orientamento rivolta alle matricole.",
+)
+
+
 @pytest.mark.parametrize(
     ("paragraphs", "kept"),
     [
@@ -188,19 +201,196 @@ def test_links_of_the_body_are_absolute_and_listed_once(
             id="lists_of_names_become_one_notice",
         ),
         pytest.param(
-            ("Commissione:", "Prof. Rossi", "Rossi Maria", "Bianchi Luca", "Verdi Anna"),
-            ("Commissione:", "Prof. Rossi", "Rossi Maria", "Bianchi Luca", "Verdi Anna"),
-            id="three_names_in_a_row_stay",
+            (
+                "Rossi, Maria 28",
+                "Bianchi Luca: 30 e lode",
+                "28/30 Verdi Anna",
+                "(4) Neri Paolo - assente",
+            ),
+            (NAME_LIST_NOTICE,),
+            id="names_with_marks_in_any_format_are_hidden",
         ),
         pytest.param(
-            ("Aula 24", "Analisi Matematica 1", "Fisica 2", "Sessione Di Laurea", "Ore 15"),
-            ("Aula 24", "Analisi Matematica 1", "Fisica 2", "Sessione Di Laurea", "Ore 15"),
-            id="lines_with_digits_are_not_names",
+            (
+                "Rossi Maria - Algoritmi di ottimizzazione su grafi",
+                "Bianchi Luca - Reti neurali per immagini mediche",
+                "Verdi Anna - Un compilatore per un linguaggio funzionale",
+                "Neri Paolo - Sicurezza delle reti domestiche",
+            ),
+            (NAME_LIST_NOTICE,),
+            id="graduation_list_with_thesis_titles_is_hidden",
         ),
         pytest.param(
-            ("Si comunica che", "la seduta", "di laurea", "è rinviata", "a marzo"),
-            ("Si comunica che", "la seduta", "di laurea", "è rinviata", "a marzo"),
-            id="short_sentences_are_not_names",
+            (
+                "Rossi Maria ammessa alla prova orale",
+                "Bianchi Luca non ammesso alla prova orale",
+                "Verdi Anna 18/30 ammessa con riserva",
+                "Neri Paolo ritirato prima della prova",
+            ),
+            (NAME_LIST_NOTICE,),
+            id="long_outcomes_are_hidden",
+        ),
+        pytest.param(
+            (
+                "Turno 1 ore 9:00",
+                "Rossi Maria",
+                "Bianchi Luca",
+                "Turno 2 ore 10:00",
+                "Verdi Anna",
+                "Neri Paolo",
+            ),
+            (
+                "Turno 1 ore 9:00",
+                NAME_LIST_NOTICE,
+                "Turno 2 ore 10:00",
+            ),
+            id="names_in_groups_between_headings_are_hidden",
+        ),
+        pytest.param(
+            (
+                "ROSSI MARIA 24",
+                "BIANCHI LUCA 27",
+                "VERDI ANNA 30",
+                "NERI PAOLO 19",
+            ),
+            (NAME_LIST_NOTICE,),
+            id="names_in_capital_letters_are_hidden",
+        ),
+        pytest.param(
+            ("Commissione: Rossi Maria, Bianchi Luca, Verdi Anna e Neri Paolo.",),
+            (NAME_LIST_NOTICE,),
+            id="one_paragraph_with_many_names_is_hidden",
+        ),
+        pytest.param(
+            (
+                "Rossi M. 28",
+                "Bianchi L. 30",
+                "Verdi A. 18",
+                "Neri P. 24",
+            ),
+            (NAME_LIST_NOTICE,),
+            id="surnames_with_an_initial_are_hidden",
+        ),
+        pytest.param(
+            (
+                "Rossi Maria e Bianchi Luca 28",
+                "Verdi Anna e Neri Paolo 30",
+            ),
+            (NAME_LIST_NOTICE,),
+            id="several_students_on_each_line_are_hidden",
+        ),
+        pytest.param(
+            (
+                "Rossi Maria - Relatore: Prof. Mario Bianchi",
+                "Verdi Anna - Relatore: Prof. Luca Neri",
+                "Gallo Sara - Relatrice: Prof.ssa Anna Russo",
+                "Esposito Paolo - Relatore: Dott. Carlo Greco",
+            ),
+            (NAME_LIST_NOTICE,),
+            id="graduates_with_their_supervisors_are_hidden",
+        ),
+        pytest.param(
+            (
+                "Referente didattico: Prof. Mario Rossi",
+                "Segreteria: Dott.ssa Anna Verdi",
+                "Tutor: Dott. Luca Bianchi",
+                "Prof. Paolo Neri",
+            ),
+            (
+                "Referente didattico: Prof. Mario Rossi",
+                "Segreteria: Dott.ssa Anna Verdi",
+                "Tutor: Dott. Luca Bianchi",
+                "Prof. Paolo Neri",
+            ),
+            id="staff_after_their_titles_stay",
+        ),
+        pytest.param(
+            (
+                "Salvo diversa indicazione, le lezioni si terranno in Aula 1.",
+                "Numero Massimo di partecipanti: 30",
+                "Aula Magna Santo Mazzarino",
+                "Sede: Viale Andrea Doria 6",
+                "Lezione in Aula B.",
+            ),
+            (
+                "Salvo diversa indicazione, le lezioni si terranno in Aula 1.",
+                "Numero Massimo di partecipanti: 30",
+                "Aula Magna Santo Mazzarino",
+                "Sede: Viale Andrea Doria 6",
+                "Lezione in Aula B.",
+            ),
+            id="words_that_were_first_names_stay",
+        ),
+        pytest.param(
+            (
+                "Commissione:",
+                "Rossi Maria",
+                "Bianchi Luca",
+                "Verdi Anna",
+                "La seduta è aperta a tutti.",
+            ),
+            (
+                "Commissione:",
+                "Rossi Maria",
+                "Bianchi Luca",
+                "Verdi Anna",
+                "La seduta è aperta a tutti.",
+            ),
+            id="three_names_stay",
+        ),
+        pytest.param(
+            (
+                "Analisi Matematica 1",
+                "Algebra Lineare E Geometria",
+                "Basi Di Dati 9",
+                "Aula Magna 1",
+                "15 Dicembre Aula 24",
+            ),
+            (
+                "Analisi Matematica 1",
+                "Algebra Lineare E Geometria",
+                "Basi Di Dati 9",
+                "Aula Magna 1",
+                "15 Dicembre Aula 24",
+            ),
+            id="subjects_rooms_and_dates_stay",
+        ),
+        pytest.param(
+            (
+                "AVVISO IMPORTANTE",
+                "Segreteria Didattica",
+                "Viale Andrea Doria 6",
+                "Il Direttore del Dipartimento",
+                "Prof. Sebastiano Battiato",
+            ),
+            (
+                "AVVISO IMPORTANTE",
+                "Segreteria Didattica",
+                "Viale Andrea Doria 6",
+                "Il Direttore del Dipartimento",
+                "Prof. Sebastiano Battiato",
+            ),
+            id="headings_addresses_and_signatures_stay",
+        ),
+        pytest.param(
+            (
+                "una rosa di candidati",
+                "la consegna è chiara",
+                "il porto franco",
+                "una viola nel giardino",
+            ),
+            (
+                "una rosa di candidati",
+                "la consegna è chiara",
+                "il porto franco",
+                "una viola nel giardino",
+            ),
+            id="first_names_in_lowercase_are_words",
+        ),
+        pytest.param(
+            PARAGRAPHS_NAMING_PEOPLE,
+            PARAGRAPHS_NAMING_PEOPLE,
+            id="long_paragraphs_naming_people_stay",
         ),
     ],
 )
