@@ -36,6 +36,7 @@ Everything has one place. A change that needs a new top-level folder or a new ki
 | `app/locales/` | Texts the phone shows outside the app, such as the iOS permission requests, one JSON file per language | Present |
 | `e2e/` | End-to-end tests with Playwright | Present |
 | `e2e/index/` | Invented index for the end-to-end tests, never real data | Present |
+| `e2e/testData/` | Invented answers for data that the backend reads only from a live site | Present |
 | `docs/` | Project report | Planned |
 | `.github/workflows/` | Pipeline: `lint.yml`, `test.yml`, `e2e.yml` and `commits.yml` run on every Pull Request; `docker.yml` builds the backend image on Pull Requests that change it and publishes it to ghcr.io from `main` | Present |
 | `.agents/skills/` | Workflow skills for agents | Present |
@@ -179,7 +180,7 @@ Install tools per project, never globally.
 - Unit tests follow Arrange, Act, Assert, marked by comments, and are parametrized when cases differ only in data.
 - No test reaches the internet. HTTP calls are mocked with respx.
 - End-to-end tests are Gherkin scenarios run against the web export of the app. They find elements by role, label or text, as a user would, and never wait for a fixed time.
-- End-to-end scenarios use the real backend on the invented index in `e2e/index/`. The tests never use live sites.
+- End-to-end scenarios use the real backend on the invented index in `e2e/index/`. The tests never use live sites. Data that the backend reads only from a live site, such as the subjects, is answered by the test with invented data typed by the contract.
 
 ## Git
 
