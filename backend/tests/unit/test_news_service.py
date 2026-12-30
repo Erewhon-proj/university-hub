@@ -216,27 +216,33 @@ def test_notice_announcing_a_list_of_people_keeps_only_a_pointer_to_its_page() -
     assert repository.items["lesson"].paragraphs == ("La lezione si terrà online.",)
 
 
+SEMINAR = "https://web.dmi.unict.it/avvisi-docente/seminario"
+
+
 @pytest.mark.parametrize(
-    ("kind", "authors"),
+    ("second_url", "served"),
     [
-        pytest.param(PageKind.TEACHER_NOTICES, ("Teacher 1", "Teacher 2"), id="two_teachers"),
-        pytest.param(PageKind.COURSE_NOTICES, (None, None), id="two_course_pages"),
+        pytest.param(
+            f"{SEMINAR}?cdl=l-35",
+            [(f"{SEMINAR}?cdl=l-31", ["l-31", "l-35"])],
+            id="same_page_is_one_item_of_both_courses",
+        ),
+        pytest.param(
+            f"{SEMINAR}-2?cdl=l-35",
+            [(f"{SEMINAR}?cdl=l-31", ["l-31"]), (f"{SEMINAR}-2?cdl=l-35", ["l-35"])],
+            id="two_pages_with_the_same_title_are_two_items",
+        ),
     ],
 )
-def test_results_of_two_courses_with_the_same_title_are_both_served(
-    kind: PageKind, authors: tuple[str | None, str | None]
+def test_teacher_notices_without_text_are_joined_by_their_page(
+    second_url: str, served: list[tuple[str, list[str]]]
 ) -> None:
     # arrange
     repository = MemoryRepository()
-    first, second = authors
+    title = "Risultati prova scritta"
     sources = [
-        source("l-31", [notice("a", title="Esiti prova scritta", author=first)], kind=kind),
-        source(
-            "l-35",
-            [notice("b", title="Esiti prova scritta", days_ago=3, author=second)],
-            kind=kind,
-            course="l-35",
-        ),
+        source("l-31", [replace(notice(f"{SEMINAR}?cdl=l-31", title=title), paragraphs=())]),
+        source("l-35", [replace(notice(second_url, title=title), paragraphs=())], course="l-35"),
     ]
     news = service(repository, sources, frozenset({"dmi"}))
     news.refresh()
@@ -246,7 +252,7 @@ def test_results_of_two_courses_with_the_same_title_are_both_served(
 
     # assert
     assert feed is not None
-    assert [(item.url, item.courses) for item in feed.news] == [("a", ["l-31"]), ("b", ["l-35"])]
+    assert [(item.url, item.courses) for item in feed.news] == served
 
 
 def test_news_older_than_the_limit_are_deleted() -> None:

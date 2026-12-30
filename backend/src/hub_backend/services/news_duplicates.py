@@ -7,10 +7,11 @@ text are at least 90 % alike. Notices of two departments are never joined: the s
 department would lose a notice kept for the other. A notice that says more than another
 is less alike, so both are kept: the second one may add something new.
 
-Titles such as "Esiti prova scritta" repeat, so a title alone does not tell a notice. Notices
-signed by two different teachers are never joined, and a notice with no text of its own is
-joined only with one of the same teacher, who publishes the same notice on the page of each
-of their courses.
+Titles such as "Esiti prova scritta" or "Risultati Analisi 1" and "Risultati Analisi 2" repeat or
+differ by one character, so a title alone does not tell a notice. A notice with no text of its own,
+such as a teacher notice, is joined only with one at the same page: a department site lists the
+same teacher notice in each course at one address, which only names the course in its
+`COURSE_PARAMETER`.
 """
 
 import re
@@ -19,10 +20,13 @@ from collections.abc import Sequence
 from dataclasses import dataclass
 from datetime import datetime, timedelta
 from difflib import SequenceMatcher
+from urllib.parse import parse_qsl, urlencode, urlsplit, urlunsplit
 
 SIMILARITY_THRESHOLD = 0.90
 SAME_NOTICE_WINDOW = timedelta(days=7)
 PUNCTUATION = re.compile(r"[^\w\s]")
+# The query parameter of a department site that names the course a notice is listed in.
+COURSE_PARAMETER = "cdl"
 
 
 @dataclass(frozen=True)
@@ -40,8 +44,6 @@ class DedupCandidate:
     title: str
     # Empty when the notice keeps no text of its own, as a teacher notice does.
     text: str
-    # The teacher who signed the notice, or None.
-    author: str | None
 
 
 def find_duplicates(candidates: Sequence[DedupCandidate]) -> dict[str, str]:
@@ -58,7 +60,9 @@ def find_duplicates(candidates: Sequence[DedupCandidate]) -> dict[str, str]:
             other = ordered[second]
             if other.published_at - candidate.published_at > SAME_NOTICE_WINDOW:
                 break
-            if _may_be_the_same(candidate, other) and _alike(words[first], words[second]):
+            if _may_be_the_same(candidate, other) and _same_notice(
+                candidate, other, words[first], words[second]
+            ):
                 groups.join(first, second)
 
     duplicates: dict[str, str] = {}
@@ -83,18 +87,29 @@ def similarity(first: str, second: str) -> float:
     return SequenceMatcher(None, first, second, autojunk=False).ratio()
 
 
+def notice_page(url: str) -> str:
+    """The address of a notice without the course it is listed in."""
+    parts = urlsplit(url)
+    query = [(key, value) for key, value in parse_qsl(parts.query) if key != COURSE_PARAMETER]
+    return urlunsplit(parts._replace(query=urlencode(query)))
+
+
 def _may_be_the_same(first: DedupCandidate, second: DedupCandidate) -> bool:
-    """Notices of the same source or of two teachers are always different, a notice with no text
-    is compared only with those of its teacher, and departments are kept apart."""
-    if first.source_key == second.source_key or first.author != second.author:
-        return False
-    if first.author is None and not (first.text and second.text):
+    """Notices of the same source are always different; departments are kept apart."""
+    if first.source_key == second.source_key:
         return False
     return (
         first.department is None
         or second.department is None
         or first.department == second.department
     )
+
+
+def _same_notice(first: DedupCandidate, second: DedupCandidate, words: str, others: str) -> bool:
+    """Notices with a text are compared by their words, the others by their page."""
+    if first.text and second.text:
+        return _alike(words, others)
+    return notice_page(first.url) == notice_page(second.url)
 
 
 def _alike(first: str, second: str) -> bool:

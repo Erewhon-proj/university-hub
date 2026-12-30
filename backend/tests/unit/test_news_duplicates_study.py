@@ -19,7 +19,6 @@ def test_same_notice_of_two_courses_is_kept_once() -> None:
         published_at=DAY,
         title=TITLE,
         text=TEXT,
-        author=None,
     )
     second = DedupCandidate(
         url="b",
@@ -29,7 +28,6 @@ def test_same_notice_of_two_courses_is_kept_once() -> None:
         published_at=DAY,
         title=TITLE,
         text=TEXT,
-        author=None,
     )
 
     # act
