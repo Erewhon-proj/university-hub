@@ -1,0 +1,67 @@
+import { useCallback, useEffect, useReducer, useRef } from "react";
+
+import { loadSubjects } from "../lib/api/subjects";
+import { loadCatalogueCopy, saveCatalogueCopy } from "../lib/storage/subjectStorage";
+import { backendAddress } from "../settings/backendAddress";
+import { useSettings } from "../settings/SettingsContext";
+import { INITIAL_CATALOGUE, nextCatalogue, type CatalogueState } from "./catalogue";
+import { useSubjects } from "./SubjectsContext";
+
+type Catalogue = CatalogueState & {
+  /** Asks the backend again, after a failure. */
+  retry: () => void;
+};
+
+/**
+ * The catalogue of a course, for the page that shows it. When the page opens, the copy on the
+ * device is shown at once and the backend is asked for the current catalogue, which replaces it.
+ * `key` is the key of the list of the course: a copy with another key is not used.
+ */
+export function useCatalogue(key: string, courseId: string): Catalogue {
+  const { settings } = useSettings();
+  const { store } = useSubjects();
+  const address = backendAddress(settings);
+  const [state, dispatch] = useReducer(nextCatalogue, INITIAL_CATALOGUE);
+  const lastRequest = useRef(0);
+
+  const load = useCallback(() => {
+    lastRequest.current += 1;
+    const request = lastRequest.current;
+    // An answer is old when the page has closed or a newer request has started.
+    const isOld = () => request !== lastRequest.current;
+
+    void loadCatalogueCopy(store).then((copy) => {
+      if (!isOld() && copy?.key === key) {
+        dispatch({ type: "copyRead", catalogue: copy.catalogue });
+      }
+    });
+    void loadSubjects(address, courseId).then((result) => {
+      if (isOld()) {
+        return;
+      }
+      if (result.source === "error") {
+        dispatch({ type: "failed" });
+        return;
+      }
+      dispatch({ type: "answered", catalogue: result.data });
+      // A failed save is not shown: the catalogue still applies until the page is closed.
+      saveCatalogueCopy(store, { key, catalogue: result.data }).catch(() => {});
+    });
+  }, [address, courseId, key, store]);
+
+  // When the page opens, and again when the course or the address of the backend changes.
+  useEffect(() => {
+    dispatch({ type: "opened" });
+    load();
+    return () => {
+      lastRequest.current += 1;
+    };
+  }, [load]);
+
+  function retry() {
+    dispatch({ type: "retried" });
+    load();
+  }
+
+  return { ...state, retry };
+}
