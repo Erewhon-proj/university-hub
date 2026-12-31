@@ -42,6 +42,10 @@ export function Screen({ title, heading, action, onBack, cover, children }: Scre
       edges={["top", "left", "right"]}
     >
       <ScrollView
+        // With the keyboard open, the first tap on a button presses it, not only closes the keyboard.
+        keyboardShouldPersistTaps="handled"
+        // On iOS the keyboard would cover the fields at the end of the page.
+        automaticallyAdjustKeyboardInsets
         contentContainerStyle={[styles.content, { paddingBottom: TAB_BAR_SPACE + insets.bottom }]}
       >
         {onBack && (

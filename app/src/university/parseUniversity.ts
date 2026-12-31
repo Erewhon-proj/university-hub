@@ -9,23 +9,8 @@ import type {
   StudentOffice,
   University,
 } from "../lib/api/universities";
+import { isListOf, isNullOr, isRecord, isString } from "../lib/storage/checks";
 import type { LocalizedText } from "./localizedText";
-
-function isRecord(value: unknown): value is Record<string, unknown> {
-  return typeof value === "object" && value !== null && !Array.isArray(value);
-}
-
-function isString(value: unknown): value is string {
-  return typeof value === "string";
-}
-
-function isNullOr<T>(value: unknown, check: (value: unknown) => value is T): value is T | null {
-  return value === null || check(value);
-}
-
-function isListOf<T>(value: unknown, check: (item: unknown) => item is T): value is T[] {
-  return Array.isArray(value) && value.every(check);
-}
 
 /** A text by language that has at least the main language of the university. */
 function isLocalizedText(value: unknown, mainLanguage: string): value is LocalizedText {
