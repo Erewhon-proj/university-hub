@@ -4,6 +4,7 @@
  */
 import type { Semester, Subject } from "../lib/api/subjects";
 import { isNullOr, isRecord, isString } from "../lib/storage/checks";
+import { isExamResult, type ExamResult } from "./results";
 import { hasSubjectBasics, isSemester } from "./subjectChecks";
 
 /**
@@ -19,10 +20,12 @@ export type ChosenSubject = {
   /** The years of the course in which it is taught. Empty when the student did not say. */
   years: number[];
   semester: Semester | null;
+  /** How the exam ended, or `null` while it is still to be taken. */
+  result: ExamResult | null;
 };
 
 /** What the student writes to add a subject by hand. */
-export type ManualSubject = Omit<ChosenSubject, "id" | "code">;
+export type ManualSubject = Omit<ChosenSubject, "id" | "code" | "result">;
 
 /** The list of every course, by the key that `listKey` gives. */
 export type SubjectLists = Record<string, ChosenSubject[]>;
@@ -46,19 +49,20 @@ export function subjectsOf(lists: SubjectLists, key: string): ChosenSubject[] {
   return lists[key] ?? [];
 }
 
-/** Whether a subject of the catalogue is among the chosen ones. */
-export function isChosen(chosen: ChosenSubject[], { code }: Subject): boolean {
-  return chosen.some((subject) => subject.code === code);
+/** The chosen subject that comes from a subject of the catalogue, if it was chosen. */
+export function findChosen(chosen: ChosenSubject[], { code }: Subject): ChosenSubject | undefined {
+  return chosen.find((subject) => subject.code === code);
 }
 
-/** Adds a subject of the catalogue to a list, or removes it when it is already there. */
-export function toggleSubject(lists: SubjectLists, key: string, subject: Subject): SubjectLists {
+/** Adds a subject of the catalogue to a list. One already there stays as it is, with its result. */
+export function addSubject(lists: SubjectLists, key: string, subject: Subject): SubjectLists {
   const chosen = subjectsOf(lists, key);
-  if (isChosen(chosen, subject)) {
-    return removeSubject(lists, key, subject.code);
+  if (findChosen(chosen, subject)) {
+    return lists;
   }
   const { code, name, credits, years, semester } = subject;
-  return { ...lists, [key]: [...chosen, { id: code, code, name, credits, years, semester }] };
+  const added = { id: code, code, name, credits, years, semester, result: null };
+  return { ...lists, [key]: [...chosen, added] };
 }
 
 /** Adds a subject written by hand. It stays apart from the catalogue, even with the same name. */
@@ -70,20 +74,49 @@ export function addManualSubject(
   const chosen = subjectsOf(lists, key);
   const numbers = chosen.map(({ id }) => Number(MANUAL_ID.exec(id)?.[1] ?? 0));
   const id = `manual-${Math.max(0, ...numbers) + 1}`;
-  return { ...lists, [key]: [...chosen, { ...subject, id, code: null }] };
+  return { ...lists, [key]: [...chosen, { ...subject, id, code: null, result: null }] };
 }
 
 export function removeSubject(lists: SubjectLists, key: string, id: string): SubjectLists {
   return { ...lists, [key]: subjectsOf(lists, key).filter((subject) => subject.id !== id) };
 }
 
-function isChosenSubject(value: unknown): value is ChosenSubject {
+/** Records how the exam of a subject ended. `null` brings it back to an exam still to be taken. */
+export function setResult(
+  lists: SubjectLists,
+  key: string,
+  id: string,
+  result: ExamResult | null,
+): SubjectLists {
+  return {
+    ...lists,
+    [key]: subjectsOf(lists, key).map((subject) =>
+      subject.id === id ? { ...subject, result } : subject,
+    ),
+  };
+}
+
+/** A stored subject whose result was not checked yet. */
+type StoredSubject = Omit<ChosenSubject, "result"> & { result?: unknown };
+
+function isStoredSubject(value: unknown): value is StoredSubject {
   return (
     hasSubjectBasics(value) &&
     isString(value.id) &&
     isNullOr(value.code, isString) &&
     isNullOr(value.semester, isSemester)
   );
+}
+
+/**
+ * Reads the subjects of a list. One without a readable result stays, with its exam still to be
+ * taken: the first versions of the app stored no result.
+ */
+function parseSubjects(list: unknown[]): ChosenSubject[] {
+  return list.filter(isStoredSubject).map((subject) => ({
+    ...subject,
+    result: isExamResult(subject.result) ? subject.result : null,
+  }));
 }
 
 /**
@@ -95,9 +128,6 @@ export function parseSubjectLists(raw: unknown): SubjectLists {
     return {};
   }
   return Object.fromEntries(
-    Object.entries(raw).map(([key, list]) => [
-      key,
-      Array.isArray(list) ? list.filter(isChosenSubject) : [],
-    ]),
+    Object.entries(raw).map(([key, list]) => [key, Array.isArray(list) ? parseSubjects(list) : []]),
   );
 }

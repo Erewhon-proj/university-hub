@@ -8,9 +8,11 @@ import * as bookletLayout from "../../../app/(tabs)/booklet/_layout";
 import { CATALOGUE_KEY, SUBJECTS_KEY } from "../../lib/storage/subjectStorage";
 import type { Settings } from "../../settings/settings";
 import { shortDate, type CatalogueCopy } from "../../subjects/catalogue";
+import type { SubjectLists } from "../../subjects/chosenSubjects";
+import type { ExamResult } from "../../subjects/results";
 import { answering, failingNetwork, replaceGlobalFetch } from "../../testing/fakeBackend";
 import { fakeStore, type FakeStore } from "../../testing/fakeStore";
-import { sampleCatalogue } from "../../testing/sampleSubjects";
+import { mechanics, sampleCatalogue } from "../../testing/sampleSubjects";
 import { artsDepartment } from "../../testing/sampleUniversity";
 import { SAMPLE_KEY, withSubjects } from "../../testing/withSubjects";
 import { useUniversity } from "../../university/UniversityContext";
@@ -48,7 +50,7 @@ const pages = {
 /** The date that the page writes for the sample catalogue, in the time zone of the device. */
 const sampleDate = shortDate(sampleCatalogue.collectedAt);
 
-type Options = { settings?: Partial<Settings>; store?: FakeStore };
+type Options = { lists?: SubjectLists; settings?: Partial<Settings>; store?: FakeStore };
 
 /** Opens the page from the booklet, as the student does. */
 async function openFromBooklet(options: Options = {}) {
@@ -106,6 +108,45 @@ describe("the pages that add subjects", () => {
     expect(screen.getByRole("button", { name: "Rimuovi Telescopi" })).toBeTruthy();
   });
 
+  it.each([
+    { button: "Annulla", kept: true },
+    { button: "Rimuovi", kept: false },
+  ])("asks before removing a chosen subject, and $button decides", async ({ button, kept }) => {
+    // arrange
+    await openFromBooklet();
+    const option = { name: "Meccanica celeste, 9 CFU" };
+    await fireEvent.press(await screen.findByRole("checkbox", option));
+
+    // act
+    await fireEvent.press(screen.getByRole("checkbox", option));
+    const asked = screen.queryByText("Rimuovere Meccanica celeste?");
+    await press(button);
+
+    // assert
+    expect(asked).not.toBeNull();
+    expect(screen.queryByText("Rimuovere Meccanica celeste?")).toBeNull();
+    expect(screen.queryAllByRole("checkbox", { ...option, checked: true })).toHaveLength(
+      kept ? 1 : 0,
+    );
+  });
+
+  it.each<{ name: string; result: ExamResult | null; warnings: number }>([
+    { name: "warns that a recorded result will be lost", result: 27, warnings: 1 },
+    { name: "gives no warning without a result", result: null, warnings: 0 },
+  ])("$name when it asks before a removal", async ({ result, warnings }) => {
+    // arrange
+    const chosen = { ...mechanics, id: mechanics.code, result };
+    await openFromBooklet({ lists: { [SAMPLE_KEY]: [chosen] } });
+
+    // act
+    await fireEvent.press(
+      await screen.findByRole("checkbox", { name: "Meccanica celeste, 9 CFU" }),
+    );
+
+    // assert
+    expect(screen.queryAllByText("Perderai anche il risultato dell'esame.")).toHaveLength(warnings);
+  });
+
   it("shows only the subjects with the searched text, and all of them when it opens again", async () => {
     // arrange
     await openFromBooklet();
@@ -148,6 +189,7 @@ describe("the pages that add subjects", () => {
           credits: 6,
           years: [3],
           semester: "second",
+          result: null,
         },
       ],
     });

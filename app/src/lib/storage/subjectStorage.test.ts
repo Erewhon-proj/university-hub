@@ -12,7 +12,7 @@ import {
 } from "./subjectStorage";
 
 const key = "example/science/l-01";
-const lists: SubjectLists = { [key]: [{ ...gravity, id: gravity.code }] };
+const lists: SubjectLists = { [key]: [{ ...gravity, id: gravity.code, result: 27 }] };
 const copy: CatalogueCopy = { key, catalogue: sampleCatalogue };
 
 describe("loadSubjectLists and saveSubjectLists", () => {
