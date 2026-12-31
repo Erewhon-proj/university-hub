@@ -8,20 +8,38 @@ import { createApiClient, type ApiClient } from "./client";
 export const REQUEST_TIMEOUT_MS = 10_000;
 
 /**
- * The result of every load: data from a backend, sample data marked "demo", or an error.
+ * The result of every load: data from a backend, sample data marked "demo", the copy kept on the
+ * device from an earlier answer, when the backend does not answer now, or an error.
  * Screens switch on `source` and never choose where data comes from.
  */
 export type DataResult<T> =
-  { source: "backend"; data: T } | { source: "demo"; data: T } | { source: "error" };
+  | { source: "backend"; data: T }
+  | { source: "demo"; data: T }
+  /** `savedAt` is when the backend gave the copy, as an ISO 8601 time. */
+  | { source: "saved"; data: T; savedAt: string }
+  /**
+   * `answered` is set when the backend itself answered with an error, a 4xx status such as an
+   * unknown department: it is reachable. A 5xx status may come from a proxy in front of a backend
+   * that is down, so it is not an answer of the backend.
+   */
+  | { source: "error"; answered?: true };
 
-/** A load that can only reach a backend: it never gives sample data. */
-export type BackendResult<T> = Exclude<DataResult<T>, { source: "demo" }>;
+/** A load that can only reach a backend: it never gives sample data or a saved copy. */
+export type BackendResult<T> = Extract<DataResult<T>, { source: "backend" | "error" }>;
 
 /**
  * One call to the backend, such as `client.GET("/v1/universities", { signal })`.
- * openapi-fetch gives `data` only for a 2xx answer.
+ * openapi-fetch gives `data` only for a 2xx answer, and the `response` with its status.
  */
-export type BackendCall<T> = (client: ApiClient, signal: AbortSignal) => Promise<{ data?: T }>;
+export type BackendCall<T> = (
+  client: ApiClient,
+  signal: AbortSignal,
+) => Promise<{ data?: T; response?: Response }>;
+
+/** Whether a status without data is an answer of the backend itself: a 4xx, never a 5xx. */
+export function isAnswerOfTheBackend(status: number): boolean {
+  return status >= 400 && status < 500;
+}
 
 /** Replaces the global `fetch`, so tests never reach the network. */
 export type FetchFunction = (request: Request) => Promise<Response>;
@@ -44,10 +62,12 @@ export async function fetchFromBackend<T>(
   const controller = new AbortController();
   const timer = setTimeout(() => controller.abort(), timeoutMs);
   try {
-    const { data } = await call(client, controller.signal);
-    // No data means the backend answered with an error status.
+    const { data, response } = await call(client, controller.signal);
+    // No data means an error status, from the backend or from a proxy in front of it.
     if (data === undefined) {
-      return { source: "error" };
+      return response !== undefined && isAnswerOfTheBackend(response.status)
+        ? { source: "error", answered: true }
+        : { source: "error" };
     }
     return { source: "backend", data };
   } catch {

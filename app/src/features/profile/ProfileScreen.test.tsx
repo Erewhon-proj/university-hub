@@ -44,6 +44,17 @@ describe("ProfileScreen", () => {
     jest.useRealTimers();
   });
 
+  it("opens the bar panel from its row", async () => {
+    // arrange
+    await render(withSafeArea(withSettings(<ProfileScreen />)));
+
+    // act
+    await fireEvent.press(screen.getByRole("button", { name: /^Barra in basso/ }));
+
+    // assert
+    expect(screen.getByRole("heading", { name: "Barra in basso" })).toBeTruthy();
+  });
+
   it("opens the access levels from the account button", async () => {
     // arrange
     await render(withSafeArea(withSettings(<ProfileScreen />)));

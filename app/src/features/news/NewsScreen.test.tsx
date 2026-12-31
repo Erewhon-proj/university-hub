@@ -13,7 +13,10 @@ import { notte } from "../../theme/themes";
 import { localDayOf, shortDay, timeOfDay } from "./dates";
 import { NewsScreen } from "./NewsScreen";
 
-jest.mock("expo-router", () => ({ router: { push: jest.fn() } }));
+jest.mock("expo-router", () => ({
+  ...jest.requireActual<object>("expo-router"),
+  router: { push: jest.fn() },
+}));
 
 const exam = newsItem({
   url: "https://science.example.test/news/exam",

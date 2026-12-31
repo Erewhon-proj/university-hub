@@ -1,16 +1,23 @@
-import { act, fireEvent, render, screen } from "@testing-library/react-native";
+import { act, fireEvent, render, screen, waitFor } from "@testing-library/react-native";
 import { BackHandler, Platform } from "react-native";
 
+import type { University } from "../../lib/api/universities";
+import { savedDataKey } from "../../lib/storage/savedDataStorage";
 import {
   answering,
+  answeringPaths,
   failingNetwork,
   neverAnswering,
   type FakeFetch,
 } from "../../testing/fakeBackend";
+import { fakeStore } from "../../testing/fakeStore";
+import { makeService } from "../../testing/sampleCatalogue";
 import { sampleUniversity } from "../../testing/sampleUniversity";
+import { withCatalogue } from "../../testing/withCatalogue";
 import { withSafeArea } from "../../testing/withSafeArea";
 import { withUniversity } from "../../testing/withUniversity";
 import { Screen } from "../../ui/Screen";
+import { savedAtText } from "../services/savedCopy";
 import { ConnectionMessage } from "./ConnectionMessage";
 
 const title = "Backend non raggiungibile";
@@ -140,5 +147,62 @@ describe("ConnectionMessage and ConnectionBadge", () => {
     // assert
     expect(await screen.findByRole("header", { name: "News" })).toBeTruthy();
     expect(screen.queryByRole("button", { name: title })).toBeNull();
+  });
+
+  describe("with the services of the department saved on the phone", () => {
+    const withBackend: University = { ...sampleUniversity, backend: "http://index.test" };
+    const SAVED_AT = "2026-12-29T08:00:00.000Z";
+
+    /** The university answers from its copy, while the backend of the catalogue fails. */
+    async function renderWithSavedServices(fetchFunction: FakeFetch) {
+      const store = fakeStore({
+        [savedDataKey("services", withBackend.id, "science")]: JSON.stringify({
+          savedAt: SAVED_AT,
+          data: [makeService()],
+        }),
+      });
+      const page = (
+        <ConnectionMessage>
+          <Screen title="News" />
+        </ConnectionMessage>
+      );
+      await render(withSafeArea(withCatalogue(page, { copy: withBackend, store, fetchFunction })));
+    }
+
+    it("shows the icon, and the message says when they were saved", async () => {
+      // arrange
+      await renderWithSavedServices(failingNetwork());
+
+      // act
+      await press(title);
+
+      // assert
+      expect(
+        screen.getByText(`Servizi e canali salvati il ${savedAtText(SAVED_AT)}.`),
+      ).toBeTruthy();
+    });
+
+    it("a retry asks the catalogue again, and its answer removes the icon", async () => {
+      // arrange
+      const fetchFunction = failingNetwork();
+      await renderWithSavedServices(fetchFunction);
+      await press(title);
+      fetchFunction.mockImplementation(
+        answeringPaths({
+          "/v1/departments/science/services": [makeService()],
+          "/v1/departments/science/channels": [],
+        }),
+      );
+
+      // act
+      await press("Riprova");
+
+      // assert: the message stays over the page, which hides it, until the university answers.
+      await waitFor(() =>
+        expect(
+          screen.queryByRole("button", { name: title, includeHiddenElements: true }),
+        ).toBeNull(),
+      );
+    });
   });
 });
