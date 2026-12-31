@@ -11,12 +11,12 @@ import { useTheme } from "../../theme/useTheme";
 import { localizedText } from "../../university/localizedText";
 import { useUniversity } from "../../university/UniversityContext";
 import { Screen } from "../../ui/Screen";
+import { Segment } from "../../ui/Segment";
 import { CoverChoices } from "../cover/CoverChoices";
 import { UniversitySheet } from "../university/UniversitySheet";
 import { AccessSheet } from "./AccessSheet";
 import { BackendAddressForm } from "./BackendAddressForm";
 import { LevelBar } from "./LevelBar";
-import { Segment } from "./Segment";
 import { ThemeCards } from "./ThemeCards";
 
 /** The profile: access level, theme, language, the chosen university and the backend. */

@@ -15,9 +15,9 @@ Work in progress:
 | Part | State |
 | --- | --- |
 | `backend/` Python backend (FastAPI) | Serves the universities of the index, and the subjects and the exam dates of the DMI degree courses |
-| `app/` mobile app (Expo, React Native, TypeScript) | Choice of university, department and degree course, contacts of the offices, light and dark themes. The pages of the other tabs are still empty |
+| `app/` mobile app (Expo, React Native, TypeScript) | Choice of university, department and degree course, contacts of the offices, subjects chosen from the catalogue or written by hand, light and dark themes. The pages of the other tabs are still empty |
 | `index/` universities index | Catania and Torino, see [how to add one](index/README.md) |
-| `e2e/` end-to-end tests (Playwright) | Choice of university, contacts and tab bar, on desktop, phone and tablet |
+| `e2e/` end-to-end tests (Playwright) | Choice of university, contacts, subjects and tab bar, on desktop, phone and tablet |
 
 The app will run on Android and iOS. The interface will be in Italian and English.
 

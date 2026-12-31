@@ -95,7 +95,7 @@ type SheetButtonProps = {
   onPress: () => void;
 };
 
-/** A full-width button of a sheet. The primary one stands out. */
+/** A full-width button of a sheet or of a page. The primary one stands out. */
 export function SheetButton({
   label,
   primary = false,

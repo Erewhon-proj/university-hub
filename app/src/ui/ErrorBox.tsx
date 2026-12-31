@@ -5,19 +5,21 @@ import { fontFamily } from "../theme/fonts";
 import { useTheme } from "../theme/useTheme";
 
 type ErrorBoxProps = {
+  /** What went wrong, when it is not simply that the data could not be loaded. */
+  message?: string;
   /** Loads the data again. */
   onRetry: () => void;
 };
 
-/** Shown in place of data when the backend fails: a message and a button to try again. */
-export function ErrorBox({ onRetry }: ErrorBoxProps) {
+/** Shown when the backend fails, in place of the data or above its saved copy: a message and a button to try again. */
+export function ErrorBox({ message, onRetry }: ErrorBoxProps) {
   const { colors } = useTheme();
   const texts = useTexts();
   return (
     <View style={[styles.box, { backgroundColor: colors.surface, borderColor: colors.line }]}>
       {/* The message, not the box, is the alert: a box made accessible would hide its button. */}
       <Text role="alert" style={[styles.message, { color: colors.ink }]}>
-        {texts.dataSource.error}
+        {message ?? texts.dataSource.error}
       </Text>
       <Pressable
         role="button"

@@ -1,7 +1,42 @@
-import { useTexts } from "../../texts";
-import { Screen } from "../../ui/Screen";
+import { router } from "expo-router";
+import { StyleSheet, Text, View } from "react-native";
 
+import { useSubjects } from "../../subjects/SubjectsContext";
+import { useTexts } from "../../texts";
+import { fontFamily } from "../../theme/fonts";
+import { useTheme } from "../../theme/useTheme";
+import { Screen } from "../../ui/Screen";
+import { SheetButton } from "../../ui/Sheet";
+import { SubjectRow } from "./SubjectRow";
+
+/** The booklet: the subjects chosen for the current degree course. */
 export function BookletScreen() {
+  const { colors } = useTheme();
   const texts = useTexts();
-  return <Screen title={texts.tabs.booklet} />;
+  const { subjects, remove } = useSubjects();
+  return (
+    <Screen title={texts.tabs.booklet}>
+      <View style={styles.content}>
+        {subjects.length === 0 ? (
+          <Text style={[styles.none, { color: colors.muted }]}>{texts.subjects.none}</Text>
+        ) : (
+          <View role="list">
+            {subjects.map((subject) => (
+              <SubjectRow key={subject.id} subject={subject} onRemove={() => remove(subject.id)} />
+            ))}
+          </View>
+        )}
+        <SheetButton
+          label={texts.subjects.add}
+          primary
+          onPress={() => router.push("/booklet/add")}
+        />
+      </View>
+    </Screen>
+  );
 }
+
+const styles = StyleSheet.create({
+  content: { gap: 16, marginTop: 12 },
+  none: { fontFamily: fontFamily.regular, fontSize: 15 },
+});
