@@ -5,6 +5,7 @@ import { useEffect } from "react";
 
 import { CoverProvider } from "../src/cover/CoverContext";
 import { ConnectionMessage } from "../src/features/connection/ConnectionMessage";
+import { NewsProvider } from "../src/features/news/NewsContext";
 import { UniversityGate } from "../src/features/university/UniversityGate";
 import { loadCover } from "../src/lib/storage/coverStorage";
 import { deviceStore } from "../src/lib/storage/keyValueStore";
@@ -51,7 +52,10 @@ export default function RootLayout() {
           <CoverProvider initial={cover} store={deviceStore}>
             <ConnectionMessage>
               <UniversityGate>
-                <Stack screenOptions={{ headerShown: false }} />
+                {/* The news are shared by their list and their detail. */}
+                <NewsProvider store={deviceStore}>
+                  <Stack screenOptions={{ headerShown: false }} />
+                </NewsProvider>
               </UniversityGate>
             </ConnectionMessage>
           </CoverProvider>

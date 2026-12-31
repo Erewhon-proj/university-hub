@@ -1,3 +1,4 @@
+import type { NewsType } from "./lib/api/news";
 import type { Semester } from "./lib/api/subjects";
 import type { DegreeCourse } from "./lib/api/universities";
 import { useSettings } from "./settings/SettingsContext";
@@ -32,6 +33,53 @@ const it = {
     back: "Indietro",
     close: "Chiudi",
     loading: "Caricamento…",
+  },
+  news: {
+    search: "Cerca nelle notizie",
+    filters: { source: "Sorgente", type: "Tipologia", period: "Periodo", saved: "Salvate" },
+    done: "Fatto",
+    wholeDepartment: "Generali del dipartimento",
+    otherDepartments: "Altri dipartimenti",
+    openDepartment: (name: string) => `Mostra le sorgenti di ${name}`,
+    closeDepartment: (name: string) => `Nascondi le sorgenti di ${name}`,
+    notLoaded: (names: string) => `Non caricate: ${names}`,
+    types: {
+      exams: "Esami",
+      calls: "Bandi e borse",
+      teaching: "Didattica",
+      graduation: "Lauree",
+      events: "Eventi",
+      internships: "Tirocini",
+      other: "Altro",
+    } satisfies Record<NewsType, string>,
+    periods: {
+      all: "Tutte",
+      last7: "Ultimi 7 giorni",
+      last30: "Ultimi 30 giorni",
+      range: "Scegli le date",
+    },
+    // The active period, short, on the button of the filter bar.
+    periodShort: { last7: "7 gg", last30: "30 gg" },
+    calendar: {
+      previous: "Mese precedente",
+      next: "Mese successivo",
+      pickFirst: "Tocca il primo giorno",
+      pickLast: "Tocca l'ultimo giorno",
+    },
+    // The day is given only when it is not today.
+    collected: (count: number, time: string, day: string | null) =>
+      `${count} ${count === 1 ? "notizia" : "notizie"} · aggiornate ${day === null ? "" : `il ${day} `}alle ${time}`,
+    refresh: "Aggiorna",
+    collecting: "Il server sta raccogliendo le notizie: riprova tra qualche minuto.",
+    noResults: "Nessuna notizia corrisponde alla ricerca o ai filtri.",
+    noSaved: "Non hai ancora salvato notizie.",
+    clearAll: "Azzera ricerca e filtri",
+    save: "Salva",
+    unsave: "Togli dalle salvate",
+    openOriginal: "Apri sul sito ufficiale",
+    onlyOnTheSite: "Il testo di questo avviso si legge sul sito ufficiale.",
+    signedBy: (author: string) => `Firmato da ${author}`,
+    notFound: "Notizia non trovata",
   },
   university: {
     firstLaunch: {
@@ -189,6 +237,51 @@ const en: Texts = {
     back: "Back",
     close: "Close",
     loading: "Loading…",
+  },
+  news: {
+    search: "Search the news",
+    filters: { source: "Source", type: "Type", period: "Period", saved: "Saved" },
+    done: "Done",
+    wholeDepartment: "Whole department",
+    otherDepartments: "Other departments",
+    openDepartment: (name: string) => `Show the sources of ${name}`,
+    closeDepartment: (name: string) => `Hide the sources of ${name}`,
+    notLoaded: (names: string) => `Not loaded: ${names}`,
+    types: {
+      exams: "Exams",
+      calls: "Calls and grants",
+      teaching: "Teaching",
+      graduation: "Graduation",
+      events: "Events",
+      internships: "Internships",
+      other: "Other",
+    },
+    periods: {
+      all: "All",
+      last7: "Last 7 days",
+      last30: "Last 30 days",
+      range: "Pick the dates",
+    },
+    periodShort: { last7: "7 d", last30: "30 d" },
+    calendar: {
+      previous: "Previous month",
+      next: "Next month",
+      pickFirst: "Tap the first day",
+      pickLast: "Tap the last day",
+    },
+    collected: (count: number, time: string, day: string | null) =>
+      `${count} news ${count === 1 ? "item" : "items"} · updated ${day === null ? "" : `on ${day} `}at ${time}`,
+    refresh: "Refresh",
+    collecting: "The server is collecting the news: try again in a few minutes.",
+    noResults: "No news matches the search or the filters.",
+    noSaved: "You have not saved any news yet.",
+    clearAll: "Clear search and filters",
+    save: "Save",
+    unsave: "Remove from saved",
+    openOriginal: "Open the official page",
+    onlyOnTheSite: "The text of this notice is on the official page.",
+    signedBy: (author: string) => `Signed by ${author}`,
+    notFound: "News item not found",
   },
   university: {
     firstLaunch: {
