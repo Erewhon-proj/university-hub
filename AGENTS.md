@@ -36,6 +36,7 @@ Everything has one place. A change that needs a new top-level folder or a new ki
 | `index/` | One JSON file per university, and the generated `schema.json` | Present |
 | `app/` | Expo app (React Native, TypeScript) | Present |
 | `app/locales/` | Texts the phone shows outside the app, such as the iOS permission requests, one JSON file per language | Present |
+| `app/plugins/` | Expo config plugins that change the native projects at build time, such as the Android manifest | Present |
 | `e2e/` | End-to-end tests with Playwright | Present |
 | `e2e/index/` | Invented index for the end-to-end tests, never real data | Present |
 | `e2e/testData/` | Invented answers for data that the backend reads only from a live site | Present |
@@ -156,8 +157,8 @@ Install tools per project, never globally.
 - **Names.** snake_case in Python, camelCase in JSON. Every model of the API extends `ApiModel`, which converts between the two.
 - **Paths** start with `/v1/`, except `/health`.
 - **Database.** SQLite, created and migrated when the backend starts. Its file is `HUB_DATABASE_PATH`. News are collected in a background thread and served from the database; `HUB_COLLECT_NEWS=false` turns the collection off, as the tests do.
-- **App.** Screens hold no logic: it lives in pure `.ts` modules. One module calls the network and one touches the local storage. Every library must work on Android, iOS and web.
-- **Sample data is always marked "demo".** A backend that does not answer is an error shown to the user, never a silent switch to sample data.
+- **App.** Screens hold no logic: it lives in pure `.ts` modules. One module calls the network and one touches the local storage. Every library must work on Android, iOS and web. A library that runs only on some platforms is imported only by a file that the bundler replaces on the others: a file with a `.web.tsx` counterpart, as for `react-native-webview` on Android and iOS, or an `.android.ts` or `.ios.ts` file beside a plain one, as for `expo-intent-launcher` on Android. So no build loads a library its platform lacks.
+- **Sample data is always marked "demo".** A backend that does not answer is an error shown to the user, never a silent switch to sample data. The services and the channels keep on the device the last answer of the backend; when it does not answer, that copy is shown, always with the icon of the unreachable backend at the top of the screen, whose message says when the copy was saved.
 
 ## Data and privacy
 
