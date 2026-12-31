@@ -10,15 +10,17 @@ import { UniversityGate } from "../src/features/university/UniversityGate";
 import { loadCover } from "../src/lib/storage/coverStorage";
 import { deviceStore } from "../src/lib/storage/keyValueStore";
 import { loadSettings } from "../src/lib/storage/settingsStorage";
+import { loadSubjectLists } from "../src/lib/storage/subjectStorage";
 import { loadStoredUniversity } from "../src/lib/storage/universityStorage";
 import { useStored } from "../src/lib/storage/useStored";
 import { SettingsProvider } from "../src/settings/SettingsContext";
+import { SubjectsProvider } from "../src/subjects/SubjectsContext";
 import { fonts } from "../src/theme/fonts";
 import { UniversityProvider } from "../src/university/UniversityContext";
 
-// The splash screen stays until the font and the stored settings, cover and university are ready,
-// so no text appears in another font first, and the first screen already has the saved theme,
-// language, cover and university.
+// The splash screen stays until the font and the stored settings, cover, university and subjects are
+// ready, so no text appears in another font first, and the first screen already has the saved
+// theme, language, cover, university and subjects.
 void SplashScreen.preventAutoHideAsync();
 
 export default function RootLayout() {
@@ -26,11 +28,13 @@ export default function RootLayout() {
   const settings = useStored(deviceStore, loadSettings);
   const cover = useStored(deviceStore, loadCover);
   const university = useStored(deviceStore, loadStoredUniversity);
+  const subjects = useStored(deviceStore, loadSubjectLists);
   const ready =
     (loaded || error !== null) &&
     settings !== undefined &&
     cover !== undefined &&
-    university !== undefined;
+    university !== undefined &&
+    subjects !== undefined;
 
   useEffect(() => {
     if (ready) {
@@ -44,16 +48,18 @@ export default function RootLayout() {
   return (
     <SettingsProvider initial={settings} store={deviceStore}>
       <UniversityProvider initial={university} store={deviceStore}>
-        <CoverProvider initial={cover} store={deviceStore}>
-          <ConnectionMessage>
-            <UniversityGate>
-              {/* The news are shared by their list and their detail. */}
-              <NewsProvider store={deviceStore}>
-                <Stack screenOptions={{ headerShown: false }} />
-              </NewsProvider>
-            </UniversityGate>
-          </ConnectionMessage>
-        </CoverProvider>
+        <SubjectsProvider initial={subjects} store={deviceStore}>
+          <CoverProvider initial={cover} store={deviceStore}>
+            <ConnectionMessage>
+              <UniversityGate>
+                {/* The news are shared by their list and their detail. */}
+                <NewsProvider store={deviceStore}>
+                  <Stack screenOptions={{ headerShown: false }} />
+                </NewsProvider>
+              </UniversityGate>
+            </ConnectionMessage>
+          </CoverProvider>
+        </SubjectsProvider>
       </UniversityProvider>
     </SettingsProvider>
   );

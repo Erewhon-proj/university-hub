@@ -1,4 +1,5 @@
 import type { NewsType } from "./lib/api/news";
+import type { Semester } from "./lib/api/subjects";
 import type { DegreeCourse } from "./lib/api/universities";
 import { useSettings } from "./settings/SettingsContext";
 import type { ContactKind } from "./features/info/contacts";
@@ -119,6 +120,35 @@ const it = {
       openingHours: "Orari",
       website: "Sito",
     } satisfies Record<ContactKind, string>,
+  },
+  subjects: {
+    credits: (credits: number) => `${credits} CFU`,
+    none: "Non hai ancora aggiunto materie.",
+    add: "Aggiungi materie",
+    remove: (name: string) => `Rimuovi ${name}`,
+    search: "Cerca una materia",
+    year: (year: number) => `${year}° anno`,
+    noResults: "Nessuna materia trovata.",
+    savedCopy: (date: string) => `Elenco non aggiornato. Vedi quello del ${date}.`,
+    addByHand: "Aggiungi a mano",
+    form: {
+      name: "Nome",
+      credits: "CFU",
+      year: "Anno (facoltativo)",
+      semester: "Semestre (facoltativo)",
+      notGiven: "Non indicato",
+      // The short label of each semester, and the name that screen readers say.
+      semesters: {
+        first: { label: "1°", name: "Primo" },
+        second: { label: "2°", name: "Secondo" },
+        fullYear: { label: "Annuale", name: "Annuale" },
+      } satisfies Record<Semester, { label: string; name: string }>,
+      wrong: {
+        name: "Scrivi il nome della materia.",
+        credits: (min: number, max: number) => `Scrivi un numero intero da ${min} a ${max}.`,
+      },
+      save: "Salva",
+    },
   },
   profile: {
     open: "Profilo",
@@ -282,6 +312,35 @@ const en: Texts = {
       email: "Email",
       openingHours: "Opening hours",
       website: "Website",
+    },
+  },
+  subjects: {
+    // The credits of Italian universities, which keep their name in English.
+    credits: (credits) => `${credits} CFU`,
+    none: "You have not added any subjects yet.",
+    add: "Add subjects",
+    remove: (name) => `Remove ${name}`,
+    search: "Search for a subject",
+    year: (year) => `Year ${year}`,
+    noResults: "No subjects found.",
+    savedCopy: (date) => `List not updated. You are seeing the one from ${date}.`,
+    addByHand: "Add by hand",
+    form: {
+      name: "Name",
+      credits: "CFU",
+      year: "Year (optional)",
+      semester: "Semester (optional)",
+      notGiven: "Not given",
+      semesters: {
+        first: { label: "1st", name: "First" },
+        second: { label: "2nd", name: "Second" },
+        fullYear: { label: "Full year", name: "Full year" },
+      },
+      wrong: {
+        name: "Write the name of the subject.",
+        credits: (min, max) => `Write a whole number from ${min} to ${max}.`,
+      },
+      save: "Save",
     },
   },
   profile: {

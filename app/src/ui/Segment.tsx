@@ -1,9 +1,14 @@
 import { Pressable, StyleSheet, Text, View } from "react-native";
 
-import { fontFamily } from "../../theme/fonts";
-import { useTheme } from "../../theme/useTheme";
+import { fontFamily } from "../theme/fonts";
+import { useTheme } from "../theme/useTheme";
 
-type SegmentOption<T extends string> = { value: T; label: string };
+type SegmentOption<T extends string> = {
+  value: T;
+  label: string;
+  /** Read by screen readers in place of a label that is only a sign, such as "–". */
+  name?: string;
+};
 
 type SegmentProps<T extends string> = {
   /** Read by screen readers as the name of the group. */
@@ -29,7 +34,7 @@ export function Segment<T extends string>({ label, options, value, onChange }: S
             key={option.value}
             role="radio"
             aria-checked={checked}
-            aria-label={option.label}
+            aria-label={option.name ?? option.label}
             onPress={() => onChange(option.value)}
             style={[styles.option, checked && { backgroundColor: colors.background }]}
           >

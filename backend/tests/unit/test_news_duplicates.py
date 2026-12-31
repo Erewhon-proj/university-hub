@@ -8,6 +8,7 @@ from hub_backend.services.news_duplicates import (
     DedupCandidate,
     find_duplicates,
     normalize,
+    notice_page,
     similarity,
 )
 
@@ -19,6 +20,8 @@ TEXT = (
     "portale prima possibile."
 )
 REWORDED = TEXT.replace("Come già detto in consiglio", "Come detto nel consiglio")
+SEMINAR = "https://web.dmi.unict.it/avvisi-docente/seminario"
+RESULTS = "https://web.dmi.unict.it/avvisi-docente/risultati"
 LONGER = f"{TEXT} Gli studenti fuori corso possono sostenere anche gli esami del primo semestre."
 
 
@@ -29,6 +32,7 @@ def candidate(
     days_later: int = 0,
     text: str = TEXT,
     department: str | None = "dmi",
+    title: str = TITLE,
 ) -> DedupCandidate:
     """A notice of a source, published some days after `DAY`."""
     return DedupCandidate(
@@ -37,7 +41,7 @@ def candidate(
         department=department,
         rank=rank,
         published_at=DAY + timedelta(days=days_later),
-        title=TITLE,
+        title=title,
         text=text,
     )
 
@@ -115,6 +119,48 @@ def candidate(
             {"b": "a", "c": "a"},
             id="group_joined_through_each_other",
         ),
+        pytest.param(
+            [
+                candidate(f"{SEMINAR}?cdl=l-35", "dmi/l-35/avvisi-docente", text=""),
+                candidate(f"{SEMINAR}?cdl=l-31", "dmi/l-31/avvisi-docente", text=""),
+            ],
+            {f"{SEMINAR}?cdl=l-35": f"{SEMINAR}?cdl=l-31"},
+            id="teacher_notice_listed_in_two_courses_is_the_same",
+        ),
+        pytest.param(
+            [
+                candidate(
+                    f"{RESULTS}-analisi-1?cdl=l-31",
+                    "dmi/l-31/avvisi-docente",
+                    text="",
+                    title="Risultati Analisi 1",
+                ),
+                candidate(
+                    f"{RESULTS}-analisi-2?cdl=l-35",
+                    "dmi/l-35/avvisi-docente",
+                    text="",
+                    title="Risultati Analisi 2",
+                ),
+            ],
+            {},
+            id="teacher_notices_with_alike_titles_keep_both",
+        ),
+        pytest.param(
+            [
+                candidate("a", "dmi/l-31/avvisi", text=""),
+                candidate("b", "dmi/l-35/avvisi", text=""),
+            ],
+            {},
+            id="notices_without_text_at_two_pages_keep_both",
+        ),
+        pytest.param(
+            [
+                candidate(f"{SEMINAR}?cdl=l-31", "dmi/l-31/avvisi-docente", text=""),
+                candidate(f"{SEMINAR}?cdl=l-35", "dmi/l-35/avvisi-docente"),
+            ],
+            {f"{SEMINAR}?cdl=l-35": f"{SEMINAR}?cdl=l-31"},
+            id="same_page_is_the_same_when_only_one_has_a_text",
+        ),
     ],
 )
 def test_duplicates_point_to_the_kept_notice(
@@ -154,3 +200,20 @@ def test_normalize_keeps_only_the_words() -> None:
 
     # assert
     assert words == "piu info qui grazie"
+
+
+@pytest.mark.parametrize(
+    ("url", "page"),
+    [
+        pytest.param(f"{SEMINAR}?cdl=l-31", SEMINAR, id="course_removed"),
+        pytest.param(f"{SEMINAR}?id=4&cdl=l-31", f"{SEMINAR}?id=4", id="other_parameters_kept"),
+        pytest.param(SEMINAR, SEMINAR, id="no_query"),
+    ],
+)
+def test_notice_page_leaves_out_only_the_course(url: str, page: str) -> None:
+    # arrange
+    # act
+    found = notice_page(url)
+
+    # assert
+    assert found == page

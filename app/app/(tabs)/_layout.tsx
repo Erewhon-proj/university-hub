@@ -12,8 +12,10 @@ export default function TabsLayout() {
       <TabSlot style={styles.slot} />
       <TabList asChild>
         <TabBar>
+          {/* Coming back to a tab opens its first page: a page left open could hold a search or a
+              form that belongs to the degree course chosen before. */}
           {tabs.map((tab) => (
-            <TabTrigger key={tab.route} name={tab.route} href={tab.href} asChild>
+            <TabTrigger key={tab.route} name={tab.route} href={tab.href} resetOnFocus asChild>
               <TabButton tab={tab} />
             </TabTrigger>
           ))}
