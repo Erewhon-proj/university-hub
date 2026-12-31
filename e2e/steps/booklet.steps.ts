@@ -44,6 +44,25 @@ Given(
   },
 );
 
+Given(
+  "the student has added {string} with {int} credits by hand",
+  async ({ bookletPage, subjectsPage }, name: string, credits: number) => {
+    // arrange
+    await bookletPage.openSubjects();
+    await subjectsPage.addByHand(name, credits);
+    await expect(bookletPage.credits(name)).toBeVisible();
+  },
+);
+
+Given(
+  "the student has recorded {int} for {string}",
+  async ({ bookletPage }, grade: number, subject: string) => {
+    // arrange
+    await bookletPage.recordGrade(subject, grade);
+    await expect(bookletPage.grade(subject, grade)).toBeVisible();
+  },
+);
+
 When(
   "the student selects {string} from the catalogue",
   async ({ appShell, bookletPage, subjectsPage }, subject: string) => {
@@ -61,6 +80,14 @@ When(
   },
 );
 
+When(
+  "the student records {int} for {string}",
+  async ({ bookletPage }, grade: number, subject: string) => {
+    // act
+    await bookletPage.recordGrade(subject, grade);
+  },
+);
+
 Then(
   "the booklet shows these subjects:",
   async ({ appShell, bookletPage }, subjects: DataTable) => {
@@ -74,3 +101,17 @@ Then(
     }
   },
 );
+
+Then(
+  "the booklet shows {int} for {string}",
+  async ({ appShell, bookletPage }, grade: number, subject: string) => {
+    // assert
+    await appShell.openTab("Libretto");
+    await expect(bookletPage.grade(subject, grade)).toBeVisible();
+  },
+);
+
+Then("the weighted average is {string}", async ({ bookletPage }, average: string) => {
+  // assert
+  await expect(bookletPage.average()).toContainText(average);
+});
