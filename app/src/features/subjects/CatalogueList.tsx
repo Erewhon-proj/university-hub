@@ -1,19 +1,24 @@
 import { Ionicons } from "@expo/vector-icons";
+import { useState } from "react";
 import { Pressable, StyleSheet, Text, View } from "react-native";
 
 import type { Subject } from "../../lib/api/subjects";
 import { subjectsByYear } from "../../subjects/catalogue";
-import { isChosen } from "../../subjects/chosenSubjects";
+import { findChosen, type ChosenSubject } from "../../subjects/chosenSubjects";
 import { useSubjects } from "../../subjects/SubjectsContext";
 import { useTexts } from "../../texts";
 import { fontFamily } from "../../theme/fonts";
 import { useTheme } from "../../theme/useTheme";
+import { RemoveSheet } from "./RemoveSheet";
 
-/** The subjects under their year. Pressing one chooses it, pressing it again removes it. */
+/**
+ * The subjects under their year. Pressing one chooses it, pressing it again removes it once the
+ * student confirms.
+ */
 export function CatalogueList({ subjects }: { subjects: Subject[] }) {
   const { colors } = useTheme();
   const texts = useTexts();
-  const { subjects: chosen, toggle } = useSubjects();
+  const { subjects: chosen, add, remove } = useSubjects();
   return subjectsByYear(subjects).map((group) => (
     <View key={group.year} style={styles.year}>
       <Text role="heading" style={[styles.heading, { color: colors.ink }]}>
@@ -23,44 +28,70 @@ export function CatalogueList({ subjects }: { subjects: Subject[] }) {
         <SubjectOption
           key={subject.code}
           subject={subject}
-          checked={isChosen(chosen, subject)}
-          onPress={() => toggle(subject)}
+          chosen={findChosen(chosen, subject)}
+          onAdd={() => add(subject)}
+          onRemove={() => remove(subject.code)}
         />
       ))}
     </View>
   ));
 }
 
-type SubjectOptionProps = { subject: Subject; checked: boolean; onPress: () => void };
+type SubjectOptionProps = {
+  subject: Subject;
+  /** The copy among the chosen subjects, when it is one of them. */
+  chosen: ChosenSubject | undefined;
+  onAdd: () => void;
+  onRemove: () => void;
+};
 
-function SubjectOption({ subject: { name, credits }, checked, onPress }: SubjectOptionProps) {
+function SubjectOption({
+  subject: { name, credits },
+  chosen,
+  onAdd,
+  onRemove,
+}: SubjectOptionProps) {
   const { colors } = useTheme();
   const texts = useTexts();
+  const [removing, setRemoving] = useState(false);
+  const checked = chosen !== undefined;
   const creditsText = texts.subjects.credits(credits);
   return (
-    <Pressable
-      role="checkbox"
-      aria-checked={checked}
-      aria-label={`${name}, ${creditsText}`}
-      onPress={onPress}
-      style={[
-        styles.option,
-        { backgroundColor: checked ? colors.activeBackground : colors.surface },
-      ]}
-    >
-      <View style={styles.text}>
-        <Text style={[styles.name, { color: colors.ink }]}>{name}</Text>
-        <Text style={[styles.credits, { color: checked ? colors.ink : colors.muted }]}>
-          {creditsText}
-        </Text>
-      </View>
-      <Ionicons
-        name={checked ? "checkmark-circle" : "ellipse-outline"}
-        size={24}
-        color={checked ? colors.activeTint : colors.muted}
-        aria-hidden
+    <>
+      <Pressable
+        role="checkbox"
+        aria-checked={checked}
+        aria-label={`${name}, ${creditsText}`}
+        onPress={() => (checked ? setRemoving(true) : onAdd())}
+        style={[
+          styles.option,
+          { backgroundColor: checked ? colors.activeBackground : colors.surface },
+        ]}
+      >
+        <View style={styles.text}>
+          <Text style={[styles.name, { color: colors.ink }]}>{name}</Text>
+          <Text style={[styles.credits, { color: checked ? colors.ink : colors.muted }]}>
+            {creditsText}
+          </Text>
+        </View>
+        <Ionicons
+          name={checked ? "checkmark-circle" : "ellipse-outline"}
+          size={24}
+          color={checked ? colors.activeTint : colors.muted}
+          aria-hidden
+        />
+      </Pressable>
+      <RemoveSheet
+        name={name}
+        hasResult={checked && chosen.result !== null}
+        visible={removing}
+        onCancel={() => setRemoving(false)}
+        onConfirm={() => {
+          setRemoving(false);
+          onRemove();
+        }}
       />
-    </Pressable>
+    </>
   );
 }
 

@@ -19,16 +19,19 @@ const history: ManualSubject = {
 
 const scienceKey = "example/science/l-01";
 const artsKey = "example/arts/";
-const withMechanics: SubjectLists = { [scienceKey]: [{ ...mechanics, id: mechanics.code }] };
+const withMechanics: SubjectLists = {
+  [scienceKey]: [{ ...mechanics, id: mechanics.code, result: null }],
+};
 
 /** Shows the ids of the chosen subjects and has a button for each function. */
 function Probe() {
-  const { subjects, toggle, addManual, remove } = useSubjects();
+  const { subjects, add, addManual, remove, setResult } = useSubjects();
   const { changeCourse } = useUniversity();
   const buttons = {
-    "toggle gravity": () => toggle(gravity),
+    "add gravity": () => add(gravity),
     "add history": () => addManual(history),
     "remove mechanics": () => remove(mechanics.code),
+    "record 27 in mechanics": () => setResult(mechanics.code, 27),
     "go to arts": () => changeCourse(artsDepartment.id, null),
     "go to science": () => changeCourse(scienceDepartment.id, sampleCourse.id),
   };
@@ -74,7 +77,7 @@ describe("SubjectsProvider", () => {
   });
 
   it.each([
-    { button: "toggle gravity", shown: "chosen: 1001 1002", stored: ["1001", "1002"] },
+    { button: "add gravity", shown: "chosen: 1001 1002", stored: ["1001", "1002"] },
     { button: "add history", shown: "chosen: 1001 manual-1", stored: ["1001", "manual-1"] },
     { button: "remove mechanics", shown: "chosen: none", stored: [] },
   ])("shows and stores the change of $button", async ({ button, shown, stored }) => {
@@ -89,6 +92,20 @@ describe("SubjectsProvider", () => {
     expect(screen.getByText(shown)).toBeTruthy();
     expect(storedLists(store)).toEqual({
       [scienceKey]: stored.map((id) => expect.objectContaining({ id })),
+    });
+  });
+
+  it("shares and stores the result of a subject", async () => {
+    // arrange
+    const store = fakeStore();
+    await renderProbe(store, withMechanics);
+
+    // act
+    await press("record 27 in mechanics");
+
+    // assert
+    expect(storedLists(store)).toEqual({
+      [scienceKey]: [{ ...mechanics, id: mechanics.code, result: 27 }],
     });
   });
 
@@ -108,7 +125,7 @@ describe("SubjectsProvider", () => {
     expect(screen.getByText("chosen: 1001")).toBeTruthy();
     expect(storedLists(store)).toEqual({
       ...withMechanics,
-      [artsKey]: [{ ...history, id: "manual-1", code: null }],
+      [artsKey]: [{ ...history, id: "manual-1", code: null, result: null }],
     });
   });
 
@@ -118,7 +135,7 @@ describe("SubjectsProvider", () => {
     await renderProbe(store, withMechanics, { settings: { departmentId: null } });
 
     // act
-    await press("toggle gravity");
+    await press("add gravity");
 
     // assert
     expect(screen.getByText("chosen: none")).toBeTruthy();
@@ -134,7 +151,7 @@ describe("SubjectsProvider", () => {
     await renderProbe(store);
 
     // act
-    await press("toggle gravity");
+    await press("add gravity");
 
     // assert
     expect(screen.getByText("chosen: 1002")).toBeTruthy();

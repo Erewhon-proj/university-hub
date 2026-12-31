@@ -103,6 +103,28 @@ const it = {
       save: "Salva",
     },
   },
+  booklet: {
+    average: "Media ponderata",
+    graduationBase: "Base di laurea",
+    passedCredits: "CFU superati",
+    note: "La lode conta 30. I punti bonus del tuo corso non sono inclusi.",
+    // Read by screen readers in place of "–".
+    notAvailable: "non disponibile",
+    // The label shown for a result that is not a plain grade, and the name screen readers say.
+    honours: { label: "30L", name: "30 e lode" },
+    passed: "Idoneo",
+    result: "Voto",
+    noResult: "nessuno",
+    openResult: (name: string, credits: string, result: string) =>
+      `${name}, ${credits}, voto: ${result}`,
+    removeResult: "Togli voto",
+    removal: {
+      title: (name: string) => `Rimuovere ${name}?`,
+      resultLost: "Perderai anche il risultato dell'esame.",
+      confirm: "Rimuovi",
+      cancel: "Annulla",
+    },
+  },
   profile: {
     open: "Profilo",
     signIn: "Accedi",
@@ -249,6 +271,25 @@ const en: Texts = {
         credits: (min, max) => `Write a whole number from ${min} to ${max}.`,
       },
       save: "Save",
+    },
+  },
+  booklet: {
+    average: "Weighted average",
+    graduationBase: "Graduation base",
+    passedCredits: "CFU passed",
+    note: "Honours count as 30. The bonus points of your course are not included.",
+    notAvailable: "not available",
+    honours: { label: "30L", name: "30 with honours" },
+    passed: "Passed",
+    result: "Grade",
+    noResult: "none",
+    openResult: (name, credits, result) => `${name}, ${credits}, grade: ${result}`,
+    removeResult: "Remove grade",
+    removal: {
+      title: (name) => `Remove ${name}?`,
+      resultLost: "You will also lose the result of the exam.",
+      confirm: "Remove",
+      cancel: "Cancel",
     },
   },
   profile: {

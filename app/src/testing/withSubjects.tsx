@@ -19,7 +19,7 @@ type Options = {
 /** Wraps a component in the settings, the university and the subjects, as the root layout does. */
 export function withSubjects(
   element: ReactElement,
-  { lists = {}, settings, store = fakeStore() }: Options = {},
+  { lists = {}, settings, store = fakeStore() }: Options,
 ): ReactElement {
   return withUniversity(
     <SubjectsProvider initial={lists} store={store}>
