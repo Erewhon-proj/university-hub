@@ -34,7 +34,6 @@ type ScreenProps = {
  */
 export function Screen({ title, heading, action, onBack, cover, children }: ScreenProps) {
   const { colors } = useTheme();
-  const texts = useTexts();
   const insets = useSafeAreaInsets();
   return (
     <SafeAreaView
@@ -48,28 +47,9 @@ export function Screen({ title, heading, action, onBack, cover, children }: Scre
         automaticallyAdjustKeyboardInsets
         contentContainerStyle={[styles.content, { paddingBottom: TAB_BAR_SPACE + insets.bottom }]}
       >
-        {onBack && (
-          <Pressable
-            role="button"
-            aria-label={texts.common.back}
-            onPress={onBack}
-            style={[styles.back, { backgroundColor: colors.surface }]}
-          >
-            <Ionicons name="chevron-back" size={22} color={colors.ink} aria-hidden />
-          </Pressable>
-        )}
+        {onBack && <BackButton onPress={onBack} />}
         {cover === undefined ? (
-          <View style={styles.titleRow}>
-            {heading === undefined ? (
-              <Text accessibilityRole="header" style={[styles.title, { color: colors.ink }]}>
-                {title}
-              </Text>
-            ) : (
-              <View style={styles.titleSpace}>{heading}</View>
-            )}
-            <ConnectionBadge />
-            {action}
-          </View>
+          <ScreenTitleRow title={title} heading={heading} action={action} />
         ) : (
           <View style={styles.cover}>
             {cover}
@@ -97,6 +77,42 @@ export function Screen({ title, heading, action, onBack, cover, children }: Scre
         {children}
       </ScrollView>
     </SafeAreaView>
+  );
+}
+
+/** The back button above the title of a screen. */
+export function BackButton({ onPress }: { onPress: () => void }) {
+  const { colors } = useTheme();
+  const texts = useTexts();
+  return (
+    <Pressable
+      role="button"
+      aria-label={texts.common.back}
+      onPress={onPress}
+      style={[styles.back, { backgroundColor: colors.surface }]}
+    >
+      <Ionicons name="chevron-back" size={22} color={colors.ink} aria-hidden />
+    </Pressable>
+  );
+}
+
+type ScreenTitleRowProps = Pick<ScreenProps, "title" | "heading" | "action">;
+
+/** The title of a screen as its header, or `heading` in its place, then the connection badge. */
+export function ScreenTitleRow({ title, heading, action }: ScreenTitleRowProps) {
+  const { colors } = useTheme();
+  return (
+    <View style={styles.titleRow}>
+      {heading === undefined ? (
+        <Text accessibilityRole="header" style={[styles.title, { color: colors.ink }]}>
+          {title}
+        </Text>
+      ) : (
+        <View style={styles.titleSpace}>{heading}</View>
+      )}
+      <ConnectionBadge />
+      {action}
+    </View>
   );
 }
 

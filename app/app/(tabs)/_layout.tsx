@@ -21,9 +21,10 @@ export default function TabsLayout() {
           ))}
           {/* The profile and the contacts are routes of the tabs, so the tab bar stays visible on
               them. Their triggers are never drawn: these pages open from Home, and no tab is
-              selected on them. */}
+              selected on them. The detail of a news item opens from the News list. */}
           <TabTrigger name="profile" href="/profile" style={styles.hidden} />
           <TabTrigger name="info" href="/info" style={styles.hidden} />
+          <TabTrigger name="news-item" href="/news-item" style={styles.hidden} />
         </TabBar>
       </TabList>
     </Tabs>

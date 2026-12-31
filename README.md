@@ -15,7 +15,7 @@ Work in progress:
 | Part | State |
 | --- | --- |
 | `backend/` Python backend (FastAPI) | Serves the universities of the index, the subjects and the exam dates of the DMI degree courses, and the news of the University of Catania and of its DMI and DIEEI departments |
-| `app/` mobile app (Expo, React Native, TypeScript) | Choice of university, department and degree course, contacts of the offices, subjects chosen from the catalogue or written by hand, their grades with the weighted average, light and dark themes. The pages of the other tabs are still empty |
+| `app/` mobile app (Expo, React Native, TypeScript) | Choice of university, department and degree course, contacts of the offices, subjects chosen from the catalogue or written by hand, their grades with the weighted average, the news of the department with search, filters and saved news, light and dark themes. The pages of the other tabs are still empty |
 | `index/` universities index | Catania and Torino, see [how to add one](index/README.md) |
 | `e2e/` end-to-end tests (Playwright) | Choice of university, contacts, subjects, grades and tab bar, on desktop, phone and tablet |
 
@@ -33,15 +33,15 @@ uv run uvicorn hub_backend.main:app --reload
 
 The server listens on <http://localhost:8000>:
 
-| Address | Answer |
-| --- | --- |
-| <http://localhost:8000/health> | `{"status": "ok"}` |
-| <http://localhost:8000/v1/universities> | Every university, with its essential data |
-| <http://localhost:8000/v1/universities/unict> | One university, with departments, courses and contacts |
-| <http://localhost:8000/v1/degree-courses/l-31/subjects> | The subjects of a degree course of the DMI |
-| <http://localhost:8000/v1/degree-courses/l-31/exams> | The exam dates of a degree course of the DMI, all together under each subject |
-| <http://localhost:8000/v1/departments/dmi/news> | The news of a department of Catania and of the university, newest first |
-| <http://localhost:8000/docs> | Interactive documentation of the API |
+| Address                                                 | Answer                                                                        |
+| ------------------------------------------------------- | ----------------------------------------------------------------------------- |
+| <http://localhost:8000/health>                          | `{"status": "ok"}`                                                            |
+| <http://localhost:8000/v1/universities>                 | Every university, with its essential data                                     |
+| <http://localhost:8000/v1/universities/unict>           | One university, with departments, courses and contacts                        |
+| <http://localhost:8000/v1/degree-courses/l-31/subjects> | The subjects of a degree course of the DMI                                    |
+| <http://localhost:8000/v1/degree-courses/l-31/exams>    | The exam dates of a degree course of the DMI, all together under each subject |
+| <http://localhost:8000/v1/departments/dmi/news>         | The news of a department of Catania and of the university, newest first       |
+| <http://localhost:8000/docs>                            | Interactive documentation of the API                                          |
 
 The backend reads the index once, when it starts: restart it after a change to a file. If a file
 is not valid, the backend does not start and lists every problem. To read the index from another
@@ -61,11 +61,11 @@ the last one ended. A backend that restarts, as `--reload` does at every change,
 collection instead of reading the sites again, unless no site could be read the last time. These
 environment variables change the defaults:
 
-| Variable | Default | Meaning |
-| --- | --- | --- |
-| `HUB_DATABASE_PATH` | `hub.sqlite3` | The file of the database, created when the backend starts |
-| `HUB_NEWS_REFRESH_INTERVAL` | `PT15M` | The time between two collections, for example `PT1H` |
-| `HUB_COLLECT_NEWS` | `true` | `false` serves the stored news and reads no site, as the tests do |
+| Variable                    | Default       | Meaning                                                           |
+| --------------------------- | ------------- | ----------------------------------------------------------------- |
+| `HUB_DATABASE_PATH`         | `hub.sqlite3` | The file of the database, created when the backend starts         |
+| `HUB_NEWS_REFRESH_INTERVAL` | `PT15M`       | The time between two collections, for example `PT1H`              |
+| `HUB_COLLECT_NEWS`          | `true`        | `false` serves the stored news and reads no site, as the tests do |
 
 ## Try the backend with Docker
 
