@@ -8,6 +8,7 @@ __pycache__/
 .coverage
 .coverage.*
 htmlcov/
+*.sqlite3
 
 # Node
 node_modules/

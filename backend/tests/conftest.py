@@ -2,6 +2,7 @@
 
 import json
 from collections.abc import Iterator
+from datetime import UTC, datetime
 from pathlib import Path
 from typing import Any
 
@@ -11,6 +12,18 @@ from fastapi.testclient import TestClient
 
 from hub_backend.core.settings import Settings
 from hub_backend.main import create_app
+from hub_backend.models.news import NewsLink, NewsType, PageKind
+from hub_backend.services.news import StoredNews
+
+
+@pytest.fixture(autouse=True)
+def isolated_environment(monkeypatch: pytest.MonkeyPatch, tmp_path: Path) -> None:
+    """Every test, even one that starts the backend on the real index, stays off the sites.
+
+    The settings read these variables for every field that a test does not pass itself.
+    """
+    monkeypatch.setenv("HUB_COLLECT_NEWS", "false")
+    monkeypatch.setenv("HUB_DATABASE_PATH", str(tmp_path / "test.sqlite3"))
 
 
 @pytest.fixture
@@ -67,3 +80,25 @@ def index_folder(tmp_path: Path, university_data: dict[str, Any]) -> Path:
     file = tmp_path / "universities" / "sample.json"
     file.write_text(json.dumps(university_data), encoding="utf-8")
     return tmp_path
+
+
+@pytest.fixture
+def sample_news() -> StoredNews:
+    """A stored news item of the DMI feed. Change its fields with `dataclasses.replace`."""
+    return StoredNews(
+        url="https://web.dmi.unict.it/it/notizie/avviso",
+        source_key="dmi/it/notizie.xml",
+        kind=PageKind.FEED,
+        rank=1,
+        department="dmi",
+        courses=(),
+        title="Avviso",
+        published_at=datetime(2026, 12, 21, 8, 0, tzinfo=UTC),
+        type=NewsType.OTHER,
+        author=None,
+        paragraphs=("Testo dell'avviso.",),
+        links=(NewsLink(text="Bando", url="https://web.dmi.unict.it/bando.pdf"),),
+        language="it",
+        duplicate_of=None,
+        first_seen_at=datetime(2026, 12, 21, 9, 0, tzinfo=UTC),
+    )

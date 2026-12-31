@@ -7,15 +7,31 @@ from datetime import UTC, datetime
 import httpx
 from fastapi import FastAPI
 from fastapi.middleware.cors import CORSMiddleware
+from sqlalchemy import Engine
 
-from hub_backend.api import exams, health, subjects, universities
+from hub_backend.api import exams, health, news, subjects, universities
+from hub_backend.collectors.department_news import DepartmentNewsCollector
 from hub_backend.collectors.dmi_exams import DmiExamCollector
-from hub_backend.collectors.dmi_site import DMI_COURSE_IDS, DMI_CRAWL_DELAY_SECONDS
+from hub_backend.collectors.dmi_site import DMI_COURSE_IDS, DMI_CRAWL_DELAY_SECONDS, DMI_SITE_URL
 from hub_backend.collectors.dmi_subjects import DmiSubjectCollector
+from hub_backend.collectors.news_catalogue import (
+    DIEEI_CRAWL_DELAY_SECONDS,
+    DIEEI_SITE_URL,
+    NEWS_PAGES,
+    NEWS_UNIVERSITY_ID,
+    news_sources,
+    pages_in_index,
+)
+from hub_backend.collectors.unict_news import UNICT_CRAWL_DELAY_SECONDS, UnictNewsCollector
+from hub_backend.core.background import RepeatingJob
 from hub_backend.core.polite_client import PoliteClient
 from hub_backend.core.settings import Settings
+from hub_backend.models.index import University
+from hub_backend.repositories.database import create_database_engine, upgrade_database
 from hub_backend.repositories.index_files import IndexFileRepository
+from hub_backend.repositories.news_database import SqlNewsRepository
 from hub_backend.services.exams import ExamService
+from hub_backend.services.news import NewsService
 from hub_backend.services.subjects import SubjectService
 from hub_backend.services.universities import UniversityService
 
@@ -27,33 +43,83 @@ def utc_now() -> datetime:
     return datetime.now(UTC)
 
 
+def create_news_service(
+    engine: Engine, university: University | None, http: httpx.Client, dmi_client: PoliteClient
+) -> NewsService:
+    """The news of the pages of the catalogue that are in the index, kept in the database.
+
+    The DMI shares its client with the subjects and the exams, so the delay of its site holds.
+    """
+    return NewsService(
+        SqlNewsRepository(engine),
+        news_sources(
+            pages_in_index(NEWS_PAGES, university),
+            collectors={
+                DMI_SITE_URL: DepartmentNewsCollector(dmi_client, DMI_SITE_URL),
+                DIEEI_SITE_URL: DepartmentNewsCollector(
+                    PoliteClient(http, DIEEI_CRAWL_DELAY_SECONDS), DIEEI_SITE_URL
+                ),
+            },
+            unict=UnictNewsCollector(PoliteClient(http, UNICT_CRAWL_DELAY_SECONDS)),
+        ),
+        departments=frozenset(department.id for department in university.departments)
+        if university
+        else frozenset(),
+        clock=utc_now,
+    )
+
+
 def create_app(settings: Settings | None = None) -> FastAPI:
     """Build the application. Tests pass their own settings."""
     active_settings = settings or Settings()
 
     @asynccontextmanager
     async def lifespan(application: FastAPI) -> AsyncIterator[None]:
-        """Read the index when the server starts: an invalid index stops it here.
+        """Read the index and upgrade the database when the server starts.
 
-        No external site is contacted yet, so the server also starts without a network.
-        Building the application does not need the index, so the contract can be exported alone.
+        An invalid index stops the server here. The news are collected in a background thread,
+        so the server starts, and answers from the database, even without a network. Building
+        the application needs neither, so the contract can be exported alone.
         """
         repository = IndexFileRepository(active_settings.index_folder)
-        application.state.university_service = UniversityService(repository)
-        with httpx.Client(timeout=SOURCE_TIMEOUT_SECONDS) as http:
-            # One client for the whole site: the delay is between any two of its pages.
-            dmi_client = PoliteClient(http, DMI_CRAWL_DELAY_SECONDS)
-            application.state.subject_service = SubjectService(
-                collector=DmiSubjectCollector(dmi_client),
-                course_ids=DMI_COURSE_IDS,
-                clock=utc_now,
-            )
-            application.state.exam_service = ExamService(
-                collector=DmiExamCollector(dmi_client, utc_now),
-                course_ids=DMI_COURSE_IDS,
-                clock=utc_now,
-            )
-            yield
+        university_service = UniversityService(repository)
+        application.state.university_service = university_service
+        engine = create_database_engine(active_settings.database_path)
+        try:
+            upgrade_database(engine)
+            with httpx.Client(timeout=SOURCE_TIMEOUT_SECONDS) as http:
+                # One client for the whole site: the delay is between any two of its pages.
+                dmi_client = PoliteClient(http, DMI_CRAWL_DELAY_SECONDS)
+                application.state.subject_service = SubjectService(
+                    collector=DmiSubjectCollector(dmi_client),
+                    course_ids=DMI_COURSE_IDS,
+                    clock=utc_now,
+                )
+                application.state.exam_service = ExamService(
+                    collector=DmiExamCollector(dmi_client, utc_now),
+                    course_ids=DMI_COURSE_IDS,
+                    clock=utc_now,
+                )
+                news_service = create_news_service(
+                    engine, university_service.find(NEWS_UNIVERSITY_ID), http, dmi_client
+                )
+                application.state.news_service = news_service
+                interval = active_settings.news_refresh_interval
+                collection = RepeatingJob(
+                    news_service.refresh,
+                    interval,
+                    name="news",
+                    first_delay=news_service.time_until_due(interval),
+                )
+                if active_settings.collect_news:
+                    collection.start()
+                try:
+                    yield
+                finally:
+                    if collection.is_running():
+                        collection.stop()
+        finally:
+            engine.dispose()
 
     application = FastAPI(title=active_settings.app_name, lifespan=lifespan)
     # Any web page can read the data: it is public, and there is no login to protect.
@@ -62,6 +128,7 @@ def create_app(settings: Settings | None = None) -> FastAPI:
     application.include_router(universities.router)
     application.include_router(subjects.router)
     application.include_router(exams.router)
+    application.include_router(news.router)
     return application
 
 

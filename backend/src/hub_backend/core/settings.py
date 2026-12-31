@@ -1,5 +1,6 @@
 """Backend settings, read from environment variables with the prefix `HUB_`."""
 
+from datetime import timedelta
 from pathlib import Path
 
 from pydantic_settings import BaseSettings, SettingsConfigDict
@@ -13,3 +14,11 @@ class Settings(BaseSettings):
     app_name: str = "University Hub"
     # Relative to `backend/`, the folder where every command runs.
     index_folder: Path = Path("../index")
+    # The SQLite file that keeps the collected data across restarts, also relative to `backend/`.
+    database_path: Path = Path("hub.sqlite3")
+    # Time between two collections of the news. The sites drop a notice from their lists once its
+    # date has passed, and students expect a notice soon after it appears. A collection takes a few
+    # minutes, because of the delay between pages. An ISO 8601 duration such as `PT1H` is accepted.
+    news_refresh_interval: timedelta = timedelta(minutes=15)
+    # Off in the tests, so that starting the backend never contacts the sites.
+    collect_news: bool = True
