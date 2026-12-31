@@ -66,8 +66,9 @@ const it = {
       pickFirst: "Tocca il primo giorno",
       pickLast: "Tocca l'ultimo giorno",
     },
-    collected: (count: number, time: string) =>
-      `${count} ${count === 1 ? "notizia" : "notizie"} · aggiornate alle ${time}`,
+    // The day is given only when it is not today.
+    collected: (count: number, time: string, day: string | null) =>
+      `${count} ${count === 1 ? "notizia" : "notizie"} · aggiornate ${day === null ? "" : `il ${day} `}alle ${time}`,
     refresh: "Aggiorna",
     collecting: "Il server sta raccogliendo le notizie: riprova tra qualche minuto.",
     noResults: "Nessuna notizia corrisponde alla ricerca o ai filtri.",
@@ -268,8 +269,8 @@ const en: Texts = {
       pickFirst: "Tap the first day",
       pickLast: "Tap the last day",
     },
-    collected: (count: number, time: string) =>
-      `${count} news ${count === 1 ? "item" : "items"} · updated at ${time}`,
+    collected: (count: number, time: string, day: string | null) =>
+      `${count} news ${count === 1 ? "item" : "items"} · updated ${day === null ? "" : `on ${day} `}at ${time}`,
     refresh: "Refresh",
     collecting: "The server is collecting the news: try again in a few minutes.",
     noResults: "No news matches the search or the filters.",

@@ -10,7 +10,7 @@ import { newsItem } from "../../testing/newsItem";
 import { withSafeArea } from "../../testing/withSafeArea";
 import { universityWithBackend, withNews } from "../../testing/withNews";
 import { notte } from "../../theme/themes";
-import { timeOfDay } from "./dates";
+import { localDayOf, shortDay, timeOfDay } from "./dates";
 import { NewsScreen } from "./NewsScreen";
 
 jest.mock("expo-router", () => ({ router: { push: jest.fn() } }));
@@ -26,6 +26,8 @@ const lesson = newsItem({
   title: "Lezioni sospese",
 });
 const COLLECTED = "2026-12-30T08:05:00Z";
+const HOUR = 60 * 60 * 1000;
+const DAY = 24 * HOUR;
 const feed: NewsFeed = { news: [exam, lesson], collectedAt: COLLECTED };
 
 const backend = (body: NewsFeed = feed) => answeringPaths({ "/v1/departments/science/news": body });
@@ -53,6 +55,9 @@ describe("NewsScreen", () => {
   });
 
   it("lists the news of the backend with what, where and when, and the time they were read", async () => {
+    // arrange
+    jest.setSystemTime(new Date(Date.parse(COLLECTED) + HOUR));
+
     // act
     await openNews();
 
@@ -72,6 +77,22 @@ describe("NewsScreen", () => {
       screen.getByText(`2 notizie · aggiornate alle ${timeOfDay(COLLECTED, "it")}`),
     ).toBeTruthy();
     expect(screen.queryByText("demo")).toBeNull();
+  });
+
+  it("names the day the news were read when it is not today", async () => {
+    // arrange
+    jest.setSystemTime(new Date(Date.parse(COLLECTED) + 2 * DAY));
+
+    // act
+    await openNews();
+
+    // assert
+    const day = shortDay(localDayOf(COLLECTED), "it");
+    expect(
+      await screen.findByText(
+        `2 notizie · aggiornate il ${day} alle ${timeOfDay(COLLECTED, "it")}`,
+      ),
+    ).toBeTruthy();
   });
 
   it("shows sample news marked demo for a university without a backend", async () => {

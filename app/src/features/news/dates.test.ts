@@ -1,5 +1,6 @@
 import {
   dayAndMonth,
+  dayUnlessToday,
   fullDay,
   localDayOf,
   monthName,
@@ -86,6 +87,17 @@ describe("the day of a moment", () => {
 
     // assert
     expect(parts).toEqual(expected);
+  });
+
+  it.each([
+    ["the same day", new Date(2026, 11, 5, 8, 0), null],
+    ["the next day", new Date(2026, 11, 6, 0, 10), "5 dic"],
+  ])("is written only when it is not today: %s", (_case, now, written) => {
+    // act
+    const day = dayUnlessToday(moment, now, "it");
+
+    // assert
+    expect(day).toBe(written);
   });
 });
 

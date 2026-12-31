@@ -21,7 +21,7 @@ import { ErrorBox } from "../../ui/ErrorBox";
 import { ListScreen } from "../../ui/ListScreen";
 import { LoadingText } from "../../ui/LoadingText";
 import { TAB_BAR_SPACE } from "../../ui/Screen";
-import { timeOfDay } from "./dates";
+import { dayUnlessToday, timeOfDay } from "./dates";
 import { visibleNews } from "./filters";
 import { useNews } from "./NewsContext";
 import { NewsFilterBar } from "./NewsFilterBar";
@@ -138,7 +138,11 @@ function CollectedLine({ feed, demo, onRefresh }: CollectedLineProps) {
       <Text style={[styles.collectedText, { color: colors.muted }]}>
         {feed.collectedAt === null
           ? texts.news.collecting
-          : texts.news.collected(feed.news.length, timeOfDay(feed.collectedAt, language))}
+          : texts.news.collected(
+              feed.news.length,
+              timeOfDay(feed.collectedAt, language),
+              dayUnlessToday(feed.collectedAt, new Date(), language),
+            )}
       </Text>
       <Pressable
         role="button"

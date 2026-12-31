@@ -64,6 +64,12 @@ export function timeOfDay(moment: string, language: Language): string {
   );
 }
 
+/** The day of a moment in short, such as "29 dic", or `null` when it is the same day as `now`. */
+export function dayUnlessToday(moment: string, now: Date, language: Language): string | null {
+  const day = localDayOf(moment);
+  return day === localDay(now) ? null : shortDay(day, language);
+}
+
 /** The texts of the period that its filter button shows next to its name. */
 export type PeriodTexts = { periodShort: { last7: string; last30: string } };
 

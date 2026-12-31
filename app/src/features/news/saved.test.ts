@@ -38,19 +38,43 @@ describe("parseSaved", () => {
     expect(saved).toEqual(raw);
   });
 
-  it.each([
-    ["something that is not a list", { url: "a" }],
-    ["an item without a title", [{ ...newsItem(), title: undefined }]],
-    ["an item with a broken date", [newsItem({ publishedAt: "ieri" })]],
-    ["an item of an unknown type", [{ ...newsItem(), type: "canteen" }]],
-    ["an item with a broken link", [{ ...newsItem(), links: [{ text: "Bando" }] }]],
-    ["an item with a number as course", [{ ...newsItem(), courses: [1] }]],
-    ["an empty entry", [null]],
-  ])("refuses %s", (_case, raw) => {
+  it("keeps a news item of a type the app does not know, as other", () => {
+    // arrange
+    const raw = [{ ...newsItem({ url: "a" }), type: "canteen" }, newsItem({ url: "b" })];
+
     // act
-    const parse = () => parseSaved(raw);
+    const saved = parseSaved(raw);
 
     // assert
-    expect(parse).toThrow();
+    expect(saved.map(({ url, type }) => [url, type])).toEqual([
+      ["a", "other"],
+      ["b", newsItem().type],
+    ]);
+  });
+
+  it.each([
+    ["an item without a title", { ...newsItem(), title: undefined }],
+    ["an item with a broken date", newsItem({ publishedAt: "ieri" })],
+    ["an item without a type", { ...newsItem(), type: undefined }],
+    ["an item with a broken link", { ...newsItem(), links: [{ text: "Bando" }] }],
+    ["an item with a number as course", { ...newsItem(), courses: [1] }],
+    ["an empty entry", null],
+  ])("leaves out %s and keeps the others", (_case, broken) => {
+    // arrange
+    const kept = newsItem({ url: "kept" });
+
+    // act
+    const saved = parseSaved([broken, kept]);
+
+    // assert
+    expect(saved).toEqual([kept]);
+  });
+
+  it("reads nothing from something that is not a list", () => {
+    // act
+    const saved = parseSaved({ url: "a" });
+
+    // assert
+    expect(saved).toEqual([]);
   });
 });

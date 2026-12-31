@@ -2,7 +2,8 @@
  * The saved news. Each one is kept whole on the phone, so it stays after the backend drops it,
  * and it never reaches the backend.
  */
-import type { NewsItem } from "../../lib/api/news";
+import type { NewsItem, NewsType } from "../../lib/api/news";
+import { isListOf, isNullOr, isRecord, isString } from "../../lib/storage/checks";
 import { ALL_TYPES } from "./filters";
 
 /** Whether the news item at `url` is saved. */
@@ -20,36 +21,42 @@ export function toggleSaved(saved: readonly NewsItem[], item: NewsItem): NewsIte
   );
 }
 
-/** Reads the stored saved news. Anything of another shape throws, so the list starts empty. */
+/**
+ * Reads the stored saved news. A news item of a type this version of the app does not know, such
+ * as one added later to the backend, is kept as "other". Only an item that cannot be read is left
+ * out: the others stay, because the backend may no longer have them.
+ */
 export function parseSaved(raw: unknown): NewsItem[] {
-  if (!Array.isArray(raw) || !raw.every(isNewsItem)) {
-    throw new Error("Stored saved news of another shape");
+  if (!Array.isArray(raw)) {
+    return [];
   }
-  return raw;
+  return raw.filter(isStoredNewsItem).map((item) => ({ ...item, type: knownType(item.type) }));
 }
 
-function isNewsItem(raw: unknown): raw is NewsItem {
-  const item = raw as Partial<Record<keyof NewsItem, unknown>> | null;
+/** A stored news item, whose type may be one this version of the app does not know. */
+type StoredNewsItem = Omit<NewsItem, "type"> & { type: string };
+
+function knownType(type: string): NewsType {
+  return ALL_TYPES.find((known) => known === type) ?? "other";
+}
+
+function isLink(raw: unknown): raw is NewsItem["links"][number] {
+  return isRecord(raw) && isString(raw.text) && isString(raw.url);
+}
+
+function isStoredNewsItem(raw: unknown): raw is StoredNewsItem {
   return (
-    typeof item?.url === "string" &&
-    typeof item.title === "string" &&
-    typeof item.publishedAt === "string" &&
-    !Number.isNaN(Date.parse(item.publishedAt)) &&
-    (item.department === null || typeof item.department === "string") &&
-    isTextList(item.courses) &&
-    ALL_TYPES.includes(item.type as NewsItem["type"]) &&
-    (item.author === null || typeof item.author === "string") &&
-    isTextList(item.paragraphs) &&
-    Array.isArray(item.links) &&
-    item.links.every(
-      (link: unknown) =>
-        typeof (link as { text?: unknown }).text === "string" &&
-        typeof (link as { url?: unknown }).url === "string",
-    ) &&
-    typeof item.language === "string"
+    isRecord(raw) &&
+    isString(raw.url) &&
+    isString(raw.title) &&
+    isString(raw.publishedAt) &&
+    !Number.isNaN(Date.parse(raw.publishedAt)) &&
+    isNullOr(raw.department, isString) &&
+    isListOf(raw.courses, isString) &&
+    isString(raw.type) &&
+    isNullOr(raw.author, isString) &&
+    isListOf(raw.paragraphs, isString) &&
+    isListOf(raw.links, isLink) &&
+    isString(raw.language)
   );
-}
-
-function isTextList(raw: unknown): raw is string[] {
-  return Array.isArray(raw) && raw.every((value) => typeof value === "string");
 }
