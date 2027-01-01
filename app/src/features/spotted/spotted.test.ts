@@ -1,14 +1,18 @@
 import type { SpottedMedia } from "../../lib/api/spotted";
+import { texts } from "../../texts";
 import { spottedChannel, spottedPost } from "../../testing/spottedFeed";
 import {
   botChoice,
+  channelOf,
   isNew,
   mediaMark,
   postAge,
+  postAgeText,
   postsOf,
   seenAfter,
   showsChannelFilter,
   storyIndex,
+  swipeStep,
   type PostAge,
   type SeenMarks,
 } from "./spotted";
@@ -164,6 +168,22 @@ describe("storyIndex", () => {
   });
 });
 
+describe("swipeStep", () => {
+  it.each<[string, number, number, -1 | 1 | null]>([
+    ["to the left", -60, 5, 1],
+    ["to the right", 60, -5, -1],
+    ["too short", -39, 0, null],
+    ["at the distance", 40, 0, -1],
+    ["more up than sideways", -60, 80, null],
+  ])("%s gives %p", (_case, dx, dy, expected) => {
+    // act
+    const step = swipeStep(dx, dy);
+
+    // assert
+    expect(step).toBe(expected);
+  });
+});
+
 describe("mediaMark", () => {
   it.each<[SpottedMedia, ReturnType<typeof mediaMark>]>([
     ["none", null],
@@ -176,5 +196,37 @@ describe("mediaMark", () => {
 
     // assert
     expect(mark).toBe(expected);
+  });
+});
+
+describe("postAgeText", () => {
+  it.each([
+    ["2027-01-01T11:59:30Z", "adesso"],
+    ["2027-01-01T11:55:00Z", "5 minuti fa"],
+    ["2027-01-01T09:00:00Z", "3 ore fa"],
+    ["2026-12-31T11:00:00Z", "ieri"],
+    ["2026-12-20T11:00:00Z", "20 dic 2026"],
+  ])("writes a post of %s as %p", (publishedAt, expected) => {
+    // act
+    const written = postAgeText(publishedAt, NOW, texts.it.spotted, "it");
+
+    // assert
+    expect(written).toBe(expected);
+  });
+});
+
+describe("channelOf", () => {
+  it.each([
+    ["Spotted_Test", "Spotted_Test"],
+    ["Gone", null],
+  ])("finds %p", (username, expected) => {
+    // arrange
+    const channels = [spottedChannel()];
+
+    // act
+    const channel = channelOf(channels, username);
+
+    // assert
+    expect(channel?.username ?? null).toBe(expected);
   });
 });

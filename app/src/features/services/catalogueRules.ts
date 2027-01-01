@@ -37,6 +37,7 @@ export const MODULE_HREFS = {
   maps: "/maps",
   booklet: "/booklet",
   channels: "/channels",
+  spotted: "/spotted",
 } as const satisfies Record<string, Href>;
 
 export type AppModule = keyof typeof MODULE_HREFS;
@@ -87,6 +88,7 @@ const SERVICE_ICONS: Record<string, IconName> = {
   train: "train-outline",
   restaurant: "restaurant-outline",
   car: "car-outline",
+  eye: "eye-outline",
 };
 
 export const KIND_BADGES: Record<ServiceKind, IconName> = {

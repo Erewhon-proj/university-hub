@@ -3,6 +3,9 @@
  * old a post is, where the stories stand and which bot the button opens.
  */
 import type { SpottedChannel, SpottedMedia, SpottedPost } from "../../lib/api/spotted";
+import type { Language } from "../../settings/settings";
+import type { Texts } from "../../texts";
+import { publishedDay } from "../news/dates";
 
 /** The two ways the page shows the posts: cards one under the other, or one post at a time. */
 export type SpottedView = "list" | "stories";
@@ -75,6 +78,36 @@ export function postAge(publishedAt: string, now: Date): PostAge {
   return { unit: "date" };
 }
 
+/** The age of a post in words, such as "2 ore fa", or its day after a week. */
+export function postAgeText(
+  publishedAt: string,
+  now: Date,
+  texts: Texts["spotted"],
+  language: Language,
+): string {
+  const age = postAge(publishedAt, now);
+  switch (age.unit) {
+    case "now":
+      return texts.now;
+    case "minutes":
+      return texts.minutesAgo(age.count);
+    case "hours":
+      return texts.hoursAgo(age.count);
+    case "days":
+      return texts.daysAgo(age.count);
+    case "date":
+      return publishedDay(publishedAt, language);
+  }
+}
+
+/** The channel of the feed with this username, or `null` when the feed does not list it. */
+export function channelOf(
+  channels: readonly SpottedChannel[],
+  username: string,
+): SpottedChannel | null {
+  return channels.find((channel) => channel.username === username) ?? null;
+}
+
 /** What the "write a post" button does: nothing, open the only bot, or ask which channel. */
 export type BotChoice =
   | { kind: "none" }
@@ -87,6 +120,20 @@ export function botChoice(channels: readonly SpottedChannel[]): BotChoice {
     return { kind: "none" };
   }
   return channels.length === 1 ? { kind: "one", channel: first } : { kind: "choose", channels };
+}
+
+/** How far a finger must move sideways for a swipe to change the story. */
+export const SWIPE_DISTANCE = 40;
+
+/**
+ * The step a swipe makes in the stories: to the left shows the next post, to the right the
+ * previous one. A short move, or one more up or down than sideways, makes none.
+ */
+export function swipeStep(dx: number, dy: number): -1 | 1 | null {
+  if (Math.abs(dx) < SWIPE_DISTANCE || Math.abs(dx) <= Math.abs(dy)) {
+    return null;
+  }
+  return dx < 0 ? 1 : -1;
 }
 
 /** The story shown after one step back or forward, staying on the first or the last one. */

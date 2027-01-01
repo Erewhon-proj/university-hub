@@ -40,6 +40,12 @@ export const moduleTabs: Record<AppModule, Tab> = {
     labelKey: "channels",
     icon: "chatbubbles-outline",
   },
+  spotted: {
+    route: "spotted",
+    href: MODULE_HREFS.spotted,
+    labelKey: "spotted",
+    icon: "eye-outline",
+  },
 };
 
 /**
