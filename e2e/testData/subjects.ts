@@ -3,7 +3,7 @@ import type { Page } from "@playwright/test";
 // Only a type, generated from the contract: an answer that the backend could not give fails the
 // type check.
 import type { components } from "../../app/src/lib/api/schema";
-import { appURL, backendURL } from "../addresses";
+import { answerForCourse } from "./courseAnswers";
 
 type SubjectCatalogue = components["schemas"]["SubjectCatalogue"];
 
@@ -28,18 +28,9 @@ const catalogues: Record<string, SubjectCatalogue> = {
   },
 };
 
-/**
- * Answers the requests for the subjects in place of the backend, which would read them from the
- * live site of a university. Every other request still reaches the real backend.
- */
+/** Answers the requests for the subjects of both courses with the invented ones. */
 export async function answerSubjects(page: Page): Promise<void> {
   for (const [courseId, catalogue] of Object.entries(catalogues)) {
-    await page.route(`${backendURL}/v1/degree-courses/${courseId}/subjects`, (route) =>
-      route.fulfill({
-        json: catalogue,
-        // The app and the backend have two ports, so the browser asks for this permission.
-        headers: { "Access-Control-Allow-Origin": appURL },
-      }),
-    );
+    await answerForCourse(page, courseId, "subjects", catalogue);
   }
 }

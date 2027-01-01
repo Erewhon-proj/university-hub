@@ -5,6 +5,7 @@ import { Given, Then, When } from "../fixtures";
 import type { AppShell } from "../pages/app-shell.page";
 import type { BookletPage } from "../pages/booklet.page";
 import type { SubjectsPage } from "../pages/subjects.page";
+import { answerExams } from "../testData/exams";
 import { answerSubjects } from "../testData/subjects";
 
 type SelectionPages = { appShell: AppShell; bookletPage: BookletPage; subjectsPage: SubjectsPage };
@@ -30,6 +31,7 @@ Given(
   ) => {
     // arrange
     await answerSubjects(page);
+    await answerExams(page);
     await homePage.open();
     await firstLaunchPage.choose(university, department, course);
   },
