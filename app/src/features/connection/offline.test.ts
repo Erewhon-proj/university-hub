@@ -19,6 +19,11 @@ describe("savedSince", () => {
     ],
     ["nothing when no list is a saved copy", [answered, "loading", { source: "error" }], null],
     ["nothing for no lists", [], null],
+    [
+      "nothing for a copy shown while the backend is still asked",
+      [{ source: "saved", data: [], savedAt: OLDER, checking: true }, answered],
+      null,
+    ],
   ])("gives %s", (_case, results, expected) => {
     // act
     const since = savedSince(results);

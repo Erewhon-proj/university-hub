@@ -42,6 +42,20 @@ export async function withSavedCopy<T>(
   return saved === null ? result : { source: "saved", data: saved.data, savedAt: saved.savedAt };
 }
 
+/**
+ * The copy kept on the device, to show while the backend is asked again, or `null` when there is
+ * none. It is marked `checking`, so it does not say that the backend does not answer.
+ */
+export async function savedCopyWhileChecking<T>(
+  { store, kind }: SavedCopy,
+  { universityId, departmentId }: SavedPlace,
+): Promise<DataResult<T> | null> {
+  const saved = await loadSavedData<T>(store, savedDataKey(kind, universityId, departmentId));
+  return saved === null
+    ? null
+    : { source: "saved", data: saved.data, savedAt: saved.savedAt, checking: true };
+}
+
 /** When a copy was saved, as the label shows it: day/month hours:minutes, in local time. */
 export function savedAtText(savedAt: string): string {
   const date = new Date(savedAt);

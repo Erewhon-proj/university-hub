@@ -1,11 +1,12 @@
-import { fireEvent, render, screen, waitFor } from "@testing-library/react-native";
+import { act, fireEvent, render, screen, waitFor } from "@testing-library/react-native";
 import { Linking } from "react-native";
 
 import type { Service } from "../../lib/api/catalogue";
+import { REQUEST_TIMEOUT_MS } from "../../lib/api/dataSource";
 import type { University } from "../../lib/api/universities";
 import { SERVICE_VIEW_KEY } from "../../lib/storage/catalogueStorage";
 import { savedDataKey } from "../../lib/storage/savedDataStorage";
-import { answeringPaths, failingNetwork } from "../../testing/fakeBackend";
+import { answeringPaths, failingNetwork, neverAnswering } from "../../testing/fakeBackend";
 import { fakeStore } from "../../testing/fakeStore";
 import { makeModuleService, makeService } from "../../testing/sampleCatalogue";
 import { sampleUniversity } from "../../testing/sampleUniversity";
@@ -337,6 +338,28 @@ describe("ServicesScreen", () => {
     expect(screen.getByRole("button", { name: "Backend non raggiungibile" })).toBeTruthy();
     expect(screen.getByText("1 servizio")).toBeTruthy();
     expect(screen.queryByRole("alert")).toBeNull();
+  });
+
+  it("shows the copy on the device at once while the backend is asked, and marks it once the backend gives up", async () => {
+    // arrange
+    const store = fakeStore({
+      [savedDataKey("services", withBackend.id, "science")]: JSON.stringify({
+        savedAt: "2026-12-29T08:00:00.000Z",
+        data: [studyRoom],
+      }),
+    });
+    await renderServices({ store, fetchFunction: neverAnswering() });
+    expect(await screen.findByText("1 servizio")).toBeTruthy();
+    expect(screen.queryByRole("button", { name: "Backend non raggiungibile" })).toBeNull();
+
+    // act
+    await act(async () => {
+      jest.advanceTimersByTime(REQUEST_TIMEOUT_MS);
+    });
+
+    // assert
+    expect(await screen.findByRole("button", { name: "Backend non raggiungibile" })).toBeTruthy();
+    expect(screen.getByText("1 servizio")).toBeTruthy();
   });
 
   it("keeps the services it receives on the device", async () => {

@@ -4,7 +4,7 @@ import type { DataResult, FetchFunction } from "../../lib/api/dataSource";
 import { backendAddress, backendFor } from "../../settings/backendAddress";
 import { useSettings } from "../../settings/SettingsContext";
 import { useUniversity } from "../../university/UniversityContext";
-import { withSavedCopy, type SavedCopy } from "./savedCopy";
+import { savedCopyWhileChecking, withSavedCopy, type SavedCopy } from "./savedCopy";
 
 /** A load of the data of a department from the backend of its university. */
 export type DepartmentLoad<T> = (
@@ -17,10 +17,12 @@ export type DepartmentLoad<T> = (
  * Loads data of the chosen department, again when the department or the backend changes, and on
  * `reload`. Pass a `load` defined outside the component, so it loads only when needed. Each answer
  * is kept on the device as `saved` says, and that copy is shown when the backend does not answer.
+ * While the backend is asked, the copy is shown at once, marked `checking`, and the answer then
+ * replaces it, so a backend that does not answer leaves no wait for its time limit.
  *
  * Each load has a key: what it asked for, and how many times `reload` was called. An answer whose
  * key is not the current one is not shown, so the screen shows "loading" at once after a change,
- * and a late answer for an old department is dropped.
+ * or the copy of the new department, and a late answer for an old department is dropped.
  */
 export function useDepartmentData<T>(
   load: DepartmentLoad<T>,
@@ -49,15 +51,19 @@ export function useDepartmentData<T>(
     if (universityId === null || departmentId === null) {
       return;
     }
+    const savedPlace = { universityId, departmentId };
+    const copy = { store: savedStore, kind: savedKind };
+    // Sample data is never kept as a copy, so a university without a backend has none to show.
+    if (backend !== null) {
+      void savedCopyWhileChecking<T>(copy, savedPlace).then((result) => {
+        if (result !== null && currentKey.current === key) {
+          // The answer of the backend, when it came first, stays.
+          setAnswer((shown) => (shown?.key === key ? shown : { key, result }));
+        }
+      });
+    }
     void load(backend, departmentId, fetchFunction)
-      .then((result) =>
-        withSavedCopy(
-          result,
-          { store: savedStore, kind: savedKind },
-          { universityId, departmentId },
-          new Date(),
-        ),
-      )
+      .then((result) => withSavedCopy(result, copy, savedPlace, new Date()))
       .then((result) => {
         if (currentKey.current === key) {
           setAnswer({ key, result });

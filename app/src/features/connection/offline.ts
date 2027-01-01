@@ -5,10 +5,15 @@ import type { Connection } from "../../university/connection";
 /** A load as a screen holds it. */
 type Loaded = DataResult<unknown> | "loading";
 
-/** When the oldest saved copy among `results` was saved, or `null` when none is a saved copy. */
+/**
+ * When the oldest saved copy among `results` was saved, or `null` when none is a saved copy. A copy
+ * shown while the backend is still asked does not count: the backend has not failed yet.
+ */
 export function savedSince(results: readonly Loaded[]): string | null {
   const times = results.flatMap((result) =>
-    result !== "loading" && result.source === "saved" ? [result.savedAt] : [],
+    result !== "loading" && result.source === "saved" && result.checking !== true
+      ? [result.savedAt]
+      : [],
   );
   return times.length === 0
     ? null

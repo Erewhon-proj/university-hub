@@ -15,8 +15,11 @@ export const REQUEST_TIMEOUT_MS = 10_000;
 export type DataResult<T> =
   | { source: "backend"; data: T }
   | { source: "demo"; data: T }
-  /** `savedAt` is when the backend gave the copy, as an ISO 8601 time. */
-  | { source: "saved"; data: T; savedAt: string }
+  /**
+   * `savedAt` is when the backend gave the copy, as an ISO 8601 time. `checking` is set while the
+   * copy stands in for an answer of the backend that has not come yet: the backend may still answer.
+   */
+  | { source: "saved"; data: T; savedAt: string; checking?: true }
   /**
    * `answered` is set when the backend itself answered with an error, a 4xx status such as an
    * unknown department: it is reachable. A 5xx status may come from a proxy in front of a backend
