@@ -1,13 +1,18 @@
 import { useCallback, useEffect, useReducer, useRef } from "react";
 
-import { loadSubjects } from "../lib/api/subjects";
+import { NOTHING_YET, nextCopyState, type CopyState } from "../lib/api/copyState";
+import { loadSubjects, type SubjectCatalogue } from "../lib/api/subjects";
 import { loadCatalogueCopy, saveCatalogueCopy } from "../lib/storage/subjectStorage";
 import { backendAddress } from "../settings/backendAddress";
 import { useSettings } from "../settings/SettingsContext";
-import { INITIAL_CATALOGUE, nextCatalogue, type CatalogueState } from "./catalogue";
 import { useSubjects } from "./SubjectsContext";
 
-type Catalogue = CatalogueState & {
+type CatalogueCopyState = CopyState<SubjectCatalogue>;
+
+type Catalogue = {
+  /** What is shown: the answer of the backend, or the copy until it comes. */
+  catalogue: SubjectCatalogue | null;
+  status: CatalogueCopyState["status"];
   /** Asks the backend again, after a failure. */
   retry: () => void;
 };
@@ -22,7 +27,7 @@ export function useCatalogue(copyKey: string | null, courseId: string): Catalogu
   const { settings } = useSettings();
   const { store } = useSubjects();
   const address = backendAddress(settings);
-  const [state, dispatch] = useReducer(nextCatalogue, INITIAL_CATALOGUE);
+  const [state, dispatch] = useReducer(nextCopyState<SubjectCatalogue>, NOTHING_YET);
   const lastRequest = useRef(0);
 
   const load = useCallback(() => {
@@ -34,7 +39,7 @@ export function useCatalogue(copyKey: string | null, courseId: string): Catalogu
     if (copyKey !== null) {
       void loadCatalogueCopy(store).then((copy) => {
         if (!isOld() && copy?.key === copyKey) {
-          dispatch({ type: "copyRead", catalogue: copy.catalogue });
+          dispatch({ type: "copyRead", data: copy.catalogue });
         }
       });
     }
@@ -46,7 +51,7 @@ export function useCatalogue(copyKey: string | null, courseId: string): Catalogu
         dispatch({ type: "failed" });
         return;
       }
-      dispatch({ type: "answered", catalogue: result.data });
+      dispatch({ type: "answered", data: result.data });
       if (copyKey !== null) {
         // A failed save is not shown: the catalogue still applies until the page is closed.
         saveCatalogueCopy(store, { key: copyKey, catalogue: result.data }).catch(() => {});
@@ -68,5 +73,5 @@ export function useCatalogue(copyKey: string | null, courseId: string): Catalogu
     load();
   }
 
-  return { ...state, retry };
+  return { catalogue: state.data, status: state.status, retry };
 }

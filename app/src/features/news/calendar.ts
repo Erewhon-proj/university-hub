@@ -2,7 +2,7 @@
  * The month grid of the calendar that picks a range of days. It is built here, with no date
  * library, so the same calendar works on Android, iOS and web.
  */
-import { localDay } from "./periods";
+import { localDay } from "../../lib/localDay";
 
 /** A month: its year and its number, from 0 for January as `Date` counts. */
 export type Month = { year: number; month: number };

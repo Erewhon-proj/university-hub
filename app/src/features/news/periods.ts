@@ -3,6 +3,7 @@
  * notice published at 23:30 counts on the day the reader saw it.
  */
 import type { NewsItem } from "../../lib/api/news";
+import { localDay } from "../../lib/localDay";
 
 /** Every news item, the last days up to today, or a range of days with both ends included. */
 export type Period =
@@ -11,13 +12,6 @@ export type Period =
   | { kind: "range"; from: string; to: string };
 
 export const ALL_TIME: Period = { kind: "all" };
-
-/** The local day of a moment, as `YYYY-MM-DD`. */
-export function localDay(moment: Date): string {
-  const month = String(moment.getMonth() + 1).padStart(2, "0");
-  const day = String(moment.getDate()).padStart(2, "0");
-  return `${moment.getFullYear()}-${month}-${day}`;
-}
 
 /** The local day `YYYY-MM-DD` as a `Date` at its midnight. */
 export function dateOfDay(day: string): Date {
