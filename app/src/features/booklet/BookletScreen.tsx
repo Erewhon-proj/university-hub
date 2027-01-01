@@ -23,6 +23,7 @@ export function BookletScreen() {
         ) : (
           <>
             <BookletSummary subjects={subjects} />
+            <SheetButton label={texts.exams.title} onPress={() => router.push("/booklet/exams")} />
             <View role="list">
               {subjects.map((subject) => (
                 <SubjectRow
