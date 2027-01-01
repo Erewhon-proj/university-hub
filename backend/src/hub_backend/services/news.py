@@ -10,6 +10,7 @@ from dataclasses import dataclass
 from datetime import datetime, timedelta
 from typing import Protocol
 
+from hub_backend.core.background import time_until_due
 from hub_backend.core.clock import Clock
 from hub_backend.core.errors import SourceError
 from hub_backend.models.news import (
@@ -144,18 +145,8 @@ class NewsService:
             self._repository.finish_collection(self._clock())
 
     def time_until_due(self, interval: timedelta) -> timedelta:
-        """How long until a collection is due, when they run every `interval`.
-
-        A server that restarts, for example at every change in development, does not read the
-        sites again before the interval has passed since the last collection that read at least one
-        site: a collection where every site failed does not count. The wait is never
-        longer than one interval, even when the last collection seems to lie in the future
-        because the clock was moved back.
-        """
-        last = self._repository.last_collection()
-        if last is None:
-            return timedelta(0)
-        return min(interval, max(timedelta(0), last + interval - self._clock()))
+        """How long until a collection of the news is due, when they run every `interval`."""
+        return time_until_due(self._repository.last_collection(), interval, self._clock())
 
     def find(self, department_id: str) -> NewsFeed | None:
         """Return the news of the university and of a department, or None if it is unknown."""

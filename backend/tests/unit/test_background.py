@@ -1,12 +1,12 @@
 """Tests of the job that repeats in the background. They wait on events, never a fixed time."""
 
 import logging
-from datetime import timedelta
+from datetime import UTC, datetime, timedelta
 from threading import Event
 
 import pytest
 
-from hub_backend.core.background import RepeatingJob
+from hub_backend.core.background import RepeatingJob, time_until_due
 
 WAIT_SECONDS = 5
 
@@ -106,3 +106,26 @@ def test_failed_run_is_logged_and_the_next_one_still_happens(
     # assert
     assert reached
     assert "The background job 'news' failed" in caplog.text
+
+
+NOW = datetime(2027, 1, 1, 12, 0, tzinfo=UTC)
+INTERVAL = timedelta(minutes=15)
+
+
+@pytest.mark.parametrize(
+    ("last", "due_in"),
+    [
+        pytest.param(None, timedelta(0), id="never_collected"),
+        pytest.param(NOW, INTERVAL, id="just_collected"),
+        pytest.param(NOW - timedelta(minutes=10), timedelta(minutes=5), id="partly_waited"),
+        pytest.param(NOW - timedelta(hours=1), timedelta(0), id="overdue"),
+        pytest.param(NOW + timedelta(hours=1), INTERVAL, id="clock_moved_back"),
+    ],
+)
+def test_time_until_due(last: datetime | None, due_in: timedelta) -> None:
+    # arrange
+    # act
+    found = time_until_due(last, INTERVAL, NOW)
+
+    # assert
+    assert found == due_in
