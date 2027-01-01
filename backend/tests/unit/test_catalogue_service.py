@@ -122,3 +122,19 @@ def test_university_without_a_catalogue_gives_empty_lists(
     # assert
     assert services == []
     assert channels == []
+
+
+def test_every_channel_comes_with_its_university_in_file_order(
+    catalogue_data: dict[str, Any], universities: list[University]
+) -> None:
+    # arrange
+    service = service_for(catalogue_data, universities)
+
+    # act
+    channels = service.every_channel()
+
+    # assert
+    assert [(university_id, channel.id) for university_id, channel in channels] == [
+        ("sample", "site"),
+        ("sample", "math-bot"),
+    ]

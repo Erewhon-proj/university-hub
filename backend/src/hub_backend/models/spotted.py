@@ -7,6 +7,7 @@ from enum import StrEnum
 from pydantic import AwareDatetime
 
 from hub_backend.models.base import ApiModel
+from hub_backend.models.index import LocalizedText
 
 # The addresses of the channels, of their bots and of their posts all start here.
 TELEGRAM_URL = "https://t.me"
@@ -27,8 +28,8 @@ class SpottedChannel(ApiModel):
     """A Spotted channel, and the bot that receives the posts to publish in it."""
 
     username: str
-    # The name to show.
-    name: str
+    # The name to show, in each language of the catalogue.
+    name: LocalizedText
     # Null for a channel of the whole university.
     department: str | None
     url: str

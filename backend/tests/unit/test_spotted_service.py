@@ -9,6 +9,7 @@ from typing import Any
 import pytest
 
 from hub_backend.core.errors import SourceError
+from hub_backend.models.catalogue import Channel
 from hub_backend.models.index import University
 from hub_backend.models.spotted import ChannelRead, CollectedPost, SpottedMedia
 from hub_backend.services.spotted import (
@@ -16,6 +17,7 @@ from hub_backend.services.spotted import (
     SpottedChannelEntry,
     SpottedService,
     StoredPost,
+    spotted_channels,
 )
 
 NOW = datetime(2027, 1, 1, 12, 0, tzinfo=UTC)
@@ -23,14 +25,14 @@ SINCE = NOW - KEEP_SPOTTED_FOR
 DMI = SpottedChannelEntry(
     username="Spotted_DMI",
     bot="Spotted_DMI_bot",
-    name="Spotted DMI",
+    name={"it": "Spotted DMI", "en": "Spotted DMI"},
     university="unict",
     department="dmi",
 )
 UNICT = SpottedChannelEntry(
     username="Spotted_Unict",
     bot="Spotted_Unict_bot",
-    name="Spotted Unict",
+    name={"it": "Spotted Unict", "en": "Spotted Unict"},
     university="unict",
     department=None,
 )
@@ -323,31 +325,32 @@ def test_forget_old_posts_deletes_those_before_the_window(
     assert [post.number for post in repository.posts.values()] == [2]
 
 
-def test_department_of_two_universities_with_channels_is_refused(
-    university_data: dict[str, Any],
-) -> None:
+def test_spotted_channels_are_the_channels_of_the_catalogue_that_give_spotted() -> None:
     # arrange
-    other = University.model_validate(
-        {
-            **copy.deepcopy(university_data),
-            "id": "other",
-            "departments": [{**university_data["departments"][0], "id": "dmi"}],
+    channel = {
+        "department": "dmi",
+        "platform": "telegram",
+        "form": "channel",
+        "category": "activities",
+        "official": False,
+        "maintainer": "UNICT Devs",
+    }
+    spotted = Channel.model_validate(
+        channel
+        | {
+            "id": "spotted-dmi",
+            "name": {"it": "Spotted DMI", "en": "Spotted DMI"},
+            "url": "https://t.me/Spotted_DMI",
+            "spottedBot": "https://t.me/Spotted_DMI_bot",
         }
     )
-    other_channel = SpottedChannelEntry(
-        username="Spotted_Other",
-        bot="Spotted_Other_bot",
-        name="Spotted Other",
-        university="other",
-        department=None,
+    other = Channel.model_validate(
+        channel
+        | {"id": "ask-dmi", "name": {"it": "Ask DMI", "en": "Ask DMI"}, "url": "https://t.me/Ask"}
     )
 
     # act
+    channels = spotted_channels([("unict", spotted), ("unict", other)])
+
     # assert
-    with pytest.raises(ValueError, match="dmi"):
-        service(
-            MemoryRepository(),
-            FakeReader({}),
-            [unict(university_data, "dmi"), other],
-            channels=[DMI, other_channel],
-        )
+    assert channels == [DMI]

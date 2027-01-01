@@ -531,7 +531,9 @@ export interface components {
             /** Username */
             username: string;
             /** Name */
-            name: string;
+            name: {
+                [key: string]: string;
+            };
             /** Department */
             department: string | null;
             /** Url */

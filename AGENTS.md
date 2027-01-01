@@ -30,7 +30,7 @@ Everything has one place. A change that needs a new top-level folder or a new ki
 | `backend/openapi.json` | The API contract, generated | Present |
 | `backend/alembic.ini` | Alembic settings for the command line, used to create migrations | Present |
 | `backend/Dockerfile` | Docker image of the backend, built from the repository root | Present |
-| `backend/catalogue/` | Services and channels catalogue, one JSON file per university, read and validated at start-up | Present |
+| `backend/catalogue/` | Services and channels catalogue, one JSON file per university, read and validated at start-up. A Telegram channel with `spottedBot` is a Spotted channel, whose posts the backend also reads | Present |
 | `compose.yaml` | Starts the backend with Docker | Present |
 | `.dockerignore` | What may enter the Docker build: an allow-list | Present |
 | `index/` | One JSON file per university, and the generated `schema.json` | Present |
@@ -164,7 +164,7 @@ Install tools per project, never globally.
 
 - Collect public information only. Contacts in the index are those published by the offices, never those of private people.
 - Grades and selected subjects stay on the user's device and never reach the backend.
-- Spotted posts keep only their number, time, text and a media mark, for 30 days, and are deleted when they leave the channel: never their pictures, views, reactions or names.
+- Spotted posts keep only their number, time, text and a media mark, for 30 days, and are deleted when they leave the channel: never their pictures, views, reactions or names. A channel becomes a Spotted channel of the catalogue only after its authors agree that its posts are read.
 - Respect the `robots.txt` of each source and the delay it asks for.
 - No passwords, tokens, personal data or personal paths in the repository. Settings come from environment variables: with the `HUB_` prefix in the backend, and with the `EXPO_PUBLIC_` prefix, which Expo asks for, in the app. The values of the app end up inside it, where anyone can read them.
 

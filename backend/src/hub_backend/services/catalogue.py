@@ -55,6 +55,14 @@ class CatalogueService:
             return None
         return _entries_for(catalogue.channels, department_id, category, lambda c: c.category)
 
+    def every_channel(self) -> list[tuple[str, Channel]]:
+        """Return every channel of every catalogue, with the id of its university, in file order."""
+        return [
+            (university_id, channel)
+            for university_id, catalogue in self._catalogues.items()
+            for channel in catalogue.channels
+        ]
+
     def _catalogue_of(self, department_id: str) -> CatalogueFile | None:
         """The catalogue of the department's university: empty when it has none."""
         university_id = self._university_of.get(department_id)

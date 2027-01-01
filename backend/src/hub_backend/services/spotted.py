@@ -5,7 +5,7 @@ channel is removed here too. An answer reads only the stored posts, so it never 
 """
 
 import logging
-from collections.abc import Collection, Sequence
+from collections.abc import Collection, Iterable, Sequence
 from dataclasses import dataclass
 from datetime import datetime, timedelta
 from typing import Protocol
@@ -13,7 +13,8 @@ from typing import Protocol
 from hub_backend.core.background import time_until_due
 from hub_backend.core.clock import Clock
 from hub_backend.core.errors import SourceError
-from hub_backend.models.index import University
+from hub_backend.models.catalogue import Channel, telegram_username
+from hub_backend.models.index import LocalizedText, University
 from hub_backend.models.spotted import (
     TELEGRAM_URL,
     ChannelRead,
@@ -30,13 +31,13 @@ logger = logging.getLogger(__name__)
 
 @dataclass(frozen=True)
 class SpottedChannelEntry:
-    """A Spotted channel, its bot, and its place in the university."""
+    """A Spotted channel of the catalogue, its bot, and its place in the university."""
 
     username: str
     # The bot that receives the posts to publish in the channel.
     bot: str
-    # The name to show.
-    name: str
+    # The name to show, in each language of the catalogue.
+    name: LocalizedText
     university: str
     # Null for a channel of the whole university.
     department: str | None
@@ -51,6 +52,27 @@ class StoredPost:
     published_at: datetime
     text: str
     media: SpottedMedia
+
+
+def spotted_channels(channels: Iterable[tuple[str, Channel]]) -> list[SpottedChannelEntry]:
+    """The Spotted channels among the channels of the catalogues, each with its university id.
+
+    A channel of the catalogue is a Spotted channel when it gives `spottedBot`; the catalogue has
+    already checked that its address and that of its bot are Telegram usernames.
+    """
+    return [
+        SpottedChannelEntry(
+            username=username,
+            bot=bot,
+            name=channel.name,
+            university=university_id,
+            department=channel.department,
+        )
+        for university_id, channel in channels
+        if channel.spotted_bot is not None
+        and (username := telegram_username(channel.url)) is not None
+        and (bot := telegram_username(channel.spotted_bot)) is not None
+    ]
 
 
 class ChannelReader(Protocol):
@@ -103,9 +125,12 @@ class SpottedService:
         self._channels = channels
         self._reader = reader
         self._clock = clock
-        self._university_of = _university_of_departments(
-            [university for university in universities if _has_channels(university, channels)]
-        )
+        # The catalogue refuses a department id of two universities, so each has one here.
+        self._university_of = {
+            department.id: university.id
+            for university in universities
+            for department in university.departments
+        }
 
     def refresh(self) -> None:
         """Read every channel once. A channel that fails keeps the posts it had.
@@ -164,25 +189,6 @@ class SpottedService:
             posts=[_post(post) for post in stored],
             collected_at=self._repository.last_collection(),
         )
-
-
-def _has_channels(university: University, channels: Sequence[SpottedChannelEntry]) -> bool:
-    return any(channel.university == university.id for channel in channels)
-
-
-def _university_of_departments(universities: Sequence[University]) -> dict[str, str]:
-    """Each department id with its university. The route has the department id alone, so it must
-    belong to one university."""
-    university_of: dict[str, str] = {}
-    for university in universities:
-        for department in university.departments:
-            if department.id in university_of:
-                raise ValueError(
-                    f"department '{department.id}' is in both '{university_of[department.id]}' "
-                    f"and '{university.id}'"
-                )
-            university_of[department.id] = university.id
-    return university_of
 
 
 def _stored(channel: str, read: ChannelRead) -> list[StoredPost]:

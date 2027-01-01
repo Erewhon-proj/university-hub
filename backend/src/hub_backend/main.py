@@ -22,7 +22,6 @@ from hub_backend.collectors.news_catalogue import (
     news_sources,
     pages_in_index,
 )
-from hub_backend.collectors.spotted_channels import SPOTTED_CHANNELS, channels_in_index
 from hub_backend.collectors.telegram_channel import TELEGRAM_DELAY_SECONDS, TelegramChannelReader
 from hub_backend.collectors.unict_news import UNICT_CRAWL_DELAY_SECONDS, UnictNewsCollector
 from hub_backend.core.background import RepeatingJob
@@ -37,7 +36,7 @@ from hub_backend.repositories.spotted_database import SqlSpottedRepository
 from hub_backend.services.catalogue import CatalogueService
 from hub_backend.services.exams import ExamService
 from hub_backend.services.news import NewsService
-from hub_backend.services.spotted import SpottedService
+from hub_backend.services.spotted import SpottedService, spotted_channels
 from hub_backend.services.subjects import SubjectService
 from hub_backend.services.universities import UniversityService
 
@@ -76,15 +75,18 @@ def create_news_service(
 
 
 def create_spotted_service(
-    engine: Engine, universities: Sequence[University], http: httpx.Client
+    engine: Engine,
+    catalogue: CatalogueService,
+    universities: Sequence[University],
+    http: httpx.Client,
 ) -> SpottedService:
-    """The posts of the Spotted channels that are in the index, kept in the database.
+    """The posts of the Spotted channels of the catalogues, kept in the database.
 
     One client reads every channel, so the delay holds between any two pages of Telegram.
     """
     return SpottedService(
         SqlSpottedRepository(engine),
-        channels_in_index(SPOTTED_CHANNELS, universities),
+        spotted_channels(catalogue.every_channel()),
         universities,
         TelegramChannelReader(PoliteClient(http, TELEGRAM_DELAY_SECONDS)),
         clock=utc_now,
@@ -107,9 +109,10 @@ def create_app(settings: Settings | None = None) -> FastAPI:
         repository = IndexFileRepository(active_settings.index_folder)
         university_service = UniversityService(repository)
         application.state.university_service = university_service
-        application.state.catalogue_service = CatalogueService(
+        catalogue_service = CatalogueService(
             CatalogueFileRepository(active_settings.catalogue_folder), university_service.list_all()
         )
+        application.state.catalogue_service = catalogue_service
         engine = create_database_engine(active_settings.database_path)
         try:
             upgrade_database(engine)
@@ -138,7 +141,7 @@ def create_app(settings: Settings | None = None) -> FastAPI:
                     first_delay=news_service.time_until_due(interval),
                 )
                 spotted_service = create_spotted_service(
-                    engine, university_service.list_all(), http
+                    engine, catalogue_service, university_service.list_all(), http
                 )
                 application.state.spotted_service = spotted_service
                 spotted_service.forget_old_posts()

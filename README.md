@@ -64,8 +64,9 @@ missing. A collection counts only if it read at least one site: `collectedAt` in
 the last one ended. A backend that restarts, as `--reload` does at every change, waits for the next
 collection instead of reading the sites again, unless no site could be read the last time.
 
-The posts of the Spotted channels in the list of the backend are read in the same way, every 15
-minutes, from the public page of each channel on Telegram. Only the posts of the last 30 days are
+The posts of the Spotted channels are read in the same way, every 15 minutes, from the public page
+of each channel on Telegram. A Spotted channel is a Telegram channel of the catalogue that gives
+`spottedBot`, the bot that receives the posts to publish. Only the posts of the last 30 days are
 kept, with no pictures: older posts are deleted at each collection and when the backend starts, and
 a post removed from its channel disappears at the next collection. These
 environment variables change the defaults:

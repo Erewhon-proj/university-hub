@@ -1262,7 +1262,15 @@
             "title": "Username"
           },
           "name": {
-            "type": "string",
+            "patternProperties": {
+              "^[a-z]{2}$": {
+                "type": "string",
+                "minLength": 1
+              }
+            },
+            "additionalProperties": false,
+            "type": "object",
+            "minProperties": 1,
             "title": "Name"
           },
           "department": {

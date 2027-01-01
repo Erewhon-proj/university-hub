@@ -52,6 +52,38 @@ def index_folder(tmp_path: Path, university_data: dict[str, Any]) -> Path:
     return folder
 
 
+@pytest.fixture
+def catalogue_folder(catalogue_folder: Path) -> Path:
+    """The catalogue of that university, with the Spotted channel of the DMI and another channel."""
+    channel = {
+        "department": "dmi",
+        "platform": "telegram",
+        "form": "channel",
+        "category": "activities",
+        "official": False,
+        "maintainer": "UNICT Devs",
+    }
+    catalogue = {
+        "channels": [
+            {
+                **channel,
+                "id": "spotted-dmi",
+                "name": {"it": "Spotted DMI", "en": "Spotted DMI"},
+                "url": "https://t.me/Spotted_DMI",
+                "spottedBot": "https://t.me/Spotted_DMI_bot",
+            },
+            {
+                **channel,
+                "id": "ask-dmi",
+                "name": {"it": "Ask DMI", "en": "Ask DMI"},
+                "url": "https://t.me/Ask_DMI",
+            },
+        ]
+    }
+    (catalogue_folder / "unict.json").write_text(json.dumps(catalogue), encoding="utf-8")
+    return catalogue_folder
+
+
 def store(database: Path, *posts: StoredPost) -> None:
     """Put posts in the database file, as a past collection would have."""
     engine = create_database_engine(database)
@@ -99,7 +131,7 @@ def test_department_gets_its_channel_and_posts_newest_first_in_camel_case(
         "channels": [
             {
                 "username": "Spotted_DMI",
-                "name": "Spotted DMI",
+                "name": {"it": "Spotted DMI", "en": "Spotted DMI"},
                 "department": "dmi",
                 "url": "https://t.me/Spotted_DMI",
                 "botUrl": "https://t.me/Spotted_DMI_bot",
