@@ -282,26 +282,45 @@ def test_department_without_its_own_channel_gets_that_of_the_university(
     assert feed.collected_at is None
 
 
-@pytest.mark.parametrize(
-    "department_id",
-    [
-        pytest.param("dieei", id="department_without_channels"),
-        pytest.param("unknown", id="unknown_department"),
-    ],
-)
-def test_department_with_no_channel_gets_none(
-    university_data: dict[str, Any], department_id: str
-) -> None:
+def test_department_with_no_channel_gets_empty_lists(university_data: dict[str, Any]) -> None:
     # arrange
     universities = [unict(university_data, "dmi", "dieei")]
+    repository = MemoryRepository(stored("Spotted_DMI", 1, 2))
+    repository.finish_collection(NOW)
 
     # act
-    feed = service(MemoryRepository(), FakeReader({}), universities, channels=[DMI]).find(
-        department_id
-    )
+    feed = service(repository, FakeReader({}), universities, channels=[DMI]).find("dieei")
+
+    # assert
+    assert feed is not None
+    assert feed.channels == []
+    assert feed.posts == []
+    assert feed.collected_at == NOW
+
+
+def test_unknown_department_gets_none(university_data: dict[str, Any]) -> None:
+    # arrange
+    universities = [unict(university_data, "dmi")]
+
+    # act
+    feed = service(MemoryRepository(), FakeReader({}), universities).find("unknown")
 
     # assert
     assert feed is None
+
+
+def test_forget_old_posts_deletes_those_before_the_window(
+    university_data: dict[str, Any],
+) -> None:
+    # arrange
+    repository = MemoryRepository(stored("Spotted_DMI", 1, 31), stored("Spotted_DMI", 2, 29))
+
+    # act
+    service(repository, FakeReader({}), [unict(university_data, "dmi")]).forget_old_posts()
+
+    # assert
+    assert repository.deleted_before == SINCE
+    assert [post.number for post in repository.posts.values()] == [2]
 
 
 def test_department_of_two_universities_with_channels_is_refused(

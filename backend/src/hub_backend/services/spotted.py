@@ -128,9 +128,17 @@ class SpottedService:
                 # An unexpected failure of one channel must not stop the others.
                 logger.exception("The posts of '%s' could not be read", channel.username)
 
-        self._repository.delete_older_than(since)
+        self.forget_old_posts()
         if read_any:
             self._repository.finish_collection(self._clock())
+
+    def forget_old_posts(self) -> None:
+        """Delete the posts older than the days that are kept.
+
+        A collection does it, and so does the start of the backend, so that old posts are not
+        kept even while the collection is off.
+        """
+        self._repository.delete_older_than(self._clock() - KEEP_SPOTTED_FOR)
 
     def time_until_due(self, interval: timedelta) -> timedelta:
         """How long until a collection of the posts is due, when they run every `interval`."""
@@ -138,15 +146,15 @@ class SpottedService:
 
     def find(self, department_id: str) -> SpottedFeed | None:
         """Return the channels of a department and of its university with their posts, or None
-        when there is none."""
+        for an unknown department. A department with no channel gets empty lists."""
         university = self._university_of.get(department_id)
+        if university is None:
+            return None
         channels = [
             channel
             for channel in self._channels
             if channel.university == university and channel.department in (None, department_id)
         ]
-        if not channels:
-            return None
         stored = self._repository.posts_of(
             {channel.username for channel in channels}, self._clock() - KEEP_SPOTTED_FOR
         )

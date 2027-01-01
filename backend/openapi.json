@@ -430,6 +430,59 @@
           }
         }
       }
+    },
+    "/v1/departments/{department_id}/spotted": {
+      "get": {
+        "tags": [
+          "spotted"
+        ],
+        "summary": "List Spotted",
+        "description": "List the Spotted channels of the university and of a department, and their posts.\n\nA department with no Spotted channel, and none of its university, gets empty lists.\nEach channel gives its address and that of the bot that receives new posts. `department` is\nnull for a channel of the whole university. The posts are those of the last 30 days, newest\nfirst, and each names its `channel`. `text` is plain text with line breaks, empty for a post\nwith only media; `media` says only what kind of media the post shows, and `url` opens it on\nTelegram. A post removed from its channel disappears at the next collection.\n\nThe posts are collected in the background, so the answer is immediate. `collectedAt` says when\nthe last collection that read at least one channel finished, and is null until one has.",
+        "operationId": "list_spotted_v1_departments__department_id__spotted_get",
+        "parameters": [
+          {
+            "name": "department_id",
+            "in": "path",
+            "required": true,
+            "schema": {
+              "type": "string",
+              "title": "Department Id"
+            }
+          }
+        ],
+        "responses": {
+          "200": {
+            "description": "Successful Response",
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/SpottedFeed"
+                }
+              }
+            }
+          },
+          "404": {
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/ErrorMessage"
+                }
+              }
+            },
+            "description": "Not Found"
+          },
+          "422": {
+            "description": "Validation Error",
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/HTTPValidationError"
+                }
+              }
+            }
+          }
+        }
+      }
     }
   },
   "components": {
@@ -1201,6 +1254,135 @@
         ],
         "title": "ServiceKind",
         "description": "How a service opens."
+      },
+      "SpottedChannel": {
+        "properties": {
+          "username": {
+            "type": "string",
+            "title": "Username"
+          },
+          "name": {
+            "type": "string",
+            "title": "Name"
+          },
+          "department": {
+            "anyOf": [
+              {
+                "type": "string"
+              },
+              {
+                "type": "null"
+              }
+            ],
+            "title": "Department"
+          },
+          "url": {
+            "type": "string",
+            "title": "Url"
+          },
+          "botUrl": {
+            "type": "string",
+            "title": "Boturl"
+          }
+        },
+        "type": "object",
+        "required": [
+          "username",
+          "name",
+          "department",
+          "url",
+          "botUrl"
+        ],
+        "title": "SpottedChannel",
+        "description": "A Spotted channel, and the bot that receives the posts to publish in it."
+      },
+      "SpottedFeed": {
+        "properties": {
+          "channels": {
+            "items": {
+              "$ref": "#/components/schemas/SpottedChannel"
+            },
+            "type": "array",
+            "title": "Channels"
+          },
+          "posts": {
+            "items": {
+              "$ref": "#/components/schemas/SpottedPost"
+            },
+            "type": "array",
+            "title": "Posts"
+          },
+          "collectedAt": {
+            "anyOf": [
+              {
+                "type": "string",
+                "format": "date-time"
+              },
+              {
+                "type": "null"
+              }
+            ],
+            "title": "Collectedat"
+          }
+        },
+        "type": "object",
+        "required": [
+          "channels",
+          "posts",
+          "collectedAt"
+        ],
+        "title": "SpottedFeed",
+        "description": "The Spotted channels of a department and of its university, and their posts."
+      },
+      "SpottedMedia": {
+        "type": "string",
+        "enum": [
+          "none",
+          "photo",
+          "video",
+          "other"
+        ],
+        "title": "SpottedMedia",
+        "description": "What a post shows besides its text. Only the kind is kept, never the media itself."
+      },
+      "SpottedPost": {
+        "properties": {
+          "channel": {
+            "type": "string",
+            "title": "Channel"
+          },
+          "number": {
+            "type": "integer",
+            "title": "Number"
+          },
+          "publishedAt": {
+            "type": "string",
+            "format": "date-time",
+            "title": "Publishedat"
+          },
+          "url": {
+            "type": "string",
+            "title": "Url"
+          },
+          "text": {
+            "type": "string",
+            "title": "Text"
+          },
+          "media": {
+            "$ref": "#/components/schemas/SpottedMedia"
+          }
+        },
+        "type": "object",
+        "required": [
+          "channel",
+          "number",
+          "publishedAt",
+          "url",
+          "text",
+          "media"
+        ],
+        "title": "SpottedPost",
+        "description": "One post of a Spotted channel."
       },
       "StoreApp": {
         "properties": {
