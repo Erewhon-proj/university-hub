@@ -8,6 +8,7 @@ import {
   phoneApp,
   serviceOpening,
   type Opening,
+  telegramOpening,
 } from "./opening";
 
 const URL_OF_SERVICE = "https://app.example.test";
@@ -154,6 +155,20 @@ describe("channelOpening", () => {
     expect(opening).toEqual(
       target === undefined ? { kind, url: channel.url } : { kind, target, url: channel.url },
     );
+  });
+});
+
+describe("telegramOpening", () => {
+  it("opens a Telegram address in Telegram, after a confirmation", () => {
+    // act
+    const opening = telegramOpening("https://t.me/Spotted_Test/5");
+
+    // assert
+    expect(opening).toEqual({
+      kind: "confirm",
+      target: "telegram",
+      url: "https://t.me/Spotted_Test/5",
+    });
   });
 });
 

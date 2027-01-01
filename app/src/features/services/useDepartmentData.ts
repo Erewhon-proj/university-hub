@@ -16,9 +16,10 @@ export type DepartmentLoad<T> = (
 /**
  * Loads data of the chosen department, again when the department or the backend changes, and on
  * `reload`. Pass a `load` defined outside the component, so it loads only when needed. Each answer
- * is kept on the device as `saved` says, and that copy is shown when the backend does not answer.
- * While the backend is asked, the copy is shown at once, marked `checking`, and the answer then
- * replaces it, so a backend that does not answer leaves no wait for its time limit.
+ * is kept on the device as `saved` says, unless `saved` is null, and that copy is shown when the
+ * backend does not answer. While the backend is asked, the copy is shown at once, marked
+ * `checking`, and the answer then replaces it, so a backend that does not answer leaves no wait
+ * for its time limit.
  *
  * Each load has a key: what it asked for, and how many times `reload` was called. An answer whose
  * key is not the current one is not shown, so the screen shows "loading" at once after a change,
@@ -27,7 +28,7 @@ export type DepartmentLoad<T> = (
 export function useDepartmentData<T>(
   load: DepartmentLoad<T>,
   fetchFunction: FetchFunction | undefined,
-  saved: SavedCopy,
+  saved: SavedCopy | null,
 ): { result: DataResult<T> | "loading"; reload: () => void } {
   const { settings } = useSettings();
   const { university, department } = useUniversity();
@@ -40,7 +41,8 @@ export function useDepartmentData<T>(
   const universityId = place?.universityId ?? null;
   const departmentId = place?.departmentId ?? null;
   // The parts of `saved`, so a new object with the same parts does not load again.
-  const { store: savedStore, kind: savedKind } = saved;
+  const savedStore = saved?.store ?? null;
+  const savedKind = saved?.kind ?? null;
   const [attempt, setAttempt] = useState(0);
   const key = `${backend ?? "demo"}|${universityId ?? "none"}|${departmentId ?? "none"}|${attempt}`;
   const [answer, setAnswer] = useState<{ key: string; result: DataResult<T> } | null>(null);
@@ -52,9 +54,10 @@ export function useDepartmentData<T>(
       return;
     }
     const savedPlace = { universityId, departmentId };
-    const copy = { store: savedStore, kind: savedKind };
+    const copy =
+      savedStore === null || savedKind === null ? null : { store: savedStore, kind: savedKind };
     // Sample data is never kept as a copy, so a university without a backend has none to show.
-    if (backend !== null) {
+    if (backend !== null && copy !== null) {
       void savedCopyWhileChecking<T>(copy, savedPlace).then((result) => {
         if (result !== null && currentKey.current === key) {
           // The answer of the backend, when it came first, stays.
@@ -63,7 +66,9 @@ export function useDepartmentData<T>(
       });
     }
     void load(backend, departmentId, fetchFunction)
-      .then((result) => withSavedCopy(result, copy, savedPlace, new Date()))
+      .then((result) =>
+        copy === null ? result : withSavedCopy(result, copy, savedPlace, new Date()),
+      )
       .then((result) => {
         if (currentKey.current === key) {
           setAnswer({ key, result });

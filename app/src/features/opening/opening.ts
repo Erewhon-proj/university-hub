@@ -99,10 +99,15 @@ export function channelOpening(channel: Channel): Opening {
     case "website":
       return { kind: "browser", url: channel.url };
     case "telegram":
-      return { kind: "confirm", target: "telegram", url: channel.url };
+      return telegramOpening(channel.url);
     default:
       return { kind: "confirm", target: "outside", url: channel.url };
   }
+}
+
+/** How a Telegram address opens, such as a post or a bot: in Telegram, after a confirmation. */
+export function telegramOpening(url: string): Opening {
+  return { kind: "confirm", target: "telegram", url };
 }
 
 /** The host of an address, shown in the bar of the in-app browser. */
