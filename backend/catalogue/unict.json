@@ -63,6 +63,30 @@
       "module": "channels"
     },
     {
+      "id": "spotted",
+      "department": "dmi",
+      "name": {
+        "it": "Spotted",
+        "en": "Spotted"
+      },
+      "description": {
+        "it": "I post del canale pubblico Spotted DMI su Telegram, gestito da UNICT Devs. L'app li mostra soltanto: un post tolto dal canale sparisce anche qui entro un quarto d'ora. Per scrivere un post o chiederne la rimozione si usa il bot del canale.",
+        "en": "The posts of the public Spotted DMI channel on Telegram, run by UNICT Devs. The app only shows them: a post removed from the channel also disappears here within a quarter of an hour. To write a post or ask for its removal, use the channel's bot."
+      },
+      "category": "community",
+      "tags": [
+        {
+          "it": "bacheca",
+          "en": "board"
+        }
+      ],
+      "kind": "native",
+      "author": "University Hub",
+      "code": "https://github.com/Erewhon-proj/university-hub",
+      "icon": "eye",
+      "module": "spotted"
+    },
+    {
       "id": "maps",
       "name": {
         "it": "Mappe",
