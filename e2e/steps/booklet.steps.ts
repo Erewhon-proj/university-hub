@@ -5,7 +5,7 @@ import { Given, Then, When } from "../fixtures";
 import type { AppShell } from "../pages/app-shell.page";
 import type { BookletPage } from "../pages/booklet.page";
 import type { SubjectsPage } from "../pages/subjects.page";
-import { answerPhysicsSubjects } from "../testData/subjects";
+import { answerSubjects } from "../testData/subjects";
 
 type SelectionPages = { appShell: AppShell; bookletPage: BookletPage; subjectsPage: SubjectsPage };
 
@@ -29,7 +29,7 @@ Given(
     university: string,
   ) => {
     // arrange
-    await answerPhysicsSubjects(page);
+    await answerSubjects(page);
     await homePage.open();
     await firstLaunchPage.choose(university, department, course);
   },
@@ -77,6 +77,17 @@ When(
     // act
     await bookletPage.openSubjects();
     await subjectsPage.addByHand(name, credits);
+  },
+);
+
+When(
+  "the student adds {string} from the course {string}",
+  async ({ appShell, bookletPage, subjectsPage }, subject: string, course: string) => {
+    // act
+    await appShell.openTab("Libretto");
+    await bookletPage.openSubjects();
+    await subjectsPage.openOtherCourse(course);
+    await subjectsPage.select(subject);
   },
 );
 
