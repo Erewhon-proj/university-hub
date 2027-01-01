@@ -4,6 +4,9 @@
  */
 import type { SpottedChannel, SpottedMedia, SpottedPost } from "../../lib/api/spotted";
 
+/** The two ways the page shows the posts: cards one under the other, or one post at a time. */
+export type SpottedView = "list" | "stories";
+
 /**
  * For each channel, by its username, the number of the newest post already seen. Kept only on the
  * device: the backend never knows what a student read.

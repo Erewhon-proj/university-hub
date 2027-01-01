@@ -8,11 +8,13 @@ import type {
   ServiceKind,
 } from "./lib/api/catalogue";
 import type { NewsType } from "./lib/api/news";
+import type { SpottedMedia } from "./lib/api/spotted";
 import type { ServiceView } from "./lib/storage/catalogueStorage";
 import type { Semester } from "./lib/api/subjects";
 import type { DegreeCourse } from "./lib/api/universities";
 import { useSettings } from "./settings/SettingsContext";
 import type { ContactKind } from "./features/info/contacts";
+import type { SpottedView } from "./features/spotted/spotted";
 import type { AccessLevel, Language, ThemeChoice } from "./settings/settings";
 import type { ChoiceStep } from "./university/choice";
 
@@ -34,6 +36,7 @@ const it = {
     maps: "Mappe",
     booklet: "Libretto",
     channels: "Canali",
+    spotted: "Spotted",
   },
   dataSource: {
     demo: "demo",
@@ -302,6 +305,29 @@ const it = {
     platform: "Piattaforma",
     empty: "Nessun link trovato.",
   },
+  spotted: {
+    title: "Spotted",
+    view: "Vista",
+    views: { list: "Lista", stories: "Storie" } satisfies Record<SpottedView, string>,
+    channel: "Canale",
+    new: "Nuovo",
+    media: { photo: "Foto", video: "Video", other: "Altro" } satisfies Record<
+      Exclude<SpottedMedia, "none">,
+      string
+    >,
+    openOnTelegram: "Apri su Telegram",
+    write: "Scrivi un post",
+    chooseChannel: "A quale canale vuoi scrivere?",
+    empty: "Nessun post negli ultimi 30 giorni.",
+    position: (current: number, total: number) => `${current} di ${total}`,
+    previous: "Post precedente",
+    next: "Post successivo",
+    now: "adesso",
+    minutesAgo: (count: number) => (count === 1 ? "1 minuto fa" : `${count} minuti fa`),
+    hoursAgo: (count: number) => (count === 1 ? "1 ora fa" : `${count} ore fa`),
+    daysAgo: (count: number) => (count === 1 ? "ieri" : `${count} giorni fa`),
+    postLabel: (channel: string, age: string) => `Post di ${channel}, ${age}`,
+  },
   opening: {
     ways: {
       module: "Si apre nell'app",
@@ -380,6 +406,7 @@ const en: Texts = {
     maps: "Maps",
     booklet: "Booklet",
     channels: "Channels",
+    spotted: "Spotted",
   },
   dataSource: {
     demo: "demo",
@@ -630,6 +657,26 @@ const en: Texts = {
     runBy: (name: string) => `Run by ${name}`,
     platform: "Platform",
     empty: "No link found.",
+  },
+  spotted: {
+    title: "Spotted",
+    view: "View",
+    views: { list: "List", stories: "Stories" },
+    channel: "Channel",
+    new: "New",
+    media: { photo: "Photo", video: "Video", other: "Other" },
+    openOnTelegram: "Open on Telegram",
+    write: "Write a post",
+    chooseChannel: "Which channel do you want to write to?",
+    empty: "No posts in the last 30 days.",
+    position: (current: number, total: number) => `${current} of ${total}`,
+    previous: "Previous post",
+    next: "Next post",
+    now: "just now",
+    minutesAgo: (count: number) => (count === 1 ? "1 minute ago" : `${count} minutes ago`),
+    hoursAgo: (count: number) => (count === 1 ? "1 hour ago" : `${count} hours ago`),
+    daysAgo: (count: number) => (count === 1 ? "yesterday" : `${count} days ago`),
+    postLabel: (channel: string, age: string) => `Post from ${channel}, ${age}`,
   },
   opening: {
     ways: {
