@@ -284,6 +284,152 @@
           }
         }
       }
+    },
+    "/v1/departments/{department_id}/services": {
+      "get": {
+        "tags": [
+          "catalogue"
+        ],
+        "summary": "List Services",
+        "description": "List the services of the whole university and of the department, in catalogue order.\n\n`category` keeps only the services of that category. A native service gives the `module` of\nthe app it opens, every other one the `url`.",
+        "operationId": "list_services_v1_departments__department_id__services_get",
+        "parameters": [
+          {
+            "name": "department_id",
+            "in": "path",
+            "required": true,
+            "schema": {
+              "type": "string",
+              "title": "Department Id"
+            }
+          },
+          {
+            "name": "category",
+            "in": "query",
+            "required": false,
+            "schema": {
+              "anyOf": [
+                {
+                  "$ref": "#/components/schemas/ServiceCategory"
+                },
+                {
+                  "type": "null"
+                }
+              ],
+              "title": "Category"
+            }
+          }
+        ],
+        "responses": {
+          "200": {
+            "description": "Successful Response",
+            "content": {
+              "application/json": {
+                "schema": {
+                  "type": "array",
+                  "items": {
+                    "$ref": "#/components/schemas/Service"
+                  },
+                  "title": "Response List Services V1 Departments  Department Id  Services Get"
+                }
+              }
+            }
+          },
+          "404": {
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/ErrorMessage"
+                }
+              }
+            },
+            "description": "Not Found"
+          },
+          "422": {
+            "description": "Validation Error",
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/HTTPValidationError"
+                }
+              }
+            }
+          }
+        }
+      }
+    },
+    "/v1/departments/{department_id}/channels": {
+      "get": {
+        "tags": [
+          "catalogue"
+        ],
+        "summary": "List Channels",
+        "description": "List the channels and links of the whole university and of the department, in catalogue\norder.\n\n`category` keeps only the channels of that category.",
+        "operationId": "list_channels_v1_departments__department_id__channels_get",
+        "parameters": [
+          {
+            "name": "department_id",
+            "in": "path",
+            "required": true,
+            "schema": {
+              "type": "string",
+              "title": "Department Id"
+            }
+          },
+          {
+            "name": "category",
+            "in": "query",
+            "required": false,
+            "schema": {
+              "anyOf": [
+                {
+                  "$ref": "#/components/schemas/ChannelCategory"
+                },
+                {
+                  "type": "null"
+                }
+              ],
+              "title": "Category"
+            }
+          }
+        ],
+        "responses": {
+          "200": {
+            "description": "Successful Response",
+            "content": {
+              "application/json": {
+                "schema": {
+                  "type": "array",
+                  "items": {
+                    "$ref": "#/components/schemas/Channel"
+                  },
+                  "title": "Response List Channels V1 Departments  Department Id  Channels Get"
+                }
+              }
+            }
+          },
+          "404": {
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/ErrorMessage"
+                }
+              }
+            },
+            "description": "Not Found"
+          },
+          "422": {
+            "description": "Validation Error",
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/HTTPValidationError"
+                }
+              }
+            }
+          }
+        }
+      }
     }
   },
   "components": {
@@ -309,6 +455,130 @@
         ],
         "title": "AccentColors",
         "description": "Accent colour of a university in the two themes of the app."
+      },
+      "AccessLevel": {
+        "type": "string",
+        "enum": [
+          "guest",
+          "verified",
+          "official"
+        ],
+        "title": "AccessLevel",
+        "description": "The mock access level of the app that a service needs."
+      },
+      "Channel": {
+        "properties": {
+          "id": {
+            "type": "string",
+            "pattern": "^[a-z0-9]+(-[a-z0-9]+)*$",
+            "title": "Id"
+          },
+          "department": {
+            "anyOf": [
+              {
+                "type": "string",
+                "pattern": "^[a-z0-9]+(-[a-z0-9]+)*$"
+              },
+              {
+                "type": "null"
+              }
+            ],
+            "title": "Department"
+          },
+          "name": {
+            "patternProperties": {
+              "^[a-z]{2}$": {
+                "type": "string",
+                "minLength": 1
+              }
+            },
+            "additionalProperties": false,
+            "type": "object",
+            "minProperties": 1,
+            "title": "Name"
+          },
+          "platform": {
+            "$ref": "#/components/schemas/ChannelPlatform"
+          },
+          "form": {
+            "$ref": "#/components/schemas/ChannelForm"
+          },
+          "category": {
+            "$ref": "#/components/schemas/ChannelCategory"
+          },
+          "official": {
+            "type": "boolean",
+            "title": "Official"
+          },
+          "maintainer": {
+            "type": "string",
+            "minLength": 1,
+            "title": "Maintainer"
+          },
+          "url": {
+            "type": "string",
+            "minLength": 1,
+            "pattern": "^https://",
+            "format": "uri",
+            "title": "Url"
+          }
+        },
+        "additionalProperties": false,
+        "type": "object",
+        "required": [
+          "id",
+          "department",
+          "name",
+          "platform",
+          "form",
+          "category",
+          "official",
+          "maintainer",
+          "url"
+        ],
+        "title": "Channel",
+        "description": "A public channel, profile, site or bot, official or kept by the community."
+      },
+      "ChannelCategory": {
+        "type": "string",
+        "enum": [
+          "university",
+          "department",
+          "subjects",
+          "activities"
+        ],
+        "title": "ChannelCategory",
+        "description": "What a channel or link is about."
+      },
+      "ChannelForm": {
+        "type": "string",
+        "enum": [
+          "site",
+          "profile",
+          "channel",
+          "bot",
+          "group",
+          "app",
+          "web"
+        ],
+        "title": "ChannelForm",
+        "description": "What a channel or link is on its platform."
+      },
+      "ChannelPlatform": {
+        "type": "string",
+        "enum": [
+          "website",
+          "telegram",
+          "instagram",
+          "facebook",
+          "youtube",
+          "linkedin",
+          "github",
+          "teams",
+          "other"
+        ],
+        "title": "ChannelPlatform",
+        "description": "Where a channel or link is published."
       },
       "CourseLevel": {
         "type": "string",
@@ -727,6 +997,246 @@
         ],
         "title": "Semester",
         "description": "Part of the academic year in which a subject is taught."
+      },
+      "Service": {
+        "properties": {
+          "id": {
+            "type": "string",
+            "pattern": "^[a-z0-9]+(-[a-z0-9]+)*$",
+            "title": "Id"
+          },
+          "department": {
+            "anyOf": [
+              {
+                "type": "string",
+                "pattern": "^[a-z0-9]+(-[a-z0-9]+)*$"
+              },
+              {
+                "type": "null"
+              }
+            ],
+            "title": "Department"
+          },
+          "name": {
+            "patternProperties": {
+              "^[a-z]{2}$": {
+                "type": "string",
+                "minLength": 1
+              }
+            },
+            "additionalProperties": false,
+            "type": "object",
+            "minProperties": 1,
+            "title": "Name"
+          },
+          "description": {
+            "patternProperties": {
+              "^[a-z]{2}$": {
+                "type": "string",
+                "minLength": 1
+              }
+            },
+            "additionalProperties": false,
+            "type": "object",
+            "minProperties": 1,
+            "title": "Description"
+          },
+          "category": {
+            "$ref": "#/components/schemas/ServiceCategory"
+          },
+          "tags": {
+            "items": {
+              "patternProperties": {
+                "^[a-z]{2}$": {
+                  "type": "string",
+                  "minLength": 1
+                }
+              },
+              "additionalProperties": false,
+              "type": "object",
+              "minProperties": 1
+            },
+            "type": "array",
+            "title": "Tags"
+          },
+          "kind": {
+            "$ref": "#/components/schemas/ServiceKind"
+          },
+          "author": {
+            "type": "string",
+            "minLength": 1,
+            "title": "Author"
+          },
+          "code": {
+            "anyOf": [
+              {
+                "type": "string",
+                "minLength": 1,
+                "pattern": "^https://",
+                "format": "uri"
+              },
+              {
+                "type": "null"
+              }
+            ],
+            "title": "Code"
+          },
+          "icon": {
+            "anyOf": [
+              {
+                "type": "string",
+                "pattern": "^[a-z0-9]+(-[a-z0-9]+)*$"
+              },
+              {
+                "type": "null"
+              }
+            ],
+            "title": "Icon"
+          },
+          "access": {
+            "$ref": "#/components/schemas/AccessLevel",
+            "default": "guest"
+          },
+          "url": {
+            "anyOf": [
+              {
+                "type": "string",
+                "minLength": 1,
+                "pattern": "^https://",
+                "format": "uri"
+              },
+              {
+                "type": "null"
+              }
+            ],
+            "title": "Url"
+          },
+          "module": {
+            "anyOf": [
+              {
+                "type": "string",
+                "pattern": "^[a-z0-9]+(-[a-z0-9]+)*$"
+              },
+              {
+                "type": "null"
+              }
+            ],
+            "title": "Module"
+          },
+          "official": {
+            "type": "boolean",
+            "title": "Official",
+            "default": false
+          },
+          "app": {
+            "anyOf": [
+              {
+                "$ref": "#/components/schemas/StoreApp"
+              },
+              {
+                "type": "null"
+              }
+            ]
+          },
+          "logo": {
+            "anyOf": [
+              {
+                "type": "string",
+                "minLength": 1,
+                "pattern": "^https://",
+                "format": "uri"
+              },
+              {
+                "type": "null"
+              }
+            ],
+            "title": "Logo"
+          }
+        },
+        "additionalProperties": false,
+        "type": "object",
+        "required": [
+          "id",
+          "department",
+          "name",
+          "description",
+          "category",
+          "tags",
+          "kind",
+          "author",
+          "code",
+          "icon",
+          "access",
+          "url",
+          "module",
+          "official",
+          "app",
+          "logo"
+        ],
+        "title": "Service",
+        "description": "A service built by the community: a module of the app, a web app, a bot or another app."
+      },
+      "ServiceCategory": {
+        "type": "string",
+        "enum": [
+          "study",
+          "information",
+          "canteen",
+          "community",
+          "work",
+          "sport",
+          "representation",
+          "transport"
+        ],
+        "title": "ServiceCategory",
+        "description": "What a service helps with."
+      },
+      "ServiceKind": {
+        "type": "string",
+        "enum": [
+          "native",
+          "web",
+          "telegram",
+          "external"
+        ],
+        "title": "ServiceKind",
+        "description": "How a service opens."
+      },
+      "StoreApp": {
+        "properties": {
+          "android": {
+            "anyOf": [
+              {
+                "type": "string",
+                "pattern": "^[A-Za-z][A-Za-z0-9_]*(\\.[A-Za-z][A-Za-z0-9_]*)+$"
+              },
+              {
+                "type": "null"
+              }
+            ],
+            "title": "Android"
+          },
+          "ios": {
+            "anyOf": [
+              {
+                "type": "string",
+                "pattern": "^[0-9]+$"
+              },
+              {
+                "type": "null"
+              }
+            ],
+            "title": "Ios"
+          }
+        },
+        "additionalProperties": false,
+        "type": "object",
+        "required": [
+          "android",
+          "ios"
+        ],
+        "title": "StoreApp",
+        "description": "The app of a service in the stores, which the hub opens directly in place of its site."
       },
       "StudentOffice": {
         "properties": {

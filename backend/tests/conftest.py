@@ -27,9 +27,11 @@ def isolated_environment(monkeypatch: pytest.MonkeyPatch, tmp_path: Path) -> Non
 
 
 @pytest.fixture
-def settings(index_folder: Path) -> Settings:
+def settings(index_folder: Path, catalogue_folder: Path) -> Settings:
     """Settings for tests. Override this fixture in a test module to change them."""
-    return Settings(app_name="Test Hub", index_folder=index_folder)
+    return Settings(
+        app_name="Test Hub", index_folder=index_folder, catalogue_folder=catalogue_folder
+    )
 
 
 @pytest.fixture
@@ -102,3 +104,66 @@ def sample_news() -> StoredNews:
         duplicate_of=None,
         first_seen_at=datetime(2026, 12, 21, 9, 0, tzinfo=UTC),
     )
+
+
+@pytest.fixture
+def catalogue_folder(tmp_path: Path) -> Path:
+    """Empty catalogue folder: a test that needs a catalogue writes its file here."""
+    folder = tmp_path / "catalogue"
+    folder.mkdir()
+    return folder
+
+
+@pytest.fixture
+def catalogue_data() -> dict[str, Any]:
+    """Smallest catalogue of the sample university with one entry of each place and kind.
+
+    Each test gets a new copy.
+    """
+    text = {"it": "Testo", "en": "Text"}
+    return {
+        "services": [
+            {
+                "id": "elections",
+                "name": {"it": "Elezioni", "en": "Elections"},
+                "description": text,
+                "category": "representation",
+                "kind": "web",
+                "author": "Community",
+                "url": "https://elections.example.org",
+            },
+            {
+                "id": "news",
+                "department": "math",
+                "name": {"it": "Notizie", "en": "News"},
+                "description": text,
+                "category": "information",
+                "kind": "native",
+                "author": "Community",
+                "module": "news",
+            },
+        ],
+        "channels": [
+            {
+                "id": "site",
+                "name": {"it": "Sito dell'ateneo", "en": "University site"},
+                "platform": "website",
+                "form": "site",
+                "category": "university",
+                "official": True,
+                "maintainer": "Università di Esempio",
+                "url": "https://www.example.org",
+            },
+            {
+                "id": "math-bot",
+                "department": "math",
+                "name": {"it": "Bot di Matematica", "en": "Maths bot"},
+                "platform": "telegram",
+                "form": "bot",
+                "category": "department",
+                "official": False,
+                "maintainer": "Community",
+                "url": "https://t.me/example_bot",
+            },
+        ],
+    }

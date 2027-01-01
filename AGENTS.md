@@ -30,6 +30,7 @@ Everything has one place. A change that needs a new top-level folder or a new ki
 | `backend/openapi.json` | The API contract, generated | Present |
 | `backend/alembic.ini` | Alembic settings for the command line, used to create migrations | Present |
 | `backend/Dockerfile` | Docker image of the backend, built from the repository root | Present |
+| `backend/catalogue/` | Services and channels catalogue, one JSON file per university, read and validated at start-up | Present |
 | `compose.yaml` | Starts the backend with Docker | Present |
 | `.dockerignore` | What may enter the Docker build: an allow-list | Present |
 | `index/` | One JSON file per university, and the generated `schema.json` | Present |

@@ -137,8 +137,8 @@ class University(UniversitySummary):
     def check_unique_ids(self) -> Self:
         """Department ids and degree course ids are unique in the whole university."""
         courses = [course for dept in self.departments for course in dept.degree_courses]
-        _reject_duplicates("departments", (department.id for department in self.departments))
-        _reject_duplicates("degreeCourses", (course.id for course in courses))
+        reject_duplicates("departments", (department.id for department in self.departments))
+        reject_duplicates("degreeCourses", (course.id for course in courses))
         return self
 
     @model_validator(mode="after")
@@ -173,7 +173,8 @@ def _opening_hours(path: str, info: InfoSheet) -> Iterator[tuple[str, LocalizedT
         yield f"{path}.studentOffice.openingHours", office.opening_hours
 
 
-def _reject_duplicates(field: str, ids: Iterable[str]) -> None:
+def reject_duplicates(field: str, ids: Iterable[str]) -> None:
+    """Raise ValueError when an id appears twice in the list named `field`."""
     seen: set[str] = set()
     for item_id in ids:
         if item_id in seen:

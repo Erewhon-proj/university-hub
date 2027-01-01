@@ -1,0 +1,600 @@
+{
+  "services": [
+    {
+      "id": "news",
+      "name": {
+        "it": "Notizie",
+        "en": "News"
+      },
+      "description": {
+        "it": "Avvisi dell'ateneo e del dipartimento, con ricerca, filtri e salvataggio",
+        "en": "Notices of the university and the department, with search, filters and saving"
+      },
+      "category": "information",
+      "tags": [
+        {
+          "it": "avvisi",
+          "en": "notices"
+        },
+        {
+          "it": "esami",
+          "en": "exams"
+        },
+        {
+          "it": "bandi",
+          "en": "calls"
+        }
+      ],
+      "kind": "native",
+      "author": "University Hub",
+      "code": "https://github.com/Erewhon-proj/university-hub",
+      "icon": "news",
+      "module": "news"
+    },
+    {
+      "id": "channels",
+      "name": {
+        "it": "Canali e link",
+        "en": "Channels and links"
+      },
+      "description": {
+        "it": "Canali, profili, siti e app dell'ateneo e della comunità",
+        "en": "Channels, profiles, sites and apps of the university and the community"
+      },
+      "category": "community",
+      "tags": [
+        {
+          "it": "canali",
+          "en": "channels"
+        },
+        {
+          "it": "bot",
+          "en": "bots"
+        },
+        {
+          "it": "siti",
+          "en": "sites"
+        }
+      ],
+      "kind": "native",
+      "author": "University Hub",
+      "code": "https://github.com/Erewhon-proj/university-hub",
+      "icon": "chat",
+      "module": "channels"
+    },
+    {
+      "id": "maps",
+      "name": {
+        "it": "Mappe",
+        "en": "Maps"
+      },
+      "description": {
+        "it": "Edifici, aule e luoghi utili",
+        "en": "Buildings, rooms and useful places"
+      },
+      "category": "information",
+      "tags": [
+        {
+          "it": "edifici",
+          "en": "buildings"
+        },
+        {
+          "it": "aule",
+          "en": "rooms"
+        }
+      ],
+      "kind": "native",
+      "author": "University Hub",
+      "code": "https://github.com/Erewhon-proj/university-hub",
+      "icon": "map",
+      "module": "maps"
+    },
+    {
+      "id": "dmi-bot",
+      "department": "dmi",
+      "name": {
+        "it": "DMI Bot",
+        "en": "DMI Bot"
+      },
+      "description": {
+        "it": "Professori, orari, aule e ricevimenti del DMI",
+        "en": "Teachers, timetables, rooms and office hours of the DMI"
+      },
+      "category": "information",
+      "tags": [
+        {
+          "it": "professori",
+          "en": "teachers"
+        },
+        {
+          "it": "orari",
+          "en": "timetables"
+        }
+      ],
+      "kind": "telegram",
+      "author": "UNICT Devs",
+      "code": "https://github.com/UNICT-DMI/Telegram-DMI-Bot",
+      "icon": "chat",
+      "url": "https://t.me/DMI_Bot"
+    },
+    {
+      "id": "ask-dmi",
+      "department": "dmi",
+      "name": {
+        "it": "Ask DMI",
+        "en": "Ask DMI"
+      },
+      "description": {
+        "it": "Domande anonime agli altri studenti",
+        "en": "Anonymous questions to other students"
+      },
+      "category": "study",
+      "tags": [
+        {
+          "it": "domande",
+          "en": "questions"
+        },
+        {
+          "it": "anonimo",
+          "en": "anonymous"
+        }
+      ],
+      "kind": "telegram",
+      "author": "UNICT Devs",
+      "code": "https://github.com/UNICT-DMI/Telegram-Ask-DMI-Bot",
+      "icon": "chat",
+      "url": "https://t.me/Ask_DMI_Bot"
+    },
+    {
+      "id": "open-job-dmi",
+      "department": "dmi",
+      "name": {
+        "it": "Open Job DMI",
+        "en": "Open Job DMI"
+      },
+      "description": {
+        "it": "Offerte di lavoro e di tirocinio per gli studenti del DMI",
+        "en": "Job and internship offers for the students of the DMI"
+      },
+      "category": "work",
+      "tags": [
+        {
+          "it": "lavoro",
+          "en": "jobs"
+        },
+        {
+          "it": "tirocini",
+          "en": "internships"
+        }
+      ],
+      "kind": "web",
+      "author": "UNICT Devs",
+      "code": "https://github.com/UNICT-DMI/open-job-dmi",
+      "icon": "web",
+      "url": "https://open-job-dmi.unictdev.org/"
+    },
+    {
+      "id": "elections",
+      "name": {
+        "it": "Elezioni universitarie",
+        "en": "University elections"
+      },
+      "description": {
+        "it": "Risultati delle elezioni dell'ateneo",
+        "en": "Results of the elections of the university"
+      },
+      "category": "representation",
+      "tags": [
+        {
+          "it": "voti",
+          "en": "votes"
+        },
+        {
+          "it": "organi",
+          "en": "bodies"
+        }
+      ],
+      "kind": "web",
+      "author": "UNICT Devs",
+      "code": "https://github.com/UNICT-DMI/UNICT-Elezioni",
+      "icon": "web",
+      "url": "https://unict-dmi.github.io/UNICT-Elezioni"
+    },
+    {
+      "id": "studentlab",
+      "name": {
+        "it": "StudentLab",
+        "en": "StudentLab"
+      },
+      "description": {
+        "it": "Materiale didattico, esercizi e calendario degli esami",
+        "en": "Course material, exercises and exam calendar"
+      },
+      "category": "study",
+      "tags": [
+        {
+          "it": "materiale",
+          "en": "material"
+        },
+        {
+          "it": "esercizi",
+          "en": "exercises"
+        }
+      ],
+      "kind": "external",
+      "author": "StudentLab",
+      "code": "https://github.com/UNICT-DMI/DMI-StudentLab",
+      "icon": "book",
+      "url": "https://studentlab.net/root/"
+    },
+    {
+      "id": "studium",
+      "name": {
+        "it": "Studium",
+        "en": "Studium"
+      },
+      "description": {
+        "it": "La piattaforma e-learning dell'ateneo: corsi, materiale e avvisi dei docenti, anche con l'app Moodle",
+        "en": "The e-learning platform of the university: courses, material and notices from teachers, also with the Moodle app"
+      },
+      "category": "study",
+      "tags": [
+        {
+          "it": "corsi",
+          "en": "courses"
+        },
+        {
+          "it": "materiale",
+          "en": "material"
+        }
+      ],
+      "kind": "web",
+      "author": "Università di Catania",
+      "icon": "school",
+      "url": "https://studium.unict.it/",
+      "official": true,
+      "app": {
+        "android": "com.moodle.moodlemobile",
+        "ios": "633359593"
+      },
+      "logo": "https://elearning.unict.it/pluginfile.php/1/core_admin/logocompact/128x128/-1/Pittogramma.png"
+    },
+    {
+      "id": "smartedu",
+      "name": {
+        "it": "SmartEdu",
+        "en": "SmartEdu"
+      },
+      "description": {
+        "it": "Il portale studenti: carriera, prenotazione degli esami e tasse",
+        "en": "The student portal: career, exam booking and fees"
+      },
+      "category": "study",
+      "tags": [
+        {
+          "it": "esami",
+          "en": "exams"
+        },
+        {
+          "it": "carriera",
+          "en": "career"
+        }
+      ],
+      "kind": "web",
+      "author": "Università di Catania",
+      "icon": "card",
+      "url": "https://studenti.smartedu.unict.it/",
+      "official": true,
+      "app": {
+        "android": "studenti.test.besmart.it.mobilestudenti",
+        "ios": "1344879229"
+      },
+      "logo": "https://play-lh.googleusercontent.com/hwRi34339p2ybVREaJVPEaB6QFPnMzg5TOpyWiUQO1J8qiplur9hWrs2FkeMrZtF7cSfeN9sOyKQpdY17Qce=s128"
+    },
+    {
+      "id": "teams",
+      "name": {
+        "it": "Microsoft Teams",
+        "en": "Microsoft Teams"
+      },
+      "description": {
+        "it": "Lezioni e ricevimenti online, con l'account dell'ateneo",
+        "en": "Online lessons and office hours, with the university account"
+      },
+      "category": "study",
+      "tags": [
+        {
+          "it": "lezioni",
+          "en": "lessons"
+        },
+        {
+          "it": "online",
+          "en": "online"
+        }
+      ],
+      "kind": "external",
+      "author": "Microsoft",
+      "icon": "video",
+      "url": "https://teams.microsoft.com/",
+      "official": true,
+      "app": {
+        "android": "com.microsoft.teams",
+        "ios": "1113153706"
+      },
+      "logo": "https://play-lh.googleusercontent.com/6Dj5fuRhw6aGAeuwW8tQ0UyJOpv14MKtsM0YDx65WOg_zqhxE65wt9XBw9VOzuIMZ-S1hLI9BnnNbaeRkrEf2A=s128"
+    },
+    {
+      "id": "ersu",
+      "name": {
+        "it": "ERSU Catania",
+        "en": "ERSU Catania"
+      },
+      "description": {
+        "it": "Mense, alloggi e borse di studio. Con l'app ERSU Catania si entra in mensa",
+        "en": "Canteens, housing and grants. The ERSU Catania app gives access to the canteens"
+      },
+      "category": "canteen",
+      "tags": [
+        {
+          "it": "mensa",
+          "en": "canteen"
+        },
+        {
+          "it": "alloggi",
+          "en": "housing"
+        },
+        {
+          "it": "borse di studio",
+          "en": "grants"
+        }
+      ],
+      "kind": "web",
+      "author": "ERSU Catania",
+      "icon": "restaurant",
+      "url": "https://www.ersucatania.it/",
+      "official": true,
+      "app": {
+        "android": "com.ersucatania.unipasto",
+        "ios": "6443570180"
+      },
+      "logo": "https://play-lh.googleusercontent.com/zujgyB-wVMm7tk8YcK9iBG7tvFZP3USeS_oHnsZU-khFgIm96BnUzerVlQIEeA0ybtyKipaQD89BGfAtkVGxdQ=s128"
+    },
+    {
+      "id": "amts",
+      "name": {
+        "it": "AMTS Catania",
+        "en": "AMTS Catania"
+      },
+      "description": {
+        "it": "Autobus urbani di Catania: linee, orari e biglietti, con l'app AMTS Smart Ticketing",
+        "en": "City buses of Catania: lines, timetables and tickets, with the AMTS Smart Ticketing app"
+      },
+      "category": "transport",
+      "tags": [
+        {
+          "it": "autobus",
+          "en": "bus"
+        },
+        {
+          "it": "biglietti",
+          "en": "tickets"
+        }
+      ],
+      "kind": "web",
+      "author": "AMTS Catania",
+      "icon": "bus",
+      "url": "https://www.amts.ct.it/",
+      "official": true,
+      "app": {
+        "android": "it.amts.mobile.customer",
+        "ios": "6474297769"
+      },
+      "logo": "https://play-lh.googleusercontent.com/GC4XIwq2C0I9yhXDHI2Og-BeDf4HjR_GURnxwxH2CdP49j03eo67kjSj8xdnPsyyo-rtTfoxDOU473PxPW9hzA=s128"
+    },
+    {
+      "id": "fce",
+      "name": {
+        "it": "FCE - Metro e Circumetnea",
+        "en": "FCE - Metro and Circumetnea"
+      },
+      "description": {
+        "it": "Metropolitana di Catania e treni della Circumetnea: orari e biglietti, anche con l'app FCE Catania",
+        "en": "Catania underground and Circumetnea trains: timetables and tickets, also with the FCE Catania app"
+      },
+      "category": "transport",
+      "tags": [
+        {
+          "it": "metro",
+          "en": "underground"
+        },
+        {
+          "it": "treni",
+          "en": "trains"
+        },
+        {
+          "it": "biglietti",
+          "en": "tickets"
+        }
+      ],
+      "kind": "web",
+      "author": "Ferrovia Circumetnea",
+      "icon": "train",
+      "url": "https://www.circumetnea.it/",
+      "official": true,
+      "app": {
+        "android": "it.fce.mobile.customer",
+        "ios": "1640516969"
+      },
+      "logo": "https://play-lh.googleusercontent.com/cro-5TObptwY8Gxtl8-f92jSnTQoFEjji1_PD4IbGoHqttjDXzm4cLgBJBFF2I8KsMaQA04_WAIKFbtz69D7=s128"
+    },
+    {
+      "id": "amts-parking",
+      "name": {
+        "it": "AMTS Smart Parking",
+        "en": "AMTS Smart Parking"
+      },
+      "description": {
+        "it": "Paga la sosta sulle strisce blu di Catania dal telefono",
+        "en": "Pay for parking on the blue lines of Catania from the phone"
+      },
+      "category": "transport",
+      "tags": [
+        {
+          "it": "parcheggi",
+          "en": "parking"
+        },
+        {
+          "it": "strisce blu",
+          "en": "blue lines"
+        }
+      ],
+      "kind": "web",
+      "author": "AMTS Catania",
+      "icon": "car",
+      "url": "https://www.amts.ct.it/",
+      "official": true,
+      "app": {
+        "android": "it.cloud4business.sostare",
+        "ios": "1491019478"
+      },
+      "logo": "https://play-lh.googleusercontent.com/dPeLUWUe5gCEZe74DYgBZ2lMAFJ9BzYw_HrqFHuvofF0PlsHUMpQjp9AyqcuOrHr8Vxw-sXpIuxDOx15MmYP=s128"
+    }
+  ],
+  "channels": [
+    {
+      "id": "unict-site",
+      "name": {
+        "it": "Sito dell'ateneo",
+        "en": "University website"
+      },
+      "platform": "website",
+      "form": "site",
+      "category": "university",
+      "official": true,
+      "maintainer": "Università di Catania",
+      "url": "https://www.unict.it"
+    },
+    {
+      "id": "unict-instagram",
+      "name": {
+        "it": "Profilo Instagram dell'ateneo",
+        "en": "University Instagram profile"
+      },
+      "platform": "instagram",
+      "form": "profile",
+      "category": "university",
+      "official": true,
+      "maintainer": "Università di Catania",
+      "url": "https://www.instagram.com/unictcomunica/"
+    },
+    {
+      "id": "dmi-site",
+      "department": "dmi",
+      "name": {
+        "it": "Sito del DMI",
+        "en": "DMI website"
+      },
+      "platform": "website",
+      "form": "site",
+      "category": "department",
+      "official": true,
+      "maintainer": "DMI",
+      "url": "https://web.dmi.unict.it"
+    },
+    {
+      "id": "dmi-facebook",
+      "department": "dmi",
+      "name": {
+        "it": "Pagina Facebook del DMI",
+        "en": "DMI Facebook page"
+      },
+      "platform": "facebook",
+      "form": "profile",
+      "category": "department",
+      "official": true,
+      "maintainer": "DMI",
+      "url": "https://www.facebook.com/DMI.UNICT/"
+    },
+    {
+      "id": "dmi-telegram-channels",
+      "department": "dmi",
+      "name": {
+        "it": "Canali Telegram del DMI",
+        "en": "DMI Telegram channels"
+      },
+      "platform": "website",
+      "form": "site",
+      "category": "department",
+      "official": true,
+      "maintainer": "DMI",
+      "url": "https://web.dmi.unict.it/it/content/canali-telegram-dmi"
+    },
+    {
+      "id": "dmi-bot",
+      "department": "dmi",
+      "name": {
+        "it": "DMI Bot",
+        "en": "DMI Bot"
+      },
+      "platform": "telegram",
+      "form": "bot",
+      "category": "department",
+      "official": false,
+      "maintainer": "UNICT Devs",
+      "url": "https://t.me/DMI_Bot"
+    },
+    {
+      "id": "ask-dmi",
+      "department": "dmi",
+      "name": {
+        "it": "Ask DMI",
+        "en": "Ask DMI"
+      },
+      "platform": "telegram",
+      "form": "channel",
+      "category": "activities",
+      "official": false,
+      "maintainer": "UNICT Devs",
+      "url": "https://t.me/Ask_DMI"
+    },
+    {
+      "id": "elections",
+      "name": {
+        "it": "Elezioni universitarie",
+        "en": "University elections"
+      },
+      "platform": "website",
+      "form": "web",
+      "category": "activities",
+      "official": false,
+      "maintainer": "UNICT Devs",
+      "url": "https://unict-dmi.github.io/UNICT-Elezioni"
+    },
+    {
+      "id": "studentlab",
+      "name": {
+        "it": "StudentLab",
+        "en": "StudentLab"
+      },
+      "platform": "other",
+      "form": "app",
+      "category": "activities",
+      "official": false,
+      "maintainer": "StudentLab",
+      "url": "https://studentlab.net/root/"
+    },
+    {
+      "id": "unict-devs-github",
+      "name": {
+        "it": "Codice della comunità",
+        "en": "Community code"
+      },
+      "platform": "github",
+      "form": "profile",
+      "category": "activities",
+      "official": false,
+      "maintainer": "UNICT Devs",
+      "url": "https://github.com/UNICT-DMI"
+    }
+  ]
+}

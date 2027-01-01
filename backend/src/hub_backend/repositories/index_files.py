@@ -1,11 +1,11 @@
 """Read the index from its folder: one JSON file per university."""
 
-import json
 from pathlib import Path
 
 from pydantic import ValidationError
 
 from hub_backend.models.index import University, UniversityFile
+from hub_backend.repositories.json_files import describe, read_json
 
 
 class InvalidIndexError(Exception):
@@ -51,34 +51,13 @@ def load_index(folder: Path) -> list[University]:
 
 def _load_university(file: Path) -> University:
     try:
-        data = json.loads(file.read_text(encoding="utf-8"), object_pairs_hook=_unique_keys)
+        data = read_json(file)
         university = UniversityFile.model_validate(data)
     except ValidationError as error:
-        raise InvalidIndexError(_describe(file, error)) from error
+        raise InvalidIndexError(describe(file, error)) from error
     except ValueError as error:
         raise InvalidIndexError([f"{file.name}: Invalid JSON: {error}"]) from error
     # Equal names keep ids unique across files and make a university easy to find.
     if university.id != file.stem:
         raise InvalidIndexError([f"{file.name}: id: '{university.id}' must match the file name"])
     return university
-
-
-def _unique_keys(pairs: list[tuple[str, object]]) -> dict[str, object]:
-    """Build a JSON object, refusing a repeated key instead of keeping only its last value."""
-    result: dict[str, object] = {}
-    for key, value in pairs:
-        if key in result:
-            raise ValueError(f"'{key}' is repeated in the same object")
-        result[key] = value
-    return result
-
-
-def _describe(file: Path, error: ValidationError) -> list[str]:
-    """Turn each Pydantic error into `<file>: <field>: <message>`."""
-    problems: list[str] = []
-    for detail in error.errors():
-        # Rules about the whole university have no field.
-        field = ".".join(str(part) for part in detail["loc"])
-        message = detail["msg"].removeprefix("Value error, ")
-        problems.append(": ".join(part for part in (file.name, field, message) if part))
-    return problems
