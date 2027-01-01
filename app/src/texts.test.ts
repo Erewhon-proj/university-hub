@@ -23,13 +23,13 @@ describe("the ages of a Spotted post", () => {
     ["it", "minutesAgo", 5, "5 minuti fa"],
     ["it", "hoursAgo", 1, "1 ora fa"],
     ["it", "hoursAgo", 3, "3 ore fa"],
-    ["it", "daysAgo", 1, "ieri"],
+    ["it", "daysAgo", 1, "1 giorno fa"],
     ["it", "daysAgo", 4, "4 giorni fa"],
     ["en", "minutesAgo", 1, "1 minute ago"],
     ["en", "minutesAgo", 5, "5 minutes ago"],
     ["en", "hoursAgo", 1, "1 hour ago"],
     ["en", "hoursAgo", 3, "3 hours ago"],
-    ["en", "daysAgo", 1, "yesterday"],
+    ["en", "daysAgo", 1, "1 day ago"],
     ["en", "daysAgo", 4, "4 days ago"],
   ] as const)("in %s, %s of %i is %p", (language, unit, count, written) => {
     // act

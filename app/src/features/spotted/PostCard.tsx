@@ -7,6 +7,7 @@ import { PressableScale } from "../../ui/PressableScale";
 import { useOpener } from "../opening/OpenerContext";
 import { telegramOpening } from "../opening/opening";
 import { PostContent } from "./PostContent";
+import { postSpeech } from "./spotted";
 
 /** What the page says of a post beyond the post itself. */
 export type PostDescription = { channelName: string; age: string; isNew: boolean };
@@ -21,7 +22,7 @@ export function PostCard({ post, description }: PostCardProps) {
   return (
     <PressableScale
       role="button"
-      aria-label={texts.spotted.postLabel(description.channelName, description.age)}
+      aria-label={postSpeech(post, description, texts.spotted)}
       onPress={() => open(telegramOpening(post.url))}
       style={[styles.card, { backgroundColor: colors.surface, borderColor: colors.line }]}
     >

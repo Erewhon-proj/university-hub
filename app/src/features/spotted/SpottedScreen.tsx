@@ -1,5 +1,6 @@
 import { Ionicons } from "@expo/vector-icons";
-import { useState } from "react";
+import { useFocusEffect } from "expo-router";
+import { useCallback, useRef, useState } from "react";
 import { StyleSheet, Text, View } from "react-native";
 
 import type { SpottedChannel, SpottedFeed, SpottedPost } from "../../lib/api/spotted";
@@ -31,8 +32,11 @@ import {
   type BotChoice,
   isNew,
   postAgeText,
+  postKey,
   postsOf,
   showsChannelFilter,
+  storyAt,
+  storyOrder,
   type SeenMarks,
   type SpottedView,
 } from "./spotted";
@@ -52,18 +56,41 @@ const VIEW_ICONS: Record<SpottedView, IconName> = {
  */
 export function SpottedScreen() {
   const texts = useTexts();
-  const { result, reload, seenBefore } = useSpotted();
+  const { result, reload, refresh, seenBefore } = useSpotted();
+  const { settings } = useSettings();
   const info = useModuleInfo("spotted");
   // The view and the filter are not stored: they start again each time the app opens.
   const [view, setView] = useState<SpottedView>("list");
-  const [chosen, setChosen] = useState<string[] | null>(null);
+  const [picked, setPicked] = useState<string[] | null>(null);
   const [filterOpen, setFilterOpen] = useState(false);
+  // The story reached, by its post, so the list and back, or a new load, keep the place.
+  const [reached, setReached] = useState<string | null>(null);
+  // The filter and the story reached belong to one department: another one starts afresh, since
+  // a channel of the university is in both and would hide the channels of the new department.
+  const place = `${settings.universityId ?? ""}/${settings.departmentId ?? ""}`;
+  const [choicePlace, setChoicePlace] = useState(place);
+  if (choicePlace !== place) {
+    setChoicePlace(place);
+    setPicked(null);
+    setReached(null);
+  }
+  useLoadAgainWhenShownAgain(refresh);
   const feed = loadedData(result);
   const write = feed === null ? null : botChoice(feed.channels);
   const usernames = feed?.channels.map((channel) => channel.username) ?? [];
+  const chosen = picked;
   const chosenNow = chosen ?? usernames;
   const setChosenNow = (next: string[]) =>
-    setChosen(next.length === usernames.length ? null : next);
+    setPicked(next.length === usernames.length ? null : next);
+  const shown = feed === null ? [] : postsOf(feed.posts, chosen === null ? null : new Set(chosen));
+  const stories = storyOrder(shown);
+  const storyNow = storyAt(stories, reached, seenBefore ?? null);
+  const start = stories[storyNow];
+  // The first story shown stays the one reached, so a later load, whose new posts are others,
+  // does not move the stories away from it.
+  if (view === "stories" && reached === null && seenBefore !== undefined && start !== undefined) {
+    setReached(postKey(start));
+  }
   return (
     <Screen
       title={texts.spotted.title}
@@ -96,11 +123,17 @@ export function SpottedScreen() {
           {(data) => (
             <Posts
               feed={data}
-              posts={postsOf(data.posts, chosen === null ? null : new Set(chosen))}
+              posts={shown}
               view={view}
               seenBefore={seenBefore}
-              // A new choice of channels starts the stories again from the newest post.
-              storiesKey={chosenNow.join(" ")}
+              stories={stories}
+              storyNow={storyNow}
+              onStory={(index) => {
+                const story = stories[index];
+                if (story !== undefined) {
+                  setReached(postKey(story));
+                }
+              }}
             />
           )}
         </LoadedData>
@@ -123,24 +156,45 @@ type PostsProps = {
   posts: SpottedPost[];
   view: SpottedView;
   seenBefore: SeenMarks | null | undefined;
-  storiesKey: string;
+  /** The same posts, oldest first, and the one shown among them. */
+  stories: SpottedPost[];
+  storyNow: number;
+  onStory: (index: number) => void;
 };
 
-function Posts({ feed, posts, view, seenBefore, storiesKey }: PostsProps) {
+function Posts({ feed, posts, view, seenBefore, stories, storyNow, onStory }: PostsProps) {
   const texts = useTexts();
   const { colors } = useTheme();
   const describe = useDescribe(feed.channels, seenBefore);
   if (posts.length === 0) {
     return <Text style={[styles.empty, { color: colors.muted }]}>{texts.spotted.empty}</Text>;
   }
-  return view === "stories" ? (
-    <StoryView key={storiesKey} posts={posts} describe={describe} />
-  ) : (
+  if (view === "stories") {
+    return <StoryView stories={stories} index={storyNow} onIndex={onStory} describe={describe} />;
+  }
+  return (
     <View style={styles.list}>
       {posts.map((post) => (
         <PostCard key={`${post.channel}/${post.number}`} post={post} description={describe(post)} />
       ))}
     </View>
+  );
+}
+
+/**
+ * Loads the posts again each time the page is shown after the first: the pages of the tabs stay
+ * mounted, and each visit must show the posts as the channel has them now. The posts shown stay
+ * until the new ones come, so the page does not go blank at each visit.
+ */
+function useLoadAgainWhenShownAgain(refresh: () => void) {
+  const shownBefore = useRef(false);
+  useFocusEffect(
+    useCallback(() => {
+      if (shownBefore.current) {
+        refresh();
+      }
+      shownBefore.current = true;
+    }, [refresh]),
   );
 }
 

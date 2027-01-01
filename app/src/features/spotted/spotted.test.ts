@@ -8,10 +8,14 @@ import {
   mediaMark,
   postAge,
   postAgeText,
+  postKey,
+  postSpeech,
   postsOf,
   seenAfter,
   showsChannelFilter,
+  storyAt,
   storyIndex,
+  storyOrder,
   swipeStep,
   type PostAge,
   type SeenMarks,
@@ -204,7 +208,7 @@ describe("postAgeText", () => {
     ["2027-01-01T11:59:30Z", "adesso"],
     ["2027-01-01T11:55:00Z", "5 minuti fa"],
     ["2027-01-01T09:00:00Z", "3 ore fa"],
-    ["2026-12-31T11:00:00Z", "ieri"],
+    ["2026-12-31T11:00:00Z", "1 giorno fa"],
     ["2026-12-20T11:00:00Z", "20 dic 2026"],
   ])("writes a post of %s as %p", (publishedAt, expected) => {
     // act
@@ -228,5 +232,71 @@ describe("channelOf", () => {
 
     // assert
     expect(channel?.username ?? null).toBe(expected);
+  });
+});
+
+describe("the stories", () => {
+  // Newest first, as the feed gives them.
+  const posts = [
+    spottedPost({ number: 3 }),
+    spottedPost({ number: 2 }),
+    spottedPost({ number: 1 }),
+  ];
+
+  it("go forward in time", () => {
+    // act
+    const stories = storyOrder(posts);
+
+    // assert
+    expect(stories.map(postKey)).toEqual(["Spotted_Test/1", "Spotted_Test/2", "Spotted_Test/3"]);
+  });
+
+  it.each<[string, string | null, SeenMarks | null, number]>([
+    ["at the post reached", "Spotted_Test/2", { Spotted_Test: 1 }, 1],
+    ["at the first new post", null, { Spotted_Test: 1 }, 1],
+    [
+      "at the first new post, when the one reached is gone",
+      "Spotted_Test/9",
+      { Spotted_Test: 2 },
+      2,
+    ],
+    ["at the newest post, with no new post", null, { Spotted_Test: 3 }, 2],
+    ["at the newest post, at the first visit", null, null, 2],
+  ])("start %s", (_case, reached, seen, expected) => {
+    // act
+    const index = storyAt(storyOrder(posts), reached, seen);
+
+    // assert
+    expect(index).toBe(expected);
+  });
+
+  it("start at the first place when there is no post", () => {
+    // act
+    const index = storyAt([], null, null);
+
+    // assert
+    expect(index).toBe(0);
+  });
+});
+
+describe("postSpeech", () => {
+  it.each([
+    ["a post with text", spottedPost(), false, "Post di Spotted Test, adesso. Invented post"],
+    [
+      "a new post with a photo and no text",
+      spottedPost({ text: "", media: "photo" }),
+      true,
+      "Post di Spotted Test, adesso. Nuovo. Foto, Apri su Telegram",
+    ],
+  ])("says %s", (_case, post, isNewPost, expected) => {
+    // act
+    const speech = postSpeech(
+      post,
+      { channelName: "Spotted Test", age: "adesso", isNew: isNewPost },
+      texts.it.spotted,
+    );
+
+    // assert
+    expect(speech).toBe(expected);
   });
 });

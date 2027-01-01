@@ -1,58 +1,65 @@
-import { useMemo, useState } from "react";
-import { PanResponder, Pressable, StyleSheet, Text, View } from "react-native";
+import { Ionicons } from "@expo/vector-icons";
+import { useEffect, useRef, useState, type ReactNode } from "react";
+import { Animated, PanResponder, Pressable, StyleSheet, Text, View } from "react-native";
 
 import type { SpottedPost } from "../../lib/api/spotted";
 import { useTexts } from "../../texts";
 import { fontFamily } from "../../theme/fonts";
 import { useTheme } from "../../theme/useTheme";
+import { useNativeDriver } from "../../ui/animation";
 import { PressableScale } from "../../ui/PressableScale";
 import { useOpener } from "../opening/OpenerContext";
 import { telegramOpening } from "../opening/opening";
 import { PostContent } from "./PostContent";
 import type { PostDescription } from "./PostCard";
-import { storyIndex, swipeStep } from "./spotted";
+import { postKey, postSpeech, storyIndex, swipeStep } from "./spotted";
+
+/** How far a post slides in when the story changes. */
+const SLIDE = 32;
 
 type StoryViewProps = {
-  posts: readonly SpottedPost[];
+  /** The posts oldest first, so the stories go forward in time. */
+  stories: readonly SpottedPost[];
+  index: number;
+  onIndex: (index: number) => void;
   describe: (post: SpottedPost) => PostDescription;
 };
 
 /**
- * One post at a time, newest first. A tap on the left or the right side, or a swipe, shows the
- * previous or the next one. Nothing moves by itself: a post is read at its own pace.
+ * One post at a time. The arrows on the left and the right, or a swipe, show the previous or the
+ * next one, and the post slides in from that side. Nothing moves by itself: a post is read at its
+ * own pace. The page keeps the index, so going to the list and back keeps the place.
  */
-export function StoryView({ posts, describe }: StoryViewProps) {
+export function StoryView({ stories, index, onIndex, describe }: StoryViewProps) {
   const texts = useTexts();
   const { colors } = useTheme();
   const { open } = useOpener();
-  const [index, setIndex] = useState(0);
-  const count = posts.length;
-  const swipe = useMemo(
-    () =>
-      PanResponder.create({
-        // Only a sideways move is a swipe, so a tap still reaches the sides.
-        onMoveShouldSetPanResponder: (_event, move) => Math.abs(move.dx) > Math.abs(move.dy),
-        onPanResponderRelease: (_event, move) => {
-          const step = swipeStep(move.dx, move.dy);
-          if (step !== null) {
-            setIndex((current) => storyIndex(current, count, step));
-          }
-        },
-      }),
-    [count],
-  );
-  const post = posts[index];
+  const count = stories.length;
+  // Made at each render, as the bar of the places does, so it always moves from the index shown.
+  const swipe = PanResponder.create({
+    // Only a sideways move is a swipe, so a tap still reaches the arrows.
+    onMoveShouldSetPanResponder: (_event, move) => Math.abs(move.dx) > Math.abs(move.dy),
+    onPanResponderRelease: (_event, move) => {
+      const step = swipeStep(move.dx, move.dy);
+      if (step !== null) {
+        onIndex(storyIndex(index, count, step));
+      }
+    },
+  });
+  const post = stories[index];
   if (post === undefined) {
     return null;
   }
   const description = describe(post);
+  const atStart = index === 0;
+  const atEnd = index === count - 1;
   return (
     <View style={styles.story} {...swipe.panHandlers}>
       <View style={styles.progress}>
         <View style={styles.segments} aria-hidden>
-          {posts.map((shown, position) => (
+          {stories.map((shown, position) => (
             <View
-              key={`${shown.channel}/${shown.number}`}
+              key={postKey(shown)}
               style={[
                 styles.segment,
                 { backgroundColor: position <= index ? colors.activeTint : colors.line },
@@ -60,12 +67,19 @@ export function StoryView({ posts, describe }: StoryViewProps) {
             />
           ))}
         </View>
-        <Text role="status" style={[styles.position, { color: colors.muted }]}>
-          {texts.spotted.position(index + 1, count)}
-        </Text>
+        <View style={styles.progressText}>
+          <Text style={[styles.hint, { color: colors.muted }]}>{texts.spotted.storyHint}</Text>
+          <Text role="status" style={[styles.hint, { color: colors.muted }]}>
+            {texts.spotted.position(index + 1, count)}
+          </Text>
+        </View>
       </View>
       <View style={[styles.card, { backgroundColor: colors.surface, borderColor: colors.line }]}>
-        <PostContent post={post} {...description} large />
+        <Slide index={index} postKey={postKey(post)}>
+          <View accessible role="article" aria-label={postSpeech(post, description, texts.spotted)}>
+            <PostContent post={post} {...description} large />
+          </View>
+        </Slide>
         <PressableScale
           role="button"
           aria-label={texts.spotted.openOnTelegram}
@@ -76,20 +90,81 @@ export function StoryView({ posts, describe }: StoryViewProps) {
             {texts.spotted.openOnTelegram}
           </Text>
         </PressableScale>
-        <Pressable
-          role="button"
-          aria-label={texts.spotted.previous}
-          onPress={() => setIndex(storyIndex(index, count, -1))}
-          style={[styles.side, styles.left]}
+        <Arrow
+          side="left"
+          label={texts.spotted.previous}
+          disabled={atStart}
+          onPress={() => onIndex(storyIndex(index, count, -1))}
         />
-        <Pressable
-          role="button"
-          aria-label={texts.spotted.next}
-          onPress={() => setIndex(storyIndex(index, count, 1))}
-          style={[styles.side, styles.right]}
+        <Arrow
+          side="right"
+          label={texts.spotted.next}
+          disabled={atEnd}
+          onPress={() => onIndex(storyIndex(index, count, 1))}
         />
       </View>
     </View>
+  );
+}
+
+type SlideProps = { index: number; postKey: string; children: ReactNode };
+
+/**
+ * The post, which slides in from the side it comes from each time another post is shown, and
+ * stays still at first. The same post at another index, after a new load or a new filter, stays
+ * still too.
+ */
+function Slide({ index, postKey: key, children }: SlideProps) {
+  const [x] = useState(() => new Animated.Value(0));
+  const [opacity] = useState(() => new Animated.Value(1));
+  const previous = useRef({ index, key });
+  useEffect(() => {
+    const before = previous.current;
+    previous.current = { index, key };
+    if (before.key === key) {
+      return;
+    }
+    x.setValue(index > before.index ? SLIDE : -SLIDE);
+    opacity.setValue(0);
+    Animated.parallel([
+      Animated.spring(x, { toValue: 0, useNativeDriver, bounciness: 4, speed: 16 }),
+      Animated.timing(opacity, { toValue: 1, duration: 180, useNativeDriver }),
+    ]).start();
+  }, [index, key, x, opacity]);
+  return (
+    <Animated.View style={[styles.post, { opacity, transform: [{ translateX: x }] }]}>
+      {children}
+    </Animated.View>
+  );
+}
+
+type ArrowProps = {
+  side: "left" | "right";
+  label: string;
+  disabled: boolean;
+  onPress: () => void;
+};
+
+/** The tap area of one side of a story, with its arrow, faded where there is no post. */
+function Arrow({ side, label, disabled, onPress }: ArrowProps) {
+  const { colors } = useTheme();
+  return (
+    <Pressable
+      role="button"
+      aria-label={label}
+      aria-disabled={disabled}
+      disabled={disabled}
+      onPress={onPress}
+      style={[styles.side, side === "left" ? styles.left : styles.right]}
+    >
+      <Ionicons
+        name={side === "left" ? "chevron-back" : "chevron-forward"}
+        size={28}
+        color={colors.muted}
+        style={{ opacity: disabled ? 0.25 : 0.8 }}
+        aria-hidden
+      />
+    </Pressable>
   );
 }
 
@@ -98,15 +173,20 @@ const styles = StyleSheet.create({
   progress: { gap: 6 },
   segments: { flexDirection: "row", gap: 3 },
   segment: { flex: 1, height: 3, borderRadius: 2 },
-  position: { fontFamily: fontFamily.regular, fontSize: 13, alignSelf: "flex-end" },
+  progressText: { flexDirection: "row", justifyContent: "space-between", gap: 8 },
+  hint: { fontFamily: fontFamily.regular, fontSize: 13, flexShrink: 1 },
   card: {
     minHeight: 360,
     borderRadius: 20,
     borderWidth: 1,
-    padding: 20,
+    paddingVertical: 20,
+    // Room for the arrows on the sides and for the open button at the bottom.
+    paddingHorizontal: 48,
     paddingBottom: 72,
     justifyContent: "center",
+    overflow: "hidden",
   },
+  post: { gap: 8 },
   open: {
     position: "absolute",
     bottom: 16,
@@ -115,12 +195,10 @@ const styles = StyleSheet.create({
     borderRadius: 12,
     paddingHorizontal: 14,
     paddingVertical: 8,
-    // Above the tap areas of the sides, so it can be pressed.
-    zIndex: 1,
   },
   openText: { fontFamily: fontFamily.semiBold, fontSize: 14 },
-  // The tap areas cover a third of the card each, above the text and under the open button.
-  side: { position: "absolute", top: 0, bottom: 64, width: "33%" },
-  left: { left: 0 },
-  right: { right: 0 },
+  // The tap areas are the two edges of the card, with their arrows, beside the text.
+  side: { position: "absolute", top: 0, bottom: 64, width: 44, justifyContent: "center" },
+  left: { left: 0, alignItems: "flex-start", paddingLeft: 6 },
+  right: { right: 0, alignItems: "flex-end", paddingRight: 6 },
 });

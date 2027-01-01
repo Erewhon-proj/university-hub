@@ -25,7 +25,8 @@ type SpottedProviderProps = {
 
 /**
  * Keeps, for the Spotted page, the backend to ask and the marks of the posts seen, read once from
- * the device. The posts themselves load only while the page is open, and are never kept.
+ * the device. The posts load when the page is first shown and again each time it is shown, and
+ * are never kept on the device.
  */
 export function SpottedProvider({ store, fetchFunction, children }: SpottedProviderProps) {
   const [marks, setMarks] = useState<SeenMarks | null>();
@@ -50,6 +51,8 @@ export function SpottedProvider({ store, fetchFunction, children }: SpottedProvi
 type SpottedState = {
   result: DataResult<SpottedFeed> | "loading";
   reload: () => void;
+  /** Loads again, and keeps the posts shown until the new ones come. */
+  refresh: () => void;
   /**
    * The marks as they were before the posts shown were loaded, so the posts that came after keep
    * their "new" label while the page is open. `null` at the first visit, `undefined` until known.
@@ -67,7 +70,7 @@ export function useSpotted(): SpottedState {
     throw new Error("useSpotted needs a SpottedProvider");
   }
   const { fetchFunction, marks, remember } = context;
-  const { result, reload } = useDepartmentData(loadSpotted, fetchFunction, null);
+  const { result, reload, refresh } = useDepartmentData(loadSpotted, fetchFunction, null);
   // The marks before one load, tied to its result, so a later load is compared afresh.
   const [before, setBefore] = useState<{
     result: DataResult<SpottedFeed>;
@@ -94,6 +97,7 @@ export function useSpotted(): SpottedState {
   return {
     result,
     reload,
+    refresh,
     seenBefore: before !== null && before.result === result ? before.marks : undefined,
   };
 }

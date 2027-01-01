@@ -62,7 +62,7 @@ export default function RootLayout() {
                 <UniversityGate>
                   {/* The news are shared by their list and their detail. */}
                   <NewsProvider store={deviceStore}>
-                    {/* The posts load only while the Spotted page is open. */}
+                    {/* The Spotted page and the marks of the posts seen, read once from the device. */}
                     <SpottedProvider store={deviceStore}>
                       <OpenerProvider
                         appBar={(openTab, serviceId) => (

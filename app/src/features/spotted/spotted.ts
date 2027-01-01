@@ -122,6 +122,57 @@ export function botChoice(channels: readonly SpottedChannel[]): BotChoice {
   return channels.length === 1 ? { kind: "one", channel: first } : { kind: "choose", channels };
 }
 
+/** The key of a post, unique across channels. */
+export function postKey(post: SpottedPost): string {
+  return `${post.channel}/${post.number}`;
+}
+
+/**
+ * The posts in the order of the stories: oldest first, so the stories go forward in time, as in
+ * the stories of other apps. The feed gives them newest first.
+ */
+export function storyOrder(posts: readonly SpottedPost[]): SpottedPost[] {
+  return [...posts].reverse();
+}
+
+/**
+ * Where the stories stand: the post the student reached, when it is still there, else the first
+ * new post, else the newest one, from which the older ones are a step back.
+ * `stories` are oldest first.
+ */
+export function storyAt(
+  stories: readonly SpottedPost[],
+  reached: string | null,
+  seen: SeenMarks | null,
+): number {
+  const kept = stories.findIndex((post) => postKey(post) === reached);
+  if (kept !== -1) {
+    return kept;
+  }
+  const firstNew = stories.findIndex((post) => isNew(post, seen));
+  return firstNew !== -1 ? firstNew : Math.max(stories.length - 1, 0);
+}
+
+/**
+ * What a screen reader says of a post: its channel and age, whether it is new, its text and its
+ * media, since the name of a button takes the place of what it shows.
+ */
+export function postSpeech(
+  post: SpottedPost,
+  description: { channelName: string; age: string; isNew: boolean },
+  texts: Texts["spotted"],
+): string {
+  const media = mediaMark(post.media);
+  return [
+    texts.postLabel(description.channelName, description.age),
+    description.isNew ? texts.new : null,
+    post.text === "" ? null : post.text,
+    media === null ? null : `${texts.media[media]}, ${texts.openOnTelegram}`,
+  ]
+    .filter((part) => part !== null)
+    .join(". ");
+}
+
 /** How far a finger must move sideways for a swipe to change the story. */
 export const SWIPE_DISTANCE = 40;
 

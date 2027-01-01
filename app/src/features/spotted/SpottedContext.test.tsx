@@ -1,34 +1,55 @@
-import { render, screen } from "@testing-library/react-native";
-import { Text } from "react-native";
+import { fireEvent, render, screen } from "@testing-library/react-native";
+import { Pressable, Text, View } from "react-native";
 
 import type { FetchFunction } from "../../lib/api/dataSource";
 import type { University } from "../../lib/api/universities";
 import { SPOTTED_SEEN_KEY } from "../../lib/storage/spottedStorage";
-import { answeringPaths, failingNetwork } from "../../testing/fakeBackend";
+import { answeringPaths, failingNetwork, type FakeFetch } from "../../testing/fakeBackend";
 import { fakeStore, type FakeStore } from "../../testing/fakeStore";
 import { sampleUniversity } from "../../testing/sampleUniversity";
 import { spottedFeed, spottedPost } from "../../testing/spottedFeed";
 import { withUniversity } from "../../testing/withUniversity";
+import { useSettings } from "../../settings/SettingsContext";
 import { SpottedProvider, useSpotted } from "./SpottedContext";
 
 const withBackend: University = { ...sampleUniversity, backend: "http://index.test" };
 
-/** Shows where the posts came from and the marks before them. */
+/** Shows where the posts came from and the marks before them, and loads them again on a press. */
 function Probe() {
-  const { result, seenBefore } = useSpotted();
+  const { result, reload, seenBefore } = useSpotted();
+  const { updateSettings } = useSettings();
   const loaded = result === "loading" ? "loading" : result.source;
-  return <Text>{`${loaded} · before: ${JSON.stringify(seenBefore) ?? "unknown"}`}</Text>;
+  return (
+    <View>
+      <Text>{`${loaded} · before: ${JSON.stringify(seenBefore) ?? "unknown"}`}</Text>
+      <Pressable role="button" aria-label="reload" onPress={reload} />
+      <Pressable
+        role="button"
+        aria-label="choose arts"
+        onPress={() => updateSettings({ departmentId: "arts" })}
+      />
+    </View>
+  );
 }
 
-function renderProbe(store: FakeStore, fetchFunction: FetchFunction) {
+function renderProbe(
+  store: FakeStore,
+  fetchFunction: FetchFunction,
+  university: University = withBackend,
+) {
   return render(
     withUniversity(
       <SpottedProvider store={store} fetchFunction={fetchFunction}>
         <Probe />
       </SpottedProvider>,
-      { copy: withBackend, store },
+      { copy: university, store },
     ),
   );
+}
+
+/** The department each request of the posts asked for. */
+function departmentsAsked(fetchFunction: FakeFetch): string[] {
+  return fetchFunction.mock.calls.map(([request]) => new URL(request.url).pathname.split("/")[3]);
 }
 
 const backendWithPosts = answeringPaths({
@@ -77,6 +98,48 @@ describe("useSpotted", () => {
     // assert
     expect(await screen.findByText("error · before: unknown")).toBeOnTheScreen();
     expect([...store.saved.keys()].filter((key) => key.startsWith("hub.s"))).toEqual([]);
+  });
+
+  it("compares a new load with the marks of the load before it", async () => {
+    // arrange
+    const store = fakeStore();
+    await renderProbe(store, backendWithPosts);
+    await screen.findByText("backend · before: null");
+
+    // act
+    await fireEvent.press(screen.getByRole("button", { name: "reload" }));
+
+    // assert
+    expect(await screen.findByText('backend · before: {"Spotted_Test":3}')).toBeOnTheScreen();
+  });
+
+  it("loads the posts of a new department when the choice changes", async () => {
+    // arrange
+    const fetchFunction = answeringPaths({
+      "/v1/departments/science/spotted": spottedFeed([spottedPost({ number: 3 })]),
+      "/v1/departments/arts/spotted": spottedFeed([]),
+    });
+    await renderProbe(fakeStore(), fetchFunction);
+    await screen.findByText("backend · before: null");
+
+    // act
+    await fireEvent.press(screen.getByRole("button", { name: "choose arts" }));
+
+    // assert
+    expect(await screen.findByText('backend · before: {"Spotted_Test":3}')).toBeOnTheScreen();
+    expect(departmentsAsked(fetchFunction)).toEqual(["science", "arts"]);
+  });
+
+  it("keeps no mark from the demo posts of a university with no backend", async () => {
+    // arrange
+    const store = fakeStore();
+
+    // act
+    await renderProbe(store, backendWithPosts, sampleUniversity);
+
+    // assert
+    expect(await screen.findByText("demo · before: unknown")).toBeOnTheScreen();
+    expect(store.saved.has(SPOTTED_SEEN_KEY)).toBe(false);
   });
 
   it("needs its provider", async () => {

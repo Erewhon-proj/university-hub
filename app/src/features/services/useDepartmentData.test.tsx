@@ -1,5 +1,5 @@
-import { render, screen } from "@testing-library/react-native";
-import { Text } from "react-native";
+import { fireEvent, render, screen } from "@testing-library/react-native";
+import { Pressable, Text, View } from "react-native";
 
 import type { FetchFunction } from "../../lib/api/dataSource";
 import { loadSpotted } from "../../lib/api/spotted";
@@ -13,10 +13,31 @@ import { useDepartmentData } from "./useDepartmentData";
 
 const withBackend: University = { ...sampleUniversity, backend: "http://index.test" };
 
-/** Shows where the loaded data came from, with no copy kept on the device. */
+/** Shows where the loaded data came from, with no copy kept on the device, and loads again. */
 function Probe({ fetchFunction }: { fetchFunction: FetchFunction }) {
-  const { result } = useDepartmentData(loadSpotted, fetchFunction, null);
-  return <Text>{result === "loading" ? "loading" : result.source}</Text>;
+  const { result, reload, refresh } = useDepartmentData(loadSpotted, fetchFunction, null);
+  return (
+    <View>
+      <Text>{result === "loading" ? "loading" : result.source}</Text>
+      <Pressable role="button" aria-label="reload" onPress={reload} />
+      <Pressable role="button" aria-label="refresh" onPress={refresh} />
+    </View>
+  );
+}
+
+/** A backend that answers at once the first time, and then only when `answer` is called. */
+function answeringLater(): { fetchFunction: FetchFunction; answer: () => void } {
+  const feed = answeringPaths({ "/v1/departments/science/spotted": spottedFeed() });
+  const waiting: (() => void)[] = [];
+  let calls = 0;
+  const fetchFunction: FetchFunction = (request) => {
+    calls += 1;
+    if (calls === 1) {
+      return feed(request);
+    }
+    return new Promise((resolve) => waiting.push(() => resolve(feed(request))));
+  };
+  return { fetchFunction, answer: () => waiting.forEach((resume) => resume()) };
 }
 
 describe("useDepartmentData without a saved copy", () => {
@@ -39,4 +60,25 @@ describe("useDepartmentData without a saved copy", () => {
       expect([...store.saved.keys()].filter((key) => key.startsWith("hub.saved."))).toEqual([]);
     },
   );
+});
+
+describe("useDepartmentData loading again", () => {
+  it.each([
+    ["reload", "loading"],
+    ["refresh", "backend"],
+  ])("shows, after a %s and until the answer, %s", async (button, shown) => {
+    // arrange
+    const { fetchFunction, answer } = answeringLater();
+    await render(withUniversity(<Probe fetchFunction={fetchFunction} />, { copy: withBackend }));
+    await screen.findByText("backend");
+
+    // act
+    await fireEvent.press(screen.getByRole("button", { name: button }));
+    const waiting = screen.getByText(shown);
+    answer();
+
+    // assert
+    expect(waiting).toBeTruthy();
+    expect(await screen.findByText("backend")).toBeOnTheScreen();
+  });
 });
