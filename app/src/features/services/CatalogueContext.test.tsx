@@ -34,8 +34,10 @@ function Probe() {
     "star news": () => catalogue.toggleFavourite(news),
     grid: () => catalogue.setView("grid"),
     "bar with bot": () => catalogue.setBar(["module:booklet", "service:bot"]),
+    "empty bar": () => catalogue.setBar([]),
     reload: catalogue.reload,
     arts: () => updateSettings({ departmentId: artsDepartment.id }),
+    science: () => updateSettings({ departmentId: sampleUniversity.departments[0].id }),
   };
   return (
     <>
@@ -199,6 +201,34 @@ describe("CatalogueProvider", () => {
     // assert
     expect(screen.getByText("bar: module:booklet")).toBeTruthy();
     expect(JSON.parse(store.saved.get(BAR_KEY) ?? "null")).toEqual(["module:booklet"]);
+  });
+
+  it("keeps in the bar a service of another department across an edit of the bar", async () => {
+    // arrange
+    const store = fakeStore();
+    const fetchFunction = answeringPaths({
+      "/v1/departments/science/services": [bot],
+      "/v1/departments/arts/services": [news],
+    });
+    await render(
+      withCatalogue(<Probe />, {
+        copy: withBackend,
+        store,
+        stored: { favourites: ["bot"], bar: ["module:booklet", "service:bot"] },
+        fetchFunction,
+      }),
+    );
+    await screen.findByText("bar: module:booklet,service:bot");
+    await press("arts");
+    await screen.findByText("backend: news");
+
+    // act
+    await press("empty bar");
+    await press("science");
+
+    // assert
+    expect(await screen.findByText("bar: service:bot")).toBeTruthy();
+    expect(JSON.parse(store.saved.get(BAR_KEY) ?? "null")).toEqual(["service:bot"]);
   });
 
   it("keeps a bar never edited unstored when a favourite is removed", async () => {

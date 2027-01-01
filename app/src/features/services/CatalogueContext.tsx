@@ -12,7 +12,14 @@ import {
 } from "../../lib/storage/catalogueStorage";
 import type { KeyValueStore } from "../../lib/storage/keyValueStore";
 import { availableModules, loadedData, visibleServices, type AppModule } from "./catalogueRules";
-import { barPlaces, defaultPlaces, FALLBACK_MODULES, withoutService, type PlaceId } from "./bar";
+import {
+  barPlaces,
+  defaultPlaces,
+  FALLBACK_MODULES,
+  storedAfterEdit,
+  withoutService,
+  type PlaceId,
+} from "./bar";
 import { useDepartmentData } from "./useDepartmentData";
 
 type CatalogueContextValue = {
@@ -109,6 +116,7 @@ export function CatalogueProvider({
   const loaded = loadedData(services);
   const modules = loaded === null ? FALLBACK_MODULES : availableModules(loaded);
   const favouriteSet = new Set(favourites);
+  const bar = barPlaces(storedBar, favouriteSet, loaded ?? [], modules);
 
   function storeBar(next: string[] | null) {
     setStoredBar(next);
@@ -153,8 +161,8 @@ export function CatalogueProvider({
         view,
         setView,
         modules,
-        bar: barPlaces(storedBar, favouriteSet, loaded ?? [], modules),
-        setBar: storeBar,
+        bar,
+        setBar: (edited) => storeBar(storedAfterEdit(storedBar, bar, edited)),
       }}
     >
       {children}

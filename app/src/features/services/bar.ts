@@ -131,6 +131,30 @@ export function withoutService(
   return bar.filter((entry) => entry !== place);
 }
 
+/**
+ * The bar to store after an edit. `shown` is what the bar showed and `edited` what the user made
+ * of it; the stored places it did not show, such as a service of another department, keep their
+ * slots, and the slots of the shown places take the edited ones in order. So a place hidden in one
+ * department is still there when its department is chosen again.
+ */
+export function storedAfterEdit(
+  stored: readonly string[] | null,
+  shown: readonly PlaceId[],
+  edited: readonly PlaceId[],
+): string[] {
+  const shownPlaces = new Set<string>(shown);
+  const editedPlaces = new Set<string>(edited);
+  const remaining = [...edited];
+  const kept = (stored ?? []).flatMap((entry): string[] => {
+    if (!shownPlaces.has(entry)) {
+      return editedPlaces.has(entry) ? [] : [entry];
+    }
+    const next = remaining.shift();
+    return next === undefined ? [] : [next];
+  });
+  return unique([...kept, ...remaining]);
+}
+
 /** Adds a place at the end of the bar, or takes it away. */
 export function togglePlace(bar: readonly PlaceId[], place: PlaceId): PlaceId[] {
   return bar.includes(place) ? bar.filter((entry) => entry !== place) : [...bar, place];

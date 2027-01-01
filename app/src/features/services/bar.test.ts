@@ -19,6 +19,7 @@ import {
   placeModule,
   placeOf,
   placeServiceId,
+  storedAfterEdit,
   togglePlace,
   withoutService,
   type PlaceId,
@@ -174,6 +175,56 @@ describe("withoutService", () => {
   ])("%s", (_case, bar, service, expected) => {
     // act
     const next = withoutService(bar, service, ALL);
+
+    // assert
+    expect(next).toEqual(expected);
+  });
+});
+
+describe("storedAfterEdit", () => {
+  // The DMI Bot of another department is stored between news and maps, but not shown here.
+  const stored = ["module:news", "service:dmi-bot", "module:maps"];
+  const shown: PlaceId[] = ["module:news", "module:maps"];
+
+  it.each<[string, string[] | null, PlaceId[], PlaceId[], string[]]>([
+    [
+      "keeps a hidden place in its slot when one is added",
+      stored,
+      shown,
+      ["module:news", "module:maps", "module:booklet"],
+      ["module:news", "service:dmi-bot", "module:maps", "module:booklet"],
+    ],
+    [
+      "keeps a hidden place when the shown ones swap",
+      stored,
+      shown,
+      ["module:maps", "module:news"],
+      ["module:maps", "service:dmi-bot", "module:news"],
+    ],
+    [
+      "keeps a hidden place when a shown one is taken away",
+      stored,
+      shown,
+      ["module:maps"],
+      ["module:maps", "service:dmi-bot"],
+    ],
+    [
+      "stores the edit of a bar never edited",
+      null,
+      ["module:news", "module:maps"],
+      ["module:maps"],
+      ["module:maps"],
+    ],
+    [
+      "does not repeat a hidden place the edit adds again",
+      stored,
+      shown,
+      ["module:news", "module:maps", "service:dmi-bot"],
+      ["module:news", "module:maps", "service:dmi-bot"],
+    ],
+  ])("%s", (_case, storedBar, shownBar, edited, expected) => {
+    // act
+    const next = storedAfterEdit(storedBar, shownBar, edited);
 
     // assert
     expect(next).toEqual(expected);
