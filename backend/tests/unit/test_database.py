@@ -18,7 +18,8 @@ from hub_backend.repositories.database import (
     create_database_engine,
     upgrade_database,
 )
-from hub_backend.repositories.news_tables import Base, CollectionRow, UtcDateTime
+from hub_backend.repositories.news_tables import CollectionRow, UtcDateTime
+from hub_backend.repositories.tables import Base
 
 
 @pytest.fixture
@@ -36,7 +37,13 @@ def test_upgrade_creates_the_tables(engine: Engine) -> None:
     tables = set(inspect(engine).get_table_names())
 
     # assert
-    assert {"news", "collections", "alembic_version"} <= tables
+    assert {
+        "news",
+        "collections",
+        "spotted_posts",
+        "spotted_collections",
+        "alembic_version",
+    } <= tables
 
 
 def test_upgrade_twice_changes_nothing(engine: Engine) -> None:
@@ -45,7 +52,9 @@ def test_upgrade_twice_changes_nothing(engine: Engine) -> None:
     upgrade_database(engine)
 
     # assert
-    assert {"news", "collections"} <= set(inspect(engine).get_table_names())
+    assert {"news", "collections", "spotted_posts", "spotted_collections"} <= set(
+        inspect(engine).get_table_names()
+    )
 
 
 def test_models_and_migrations_agree(engine: Engine) -> None:

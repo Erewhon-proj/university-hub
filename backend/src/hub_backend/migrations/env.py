@@ -3,7 +3,7 @@
 from alembic import context
 from sqlalchemy import Connection, engine_from_config, pool
 
-from hub_backend.repositories.news_tables import Base
+from hub_backend.repositories.tables import Base
 
 config = context.config
 
