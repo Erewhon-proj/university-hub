@@ -135,7 +135,7 @@ describe("the pages that add subjects", () => {
     { name: "gives no warning without a result", result: null, warnings: 0 },
   ])("$name when it asks before a removal", async ({ result, warnings }) => {
     // arrange
-    const chosen = { ...mechanics, id: mechanics.code, result };
+    const chosen = { ...mechanics, id: mechanics.code, origin: null, result };
     await openFromBooklet({ lists: { [SAMPLE_KEY]: [chosen] } });
 
     // act
@@ -189,6 +189,7 @@ describe("the pages that add subjects", () => {
           credits: 6,
           years: [3],
           semester: "second",
+          origin: null,
           result: null,
         },
       ],

@@ -20,7 +20,7 @@ const history: ManualSubject = {
 const scienceKey = "example/science/l-01";
 const artsKey = "example/arts/";
 const withMechanics: SubjectLists = {
-  [scienceKey]: [{ ...mechanics, id: mechanics.code, result: null }],
+  [scienceKey]: [{ ...mechanics, id: mechanics.code, origin: null, result: null }],
 };
 
 /** Shows the ids of the chosen subjects and has a button for each function. */
@@ -28,7 +28,7 @@ function Probe() {
   const { subjects, add, addManual, remove, setResult } = useSubjects();
   const { changeCourse } = useUniversity();
   const buttons = {
-    "add gravity": () => add(gravity),
+    "add gravity": () => add(gravity, null),
     "add history": () => addManual(history),
     "remove mechanics": () => remove(mechanics.code),
     "record 27 in mechanics": () => setResult(mechanics.code, 27),
@@ -105,7 +105,7 @@ describe("SubjectsProvider", () => {
 
     // assert
     expect(storedLists(store)).toEqual({
-      [scienceKey]: [{ ...mechanics, id: mechanics.code, result: 27 }],
+      [scienceKey]: [{ ...mechanics, id: mechanics.code, origin: null, result: 27 }],
     });
   });
 
@@ -125,7 +125,7 @@ describe("SubjectsProvider", () => {
     expect(screen.getByText("chosen: 1001")).toBeTruthy();
     expect(storedLists(store)).toEqual({
       ...withMechanics,
-      [artsKey]: [{ ...history, id: "manual-1", code: null, result: null }],
+      [artsKey]: [{ ...history, id: "manual-1", code: null, origin: null, result: null }],
     });
   });
 

@@ -4,18 +4,27 @@ import { Pressable, StyleSheet, Text, View } from "react-native";
 
 import type { Subject } from "../../lib/api/subjects";
 import { subjectsByYear } from "../../subjects/catalogue";
-import { findChosen, type ChosenSubject } from "../../subjects/chosenSubjects";
+import { subjectId, type ChosenSubject } from "../../subjects/chosenSubjects";
+import type { SubjectOrigin } from "../../subjects/subjectOrigin";
 import { useSubjects } from "../../subjects/SubjectsContext";
 import { useTexts } from "../../texts";
 import { fontFamily } from "../../theme/fonts";
 import { useTheme } from "../../theme/useTheme";
 import { RemoveSheet } from "./RemoveSheet";
 
+type CatalogueListProps = {
+  /** The key of the list that the chosen subjects go into. */
+  listKey: string;
+  subjects: Subject[];
+  /** The course of the catalogue, or `null` when it is the student's own. */
+  origin: SubjectOrigin | null;
+};
+
 /**
  * The subjects under their year. Pressing one chooses it, pressing it again removes it once the
  * student confirms.
  */
-export function CatalogueList({ subjects }: { subjects: Subject[] }) {
+export function CatalogueList({ listKey, subjects, origin }: CatalogueListProps) {
   const { colors } = useTheme();
   const texts = useTexts();
   const { subjects: chosen, add, remove } = useSubjects();
@@ -24,15 +33,18 @@ export function CatalogueList({ subjects }: { subjects: Subject[] }) {
       <Text role="heading" style={[styles.heading, { color: colors.ink }]}>
         {texts.subjects.year(group.year)}
       </Text>
-      {group.subjects.map((subject) => (
-        <SubjectOption
-          key={subject.code}
-          subject={subject}
-          chosen={findChosen(chosen, subject)}
-          onAdd={() => add(subject)}
-          onRemove={() => remove(subject.code)}
-        />
-      ))}
+      {group.subjects.map((subject) => {
+        const id = subjectId(listKey, subject.code, origin);
+        return (
+          <SubjectOption
+            key={id}
+            subject={subject}
+            chosen={chosen.find((other) => other.id === id)}
+            onAdd={() => add(subject, origin)}
+            onRemove={() => remove(id)}
+          />
+        );
+      })}
     </View>
   ));
 }

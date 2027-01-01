@@ -4,7 +4,14 @@ import {
   sampleUniversity,
   scienceDepartment,
 } from "../testing/sampleUniversity";
-import { chosenCourse, chosenDepartment, courseLabel, missingStep, needsCourse } from "./choice";
+import {
+  chosenCourse,
+  chosenDepartment,
+  courseLabel,
+  courseWithLevel,
+  missingStep,
+  needsCourse,
+} from "./choice";
 
 describe("missingStep", () => {
   it.each([
@@ -49,6 +56,19 @@ describe("chosenDepartment and chosenCourse", () => {
     // assert
     expect(department).toBe(scienceDepartment);
     expect(course).toBe(sampleCourse);
+  });
+});
+
+describe("courseWithLevel", () => {
+  it.each([
+    ["it", { bachelor: "triennale", master: "magistrale" }, "Astronomia, triennale"],
+    ["en", { bachelor: "bachelor", master: "master" }, "Astronomy, bachelor"],
+  ] as const)("names a course and its level in %s", (language, levelNames, expected) => {
+    // act
+    const label = courseWithLevel(sampleCourse, levelNames, language, "it");
+
+    // assert
+    expect(label).toBe(expected);
   });
 });
 

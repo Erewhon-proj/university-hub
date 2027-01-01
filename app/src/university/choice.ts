@@ -9,6 +9,13 @@ import { localizedText } from "./localizedText";
 /** The parts of the choice, in the order in which they are asked. */
 export type ChoiceStep = "university" | "department" | "course";
 
+/** A complete choice. The course is `null` for a department without courses. */
+export type Place = {
+  university: University;
+  department: Department;
+  course: DegreeCourse | null;
+};
+
 /** The part of the choice inside a university, as stored in the settings. */
 type StoredChoice = Pick<Settings, "departmentId" | "degreeCourseId">;
 
@@ -54,10 +61,23 @@ export function missingStep(
 
 /** What tells apart two courses with the same name, for example "triennale, L-31". */
 export function courseDetail(
-  course: DegreeCourse,
+  course: Pick<DegreeCourse, "id" | "level">,
   levelNames: Record<DegreeCourse["level"], string>,
 ): string {
   return `${levelNames[course.level]}, ${course.id.toUpperCase()}`;
+}
+
+/**
+ * The name of a course with its level, for example "Informatica, triennale", where its code would
+ * be too much.
+ */
+export function courseWithLevel(
+  course: Pick<DegreeCourse, "name" | "level">,
+  levelNames: Record<DegreeCourse["level"], string>,
+  language: Language,
+  mainLanguage: string,
+): string {
+  return `${localizedText(course.name, language, mainLanguage)}, ${levelNames[course.level]}`;
 }
 
 /**
@@ -65,7 +85,7 @@ export function courseDetail(
  * The name alone is not enough: a bachelor and a master course can share it.
  */
 export function courseLabel(
-  course: DegreeCourse,
+  course: Pick<DegreeCourse, "id" | "name" | "level">,
   levelNames: Record<DegreeCourse["level"], string>,
   language: Language,
   mainLanguage: string,

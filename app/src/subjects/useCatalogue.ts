@@ -15,9 +15,10 @@ type Catalogue = CatalogueState & {
 /**
  * The catalogue of a course, for the page that shows it. When the page opens, the copy on the
  * device is shown at once and the backend is asked for the current catalogue, which replaces it.
- * `key` is the key of the list of the course: a copy with another key is not used.
+ * `copyKey` is the key of the list of the course: a copy with another key is not used. The device
+ * keeps one copy, for the student's own course: with `null` it is neither used nor replaced.
  */
-export function useCatalogue(key: string, courseId: string): Catalogue {
+export function useCatalogue(copyKey: string | null, courseId: string): Catalogue {
   const { settings } = useSettings();
   const { store } = useSubjects();
   const address = backendAddress(settings);
@@ -30,11 +31,13 @@ export function useCatalogue(key: string, courseId: string): Catalogue {
     // An answer is old when the page has closed or a newer request has started.
     const isOld = () => request !== lastRequest.current;
 
-    void loadCatalogueCopy(store).then((copy) => {
-      if (!isOld() && copy?.key === key) {
-        dispatch({ type: "copyRead", catalogue: copy.catalogue });
-      }
-    });
+    if (copyKey !== null) {
+      void loadCatalogueCopy(store).then((copy) => {
+        if (!isOld() && copy?.key === copyKey) {
+          dispatch({ type: "copyRead", catalogue: copy.catalogue });
+        }
+      });
+    }
     void loadSubjects(address, courseId).then((result) => {
       if (isOld()) {
         return;
@@ -44,10 +47,12 @@ export function useCatalogue(key: string, courseId: string): Catalogue {
         return;
       }
       dispatch({ type: "answered", catalogue: result.data });
-      // A failed save is not shown: the catalogue still applies until the page is closed.
-      saveCatalogueCopy(store, { key, catalogue: result.data }).catch(() => {});
+      if (copyKey !== null) {
+        // A failed save is not shown: the catalogue still applies until the page is closed.
+        saveCatalogueCopy(store, { key: copyKey, catalogue: result.data }).catch(() => {});
+      }
     });
-  }, [address, courseId, key, store]);
+  }, [address, copyKey, courseId, store]);
 
   // When the page opens, and again when the course or the address of the backend changes.
   useEffect(() => {

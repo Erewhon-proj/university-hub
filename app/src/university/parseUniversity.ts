@@ -13,7 +13,7 @@ import { isListOf, isNullOr, isRecord, isString } from "../lib/storage/checks";
 import type { LocalizedText } from "./localizedText";
 
 /** A text by language that has at least the main language of the university. */
-function isLocalizedText(value: unknown, mainLanguage: string): value is LocalizedText {
+export function isLocalizedText(value: unknown, mainLanguage: string): value is LocalizedText {
   return (
     isRecord(value) && Object.values(value).every(isString) && value[mainLanguage] !== undefined
   );

@@ -23,6 +23,9 @@ export function SubjectsScreen() {
         listKey={currentKey}
         courseId={course.id}
         onAddByHand={(name) => router.push({ pathname: "/booklet/add-by-hand", params: { name } })}
+        onSearchElsewhere={(search) =>
+          router.push({ pathname: "/booklet/other-course", params: { search } })
+        }
       />
     </Screen>
   );
