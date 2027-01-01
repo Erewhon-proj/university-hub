@@ -1,30 +1,28 @@
 import { TabList, Tabs, TabSlot, TabTrigger } from "expo-router/ui";
 import { StyleSheet } from "react-native";
 
+import { BarPlaces } from "../../src/navigation/BarPlaces";
 import { TabBar } from "../../src/navigation/TabBar";
-import { TabButton } from "../../src/navigation/TabButton";
-import { tabs } from "../../src/navigation/tabs";
+import { tabRoutes } from "../../src/navigation/tabs";
 
-// Tabs reads its triggers from this JSX, so they are written here and not inside TabBar.
+// Tabs reads its routes from the triggers written here, so they are written here and not inside
+// TabBar. They are never drawn: the routes stay the same while the places of the bar change, and
+// BarPlaces draws the buttons, which switch tabs through the same names.
 export default function TabsLayout() {
   return (
     <Tabs>
       <TabSlot style={styles.slot} />
       <TabList asChild>
         <TabBar>
-          {/* Coming back to a tab opens its first page: a page left open could hold a search or a
-              form that belongs to the degree course chosen before. */}
-          {tabs.map((tab) => (
-            <TabTrigger key={tab.route} name={tab.route} href={tab.href} resetOnFocus asChild>
-              <TabButton tab={tab} />
-            </TabTrigger>
+          {tabRoutes.map((route) => (
+            <TabTrigger
+              key={route.name}
+              name={route.name}
+              href={route.href}
+              style={styles.hidden}
+            />
           ))}
-          {/* The profile and the contacts are routes of the tabs, so the tab bar stays visible on
-              them. Their triggers are never drawn: these pages open from Home, and no tab is
-              selected on them. The detail of a news item opens from the News list. */}
-          <TabTrigger name="profile" href="/profile" style={styles.hidden} />
-          <TabTrigger name="info" href="/info" style={styles.hidden} />
-          <TabTrigger name="news-item" href="/news-item" style={styles.hidden} />
+          <BarPlaces />
         </TabBar>
       </TabList>
     </Tabs>

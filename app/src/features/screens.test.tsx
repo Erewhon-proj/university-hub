@@ -1,7 +1,11 @@
-import { render, screen } from "@testing-library/react-native";
+import { fireEvent, render, screen } from "@testing-library/react-native";
 import type { ComponentType } from "react";
 import * as ReactNative from "react-native";
 
+import { answeringPaths } from "../testing/fakeBackend";
+import { makeModuleService } from "../testing/sampleCatalogue";
+import { sampleUniversity } from "../testing/sampleUniversity";
+import { withCatalogue } from "../testing/withCatalogue";
 import { withSafeArea } from "../testing/withSafeArea";
 import { notte } from "../theme/themes";
 import { BookletScreen } from "./booklet/BookletScreen";
@@ -35,4 +39,30 @@ describe("the screens of the tabs", () => {
     // assert
     expect(header).toHaveStyle({ color: notte.colors.ink });
   });
+
+  it.each<[string, ComponentType, string]>([["Mappe", MapsScreen, "maps"]])(
+    "the %s screen opens the info sheet of its module",
+    async (_title, Component, module) => {
+      // arrange
+      jest.useFakeTimers();
+      const service = makeModuleService(module, {
+        description: { it: "Il modulo.", en: "The module." },
+      });
+      await render(
+        withSafeArea(
+          withCatalogue(<Component />, {
+            copy: { ...sampleUniversity, backend: "http://index.test" },
+            fetchFunction: answeringPaths({ "/v1/departments/science/services": [service] }),
+          }),
+        ),
+      );
+
+      // act
+      await fireEvent.press(await screen.findByRole("button", { name: "Informazioni" }));
+
+      // assert
+      expect(screen.getByText("Il modulo.")).toBeTruthy();
+      jest.useRealTimers();
+    },
+  );
 });

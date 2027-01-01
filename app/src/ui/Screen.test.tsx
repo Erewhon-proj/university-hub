@@ -4,6 +4,18 @@ import { StyleSheet, Text } from "react-native";
 import { withSafeArea } from "../testing/withSafeArea";
 import { Screen, TAB_BAR_SPACE } from "./Screen";
 
+/** Whether an element sits inside a scrolling view of the page. */
+function scrolls(element: { type: unknown; parent: unknown } | null): boolean {
+  let current = element;
+  while (current !== null) {
+    if (current.type === "RCTScrollView") {
+      return true;
+    }
+    current = current.parent as typeof current;
+  }
+  return false;
+}
+
 describe("Screen", () => {
   it.each([0, 34])(
     "leaves the tab bar space plus a bottom inset of %i free at the end of the page",
@@ -21,6 +33,34 @@ describe("Screen", () => {
       expect(contentStyle).toMatchObject({ paddingBottom: TAB_BAR_SPACE + bottomInset });
     },
   );
+
+  it("keeps the header out of the scrolling page, under the title", async () => {
+    // act
+    await render(
+      withSafeArea(
+        <Screen title="Servizi" header={<Text>Search</Text>}>
+          <Text>Entries</Text>
+        </Screen>,
+      ),
+    );
+
+    // assert
+    expect(scrolls(screen.getByRole("header", { name: "Servizi" }))).toBe(false);
+    expect(scrolls(screen.getByText("Search"))).toBe(false);
+    expect(scrolls(screen.getByText("Entries"))).toBe(true);
+  });
+
+  it.each([
+    ["a main page", undefined, true],
+    ["a page with a back button", () => {}, false],
+  ])("shows the profile button on %s: %s", async (_case, onBack, shown) => {
+    // act
+    await render(withSafeArea(<Screen title="Notizie" onBack={onBack} />));
+
+    // assert
+    const profile = screen.queryByRole("link", { name: "Profilo" });
+    expect(profile !== null).toBe(shown);
+  });
 
   it("shows no back button without onBack", async () => {
     // act

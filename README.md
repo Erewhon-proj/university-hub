@@ -12,12 +12,12 @@ It is a course project for Software Quality and Project Development (UNICT, 2026
 
 Work in progress:
 
-| Part                                               | State                                                                                                                                                                                                                                                                                                          |
-| -------------------------------------------------- | -------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------- |
-| `backend/` Python backend (FastAPI)                | Serves the universities of the index, the subjects and the exam dates of the DMI degree courses, the news of the University of Catania and of its DMI and DIEEI departments, and the catalogue of services and channels of each department                                                                     |
-| `app/` mobile app (Expo, React Native, TypeScript) | Choice of university, department and degree course, contacts of the offices, subjects chosen from the catalogue or written by hand, their grades with the weighted average, the news of the department with search, filters and saved news, light and dark themes. The pages of the other tabs are still empty |
-| `index/` universities index                        | Catania and Torino, see [how to add one](index/README.md)                                                                                                                                                                                                                                                      |
-| `e2e/` end-to-end tests (Playwright)               | Choice of university, contacts, subjects, grades and tab bar, on desktop, phone and tablet                                                                                                                                                                                                                     |
+| Part                                               | State                                                                                                                                                                                                                                                                                                                                                                                                                                                       |
+| -------------------------------------------------- | ----------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------- |
+| `backend/` Python backend (FastAPI)                | Serves the universities of the index, the subjects and the exam dates of the DMI degree courses, the news of the University of Catania and of its DMI and DIEEI departments, and the catalogue of services and channels of each department                                                                                                                                                                                                                  |
+| `app/` mobile app (Expo, React Native, TypeScript) | Choice of university, department and degree course, contacts of the offices, subjects chosen from the catalogue or written by hand, their grades with the weighted average, the news of the department with search, filters and saved news, light and dark themes. Services and Channels and links from the catalogue of the department, with an in-app browser on Android and iOS and a bottom bar the user can customise. The page of Maps is still empty |
+| `index/` universities index                        | Catania and Torino, see [how to add one](index/README.md)                                                                                                                                                                                                                                                                                                                                                                                                   |
+| `e2e/` end-to-end tests (Playwright)               | Choice of university, contacts, subjects, grades and tab bar, on desktop, phone and tablet                                                                                                                                                                                                                                                                                                                                                                  |
 
 The app will run on Android and iOS. The interface will be in Italian and English.
 
@@ -87,9 +87,9 @@ repository:
 docker run -p 8000:8000 ghcr.io/erewhon-proj/university-hub-backend:latest
 ```
 
-The index and the catalogue are inside the image: a change to either needs a new image. Compose
-keeps the database of the news in the volume `hub-data`, so the news stay after a restart;
-`docker compose down -v` deletes it.
+The index and the catalogue are inside the image: a change to either needs a new image.
+Compose keeps the database of the news in the volume `hub-data`, so the news stay after a
+restart; `docker compose down -v` deletes it.
 
 ## Use the app with your backend on a phone
 

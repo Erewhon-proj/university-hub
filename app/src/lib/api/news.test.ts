@@ -30,13 +30,17 @@ describe("loadNews", () => {
   });
 
   it.each([
-    ["the department is unknown", answering({ detail: "Department 'x' not found" }, 404)],
-    ["the network fails", failingNetwork()],
-  ])("gives the error, never sample data, when %s", async (_case, fakeFetch) => {
+    [
+      "the department is unknown",
+      answering({ detail: "Department 'x' not found" }, 404),
+      { source: "error", answered: true },
+    ],
+    ["the network fails", failingNetwork(), { source: "error" }],
+  ])("gives the error, never sample data, when %s", async (_case, fakeFetch, expected) => {
     // act
     const result = await loadNews("http://hub.test", "x", sample, fakeFetch);
 
     // assert
-    expect(result).toEqual({ source: "error" });
+    expect(result).toEqual(expected);
   });
 });
