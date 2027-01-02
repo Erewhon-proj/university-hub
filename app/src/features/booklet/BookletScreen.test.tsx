@@ -1,12 +1,19 @@
 import { fireEvent, render, screen, within } from "@testing-library/react-native";
 
 import { SUBJECTS_KEY } from "../../lib/storage/subjectStorage";
+import type { University } from "../../lib/api/universities";
 import type { Settings } from "../../settings/settings";
 import type { SubjectLists } from "../../subjects/chosenSubjects";
 import type { ExamResult } from "../../subjects/results";
 import { fakeStore, type FakeStore } from "../../testing/fakeStore";
 import { gravity, mechanics } from "../../testing/sampleSubjects";
-import { sampleOrigin } from "../../testing/sampleUniversity";
+import {
+  artsDepartment,
+  sampleCourse,
+  sampleOrigin,
+  sampleUniversity,
+  scienceDepartment,
+} from "../../testing/sampleUniversity";
 import { withSafeArea } from "../../testing/withSafeArea";
 import { SAMPLE_KEY, withSubjects } from "../../testing/withSubjects";
 import { BookletScreen } from "./BookletScreen";
@@ -21,7 +28,23 @@ function booklet(ofMechanics: ExamResult | null, ofGravity: ExamResult | null): 
   };
 }
 
-type Options = { settings?: Partial<Settings>; store?: FakeStore };
+/** One passed exam with these credits, in the list with this key. */
+function passedCredits(credits: number, key = SAMPLE_KEY): SubjectLists {
+  return {
+    [key]: [{ ...mechanics, credits, id: mechanics.code, origin: null, result: "passed" }],
+  };
+}
+
+/** The sample university, with a master in place of the bachelor. */
+const universityWithMaster: University = {
+  ...sampleUniversity,
+  departments: [
+    { ...scienceDepartment, degreeCourses: [{ ...sampleCourse, level: "master" }] },
+    artsDepartment,
+  ],
+};
+
+type Options = { settings?: Partial<Settings>; store?: FakeStore; university?: University };
 
 async function renderBooklet(lists?: SubjectLists, options: Options = {}) {
   await render(withSafeArea(withSubjects(<BookletScreen />, { lists, ...options })));
@@ -62,19 +85,27 @@ describe("BookletScreen", () => {
       name: "in Italian",
       language: "it" as const,
       lists: booklet(30, 24),
-      expected: { "Media ponderata": "27,60", "Base di laurea": "101,2", "CFU superati": "15" },
+      expected: {
+        "Media ponderata": "27,60",
+        "Base di laurea": "101,2",
+        "CFU superati": "15 di 180",
+      },
     },
     {
       name: "in English",
       language: "en" as const,
       lists: booklet(30, 24),
-      expected: { "Weighted average": "27.60", "Graduation base": "101.2", "CFU passed": "15" },
+      expected: {
+        "Weighted average": "27.60",
+        "Graduation base": "101.2",
+        "CFU passed": "15 of 180",
+      },
     },
     {
       name: "without grades",
       language: "it" as const,
       lists: booklet("passed", null),
-      expected: { "Media ponderata": "–", "Base di laurea": "–", "CFU superati": "9" },
+      expected: { "Media ponderata": "–", "Base di laurea": "–", "CFU superati": "9 di 180" },
     },
   ])("shows the numbers of the course $name", async ({ language, lists, expected }) => {
     // act
@@ -84,6 +115,76 @@ describe("BookletScreen", () => {
     for (const [label, value] of Object.entries(expected)) {
       expect(numberUnder(label).getByText(value)).toBeTruthy();
     }
+  });
+
+  it.each([
+    { language: "it" as const, credits: 120, total: "120 di 180", missing: "Ne mancano 60" },
+    { language: "it" as const, credits: 179, total: "179 di 180", missing: "Ne manca 1" },
+    { language: "en" as const, credits: 120, total: "120 of 180", missing: "60 missing" },
+    { language: "en" as const, credits: 179, total: "179 of 180", missing: "1 missing" },
+  ])("says in $language what is missing after $credits credits", async (expected) => {
+    // arrange
+    const { language, credits, total, missing } = expected;
+
+    // act
+    await renderBooklet(passedCredits(credits), { settings: { language } });
+
+    // assert
+    const box = numberUnder(language === "it" ? "CFU superati" : "CFU passed");
+    expect(box.getByLabelText(total)).toBeTruthy();
+    expect(box.getByText(missing)).toBeTruthy();
+  });
+
+  it.each([180, 186])("says that nothing is missing after %i credits", async (credits) => {
+    // act
+    await renderBooklet(passedCredits(credits));
+
+    // assert
+    expect(numberUnder("CFU superati").getByText(`${credits} di 180`)).toBeTruthy();
+    expect(screen.queryByText(/Ne manca/)).toBeNull();
+  });
+
+  it("compares the credits of a master with its own total", async () => {
+    // act
+    await renderBooklet(passedCredits(54), { university: universityWithMaster });
+
+    // assert
+    expect(numberUnder("CFU superati").getByText("54 di 120")).toBeTruthy();
+    expect(screen.getByText("Ne mancano 66")).toBeTruthy();
+  });
+
+  it("shows only the passed credits in a department without courses", async () => {
+    // arrange
+    const settings = { departmentId: artsDepartment.id, degreeCourseId: null };
+
+    // act
+    await renderBooklet(passedCredits(9, "example/arts/"), { settings });
+
+    // assert
+    expect(numberUnder("CFU superati").getByText("9")).toBeTruthy();
+    expect(screen.queryByText(/Ne manca/)).toBeNull();
+  });
+
+  it.each([
+    {
+      name: "without subjects",
+      lists: undefined,
+      expected: ["Libretto", "Aggiungi materie", "Non hai ancora aggiunto materie."],
+    },
+    {
+      name: "with subjects",
+      lists: booklet(30, null),
+      expected: ["Libretto", "Aggiungi materie", "Media ponderata"],
+    },
+  ])("has the button that adds subjects under the title, $name", async ({ lists, expected }) => {
+    // act
+    await renderBooklet(lists);
+
+    // assert
+    const inOrder = screen.getAllByText(
+      /^(Libretto|Aggiungi materie|Media ponderata|Non hai ancora aggiunto materie\.)$/,
+    );
+    expect(inOrder.map((text) => text.props.children)).toEqual(expected);
   });
 
   it.each<{

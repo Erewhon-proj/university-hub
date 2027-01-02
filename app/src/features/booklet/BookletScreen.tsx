@@ -18,6 +18,11 @@ export function BookletScreen() {
   return (
     <Screen title={texts.tabs.booklet}>
       <View style={styles.content}>
+        <SheetButton
+          label={texts.subjects.add}
+          primary
+          onPress={() => router.push("/booklet/add")}
+        />
         {subjects.length === 0 ? (
           <Text style={[styles.none, { color: colors.muted }]}>{texts.subjects.none}</Text>
         ) : (
@@ -36,11 +41,6 @@ export function BookletScreen() {
             </View>
           </>
         )}
-        <SheetButton
-          label={texts.subjects.add}
-          primary
-          onPress={() => router.push("/booklet/add")}
-        />
       </View>
     </Screen>
   );

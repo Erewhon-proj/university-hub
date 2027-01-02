@@ -175,6 +175,9 @@ const it = {
     average: "Media ponderata",
     graduationBase: "Base di laurea",
     passedCredits: "CFU superati",
+    // After the passed credits, as in "120 di 180".
+    ofTotal: (total: number) => `di ${total}`,
+    missingCredits: (missing: number) => (missing === 1 ? "Ne manca 1" : `Ne mancano ${missing}`),
     note: "La lode conta 30. I punti bonus del tuo corso non sono inclusi.",
     // Read by screen readers in place of "–".
     notAvailable: "non disponibile",
@@ -550,6 +553,8 @@ const en: Texts = {
     average: "Weighted average",
     graduationBase: "Graduation base",
     passedCredits: "CFU passed",
+    ofTotal: (total) => `of ${total}`,
+    missingCredits: (missing) => `${missing} missing`,
     note: "Honours count as 30. The bonus points of your course are not included.",
     notAvailable: "not available",
     honours: { label: "30L", name: "30 with honours" },
