@@ -18,6 +18,7 @@ import { useCatalogue } from "./CatalogueContext";
 import {
   CATEGORY_COLORS,
   filterServices,
+  type IconName,
   loadedData,
   loadedServices,
   matchesServiceSearch,
@@ -33,6 +34,13 @@ import { useServiceOpener } from "./useServiceOpener";
 import { ViewSwitch } from "./ViewSwitch";
 
 type OpenSheet = "category" | "bar" | null;
+
+const SERVICE_VIEWS = ["list", "grid"] as const satisfies readonly ServiceView[];
+
+const SERVICE_VIEW_ICONS: Record<ServiceView, IconName> = {
+  list: "list-outline",
+  grid: "grid-outline",
+};
 
 /**
  * The services of the chosen department. The search, the filters, the button that edits the bar,
@@ -161,7 +169,14 @@ function Toolbar({
       <Text role="status" style={[styles.count, { color: colors.muted }]}>
         {texts.services.count(count)}
       </Text>
-      <ViewSwitch view={view} onChange={onViewChange} />
+      <ViewSwitch
+        views={SERVICE_VIEWS}
+        icons={SERVICE_VIEW_ICONS}
+        labels={texts.services.views}
+        label={texts.services.view}
+        view={view}
+        onChange={onViewChange}
+      />
     </View>
   );
 }

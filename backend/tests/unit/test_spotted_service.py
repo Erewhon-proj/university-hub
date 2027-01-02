@@ -300,6 +300,30 @@ def test_department_with_no_channel_gets_empty_lists(university_data: dict[str, 
     assert feed.collected_at == NOW
 
 
+class RepositoryDuringACollection(MemoryRepository):
+    """A collection finishes right after the posts are read."""
+
+    def posts_of(self, channels: Collection[str], since: datetime) -> list[StoredPost]:
+        posts = super().posts_of(channels, since)
+        self.finish_collection(NOW)
+        return posts
+
+
+def test_answer_during_a_collection_does_not_say_the_old_posts_are_fresh(
+    university_data: dict[str, Any],
+) -> None:
+    # arrange
+    repository = RepositoryDuringACollection()
+
+    # act
+    feed = service(repository, FakeReader({}), [unict(university_data, "dmi")]).find("dmi")
+
+    # assert
+    assert feed is not None
+    assert feed.posts == []
+    assert feed.collected_at is None
+
+
 def test_unknown_department_gets_none(university_data: dict[str, Any]) -> None:
     # arrange
     universities = [unict(university_data, "dmi")]
