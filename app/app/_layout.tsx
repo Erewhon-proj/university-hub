@@ -8,6 +8,7 @@ import { ConnectionMessage } from "../src/features/connection/ConnectionMessage"
 import { NewsProvider } from "../src/features/news/NewsContext";
 import { OpenerProvider } from "../src/features/opening/OpenerContext";
 import { CatalogueProvider } from "../src/features/services/CatalogueContext";
+import { SpottedProvider } from "../src/features/spotted/SpottedContext";
 import { UniversityGate } from "../src/features/university/UniversityGate";
 import { loadStoredCatalogue } from "../src/lib/storage/catalogueStorage";
 import { loadCover } from "../src/lib/storage/coverStorage";
@@ -61,13 +62,16 @@ export default function RootLayout() {
                 <UniversityGate>
                   {/* The news are shared by their list and their detail. */}
                   <NewsProvider store={deviceStore}>
-                    <OpenerProvider
-                      appBar={(openTab, serviceId) => (
-                        <BrowserAppBar openTab={openTab} serviceId={serviceId} />
-                      )}
-                    >
-                      <Stack screenOptions={{ headerShown: false }} />
-                    </OpenerProvider>
+                    {/* The Spotted page and the marks of the posts seen, read once from the device. */}
+                    <SpottedProvider store={deviceStore}>
+                      <OpenerProvider
+                        appBar={(openTab, serviceId) => (
+                          <BrowserAppBar openTab={openTab} serviceId={serviceId} />
+                        )}
+                      >
+                        <Stack screenOptions={{ headerShown: false }} />
+                      </OpenerProvider>
+                    </SpottedProvider>
                   </NewsProvider>
                 </UniversityGate>
               </ConnectionMessage>

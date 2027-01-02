@@ -152,6 +152,9 @@ class NewsService:
         """Return the news of the university and of a department, or None if it is unknown."""
         if department_id not in self._departments:
             return None
+        # Read before the news: a collection that finishes in between must not make the old ones
+        # look fresh.
+        collected_at = self._repository.last_collection()
         stored = self._repository.all_since(self._clock() - KEEP_NEWS_FOR)
         courses_of_duplicates: dict[str, set[str]] = {}
         for item in stored:
@@ -166,7 +169,7 @@ class NewsService:
         shown.sort(key=_order, reverse=True)
         return NewsFeed(
             news=[_item(item, courses_of_duplicates.get(item.url, set())) for item in shown],
-            collected_at=self._repository.last_collection(),
+            collected_at=collected_at,
         )
 
 
