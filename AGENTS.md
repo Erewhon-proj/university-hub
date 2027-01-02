@@ -30,7 +30,7 @@ Everything has one place. A change that needs a new top-level folder or a new ki
 | `backend/openapi.json` | The API contract, generated | Present |
 | `backend/alembic.ini` | Alembic settings for the command line, used to create migrations | Present |
 | `backend/Dockerfile` | Docker image of the backend, built from the repository root | Present |
-| `backend/catalogue/` | Services and channels catalogue, one JSON file per university, read and validated at start-up | Present |
+| `backend/catalogue/` | Services and channels catalogue, one JSON file per university, read and validated at start-up. A Telegram channel with `spottedBot` is a Spotted channel, whose posts the backend also reads | Present |
 | `compose.yaml` | Starts the backend with Docker | Present |
 | `.dockerignore` | What may enter the Docker build: an allow-list | Present |
 | `index/` | One JSON file per university, and the generated `schema.json` | Present |
@@ -156,7 +156,7 @@ Install tools per project, never globally.
 - **One contract.** The data format is written once, as Pydantic models. `backend/openapi.json`, `index/schema.json` and the TypeScript types of the app are generated from them, committed, and never edited by hand.
 - **Names.** snake_case in Python, camelCase in JSON. Every model of the API extends `ApiModel`, which converts between the two.
 - **Paths** start with `/v1/`, except `/health`.
-- **Database.** SQLite, created and migrated when the backend starts. Its file is `HUB_DATABASE_PATH`. News are collected in a background thread and served from the database; `HUB_COLLECT_NEWS=false` turns the collection off, as the tests do.
+- **Database.** SQLite, created and migrated when the backend starts. Its file is `HUB_DATABASE_PATH`. News and Spotted posts are collected in background threads and served from the database; `HUB_COLLECT_NEWS=false` and `HUB_COLLECT_SPOTTED=false` turn the collections off, as the tests do.
 - **App.** Screens hold no logic: it lives in pure `.ts` modules. One module calls the network and one touches the local storage. Every library must work on Android, iOS and web. A library that runs only on some platforms is imported only by a file that the bundler replaces on the others: a file with a `.web.tsx` counterpart, as for `react-native-webview` on Android and iOS, or an `.android.ts` or `.ios.ts` file beside a plain one, as for `expo-intent-launcher` on Android. So no build loads a library its platform lacks.
 - **Sample data is always marked "demo".** A backend that does not answer is an error shown to the user, never a silent switch to sample data. The services and the channels keep on the device the last answer of the backend; when it does not answer, that copy is shown, always with the icon of the unreachable backend at the top of the screen, whose message says when the copy was saved.
 
@@ -164,6 +164,7 @@ Install tools per project, never globally.
 
 - Collect public information only. Contacts in the index are those published by the offices, never those of private people.
 - Grades and selected subjects stay on the user's device and never reach the backend.
+- Spotted posts keep only their number, time, text and a media mark, for 30 days, and are deleted when they leave the channel: never their pictures, views, reactions or names. A channel becomes a Spotted channel of the catalogue only after its authors agree that its posts are read.
 - Respect the `robots.txt` of each source and the delay it asks for.
 - No passwords, tokens, personal data or personal paths in the repository. Settings come from environment variables: with the `HUB_` prefix in the backend, and with the `EXPO_PUBLIC_` prefix, which Expo asks for, in the app. The values of the app end up inside it, where anyone can read them.
 

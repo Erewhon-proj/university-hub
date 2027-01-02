@@ -212,3 +212,46 @@ def test_empty_catalogue_is_valid() -> None:
     # assert
     assert catalogue.services == []
     assert catalogue.channels == []
+
+
+SPOTTED_CHANNEL: dict[str, Any] = {
+    "id": "spotted",
+    "department": "math",
+    "name": {"it": "Spotted Matematica", "en": "Maths Spotted"},
+    "platform": "telegram",
+    "form": "channel",
+    "category": "activities",
+    "official": False,
+    "maintainer": "Studenti di Matematica",
+    "url": "https://t.me/Spotted_Math",
+    "spottedBot": "https://t.me/Spotted_Math_bot",
+}
+
+
+def test_spotted_channel_keeps_its_bot_out_of_the_answer() -> None:
+    # arrange
+    # act
+    channel = Channel.model_validate(SPOTTED_CHANNEL)
+
+    # assert
+    assert str(channel.spotted_bot) == "https://t.me/Spotted_Math_bot"
+    assert "spottedBot" not in channel.model_dump(by_alias=True)
+
+
+@pytest.mark.parametrize(
+    "change",
+    [
+        pytest.param({"form": "bot"}, id="not_a_channel"),
+        pytest.param({"platform": "instagram"}, id="not_on_telegram"),
+        pytest.param({"url": "https://t.me/s/Spotted_Math"}, id="channel_without_username"),
+        pytest.param({"spottedBot": "https://example.org/bot"}, id="bot_not_on_telegram"),
+    ],
+)
+def test_wrong_spotted_channel_is_rejected(change: dict[str, Any]) -> None:
+    # arrange
+    data = SPOTTED_CHANNEL | change
+
+    # act
+    # assert
+    with pytest.raises(ValidationError, match=r"spottedBot|t\.me"):
+        Channel.model_validate(data)

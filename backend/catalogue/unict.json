@@ -558,6 +558,21 @@
       "url": "https://t.me/Ask_DMI"
     },
     {
+      "id": "spotted-dmi",
+      "department": "dmi",
+      "name": {
+        "it": "Spotted DMI",
+        "en": "Spotted DMI"
+      },
+      "platform": "telegram",
+      "form": "channel",
+      "category": "activities",
+      "official": false,
+      "maintainer": "UNICT Devs",
+      "url": "https://t.me/Spotted_DMI",
+      "spottedBot": "https://t.me/Spotted_DMI_bot"
+    },
+    {
       "id": "elections",
       "name": {
         "it": "Elezioni universitarie",

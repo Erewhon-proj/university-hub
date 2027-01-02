@@ -1,6 +1,6 @@
 """Application factory and the instance served by uvicorn."""
 
-from collections.abc import AsyncIterator
+from collections.abc import AsyncIterator, Sequence
 from contextlib import asynccontextmanager
 from datetime import UTC, datetime
 
@@ -9,7 +9,7 @@ from fastapi import FastAPI
 from fastapi.middleware.cors import CORSMiddleware
 from sqlalchemy import Engine
 
-from hub_backend.api import catalogue, exams, health, news, subjects, universities
+from hub_backend.api import catalogue, exams, health, news, spotted, subjects, universities
 from hub_backend.collectors.department_news import DepartmentNewsCollector
 from hub_backend.collectors.dmi_exams import DmiExamCollector
 from hub_backend.collectors.dmi_site import DMI_COURSE_IDS, DMI_CRAWL_DELAY_SECONDS, DMI_SITE_URL
@@ -22,6 +22,7 @@ from hub_backend.collectors.news_catalogue import (
     news_sources,
     pages_in_index,
 )
+from hub_backend.collectors.telegram_channel import TELEGRAM_DELAY_SECONDS, TelegramChannelReader
 from hub_backend.collectors.unict_news import UNICT_CRAWL_DELAY_SECONDS, UnictNewsCollector
 from hub_backend.core.background import RepeatingJob
 from hub_backend.core.polite_client import PoliteClient
@@ -31,9 +32,11 @@ from hub_backend.repositories.catalogue_files import CatalogueFileRepository
 from hub_backend.repositories.database import create_database_engine, upgrade_database
 from hub_backend.repositories.index_files import IndexFileRepository
 from hub_backend.repositories.news_database import SqlNewsRepository
+from hub_backend.repositories.spotted_database import SqlSpottedRepository
 from hub_backend.services.catalogue import CatalogueService
 from hub_backend.services.exams import ExamService
 from hub_backend.services.news import NewsService
+from hub_backend.services.spotted import SpottedService, spotted_channels
 from hub_backend.services.subjects import SubjectService
 from hub_backend.services.universities import UniversityService
 
@@ -71,6 +74,25 @@ def create_news_service(
     )
 
 
+def create_spotted_service(
+    engine: Engine,
+    catalogue: CatalogueService,
+    universities: Sequence[University],
+    http: httpx.Client,
+) -> SpottedService:
+    """The posts of the Spotted channels of the catalogues, kept in the database.
+
+    One client reads every channel, so the delay holds between any two pages of Telegram.
+    """
+    return SpottedService(
+        SqlSpottedRepository(engine),
+        spotted_channels(catalogue.every_channel()),
+        universities,
+        TelegramChannelReader(PoliteClient(http, TELEGRAM_DELAY_SECONDS)),
+        clock=utc_now,
+    )
+
+
 def create_app(settings: Settings | None = None) -> FastAPI:
     """Build the application. Tests pass their own settings."""
     active_settings = settings or Settings()
@@ -80,16 +102,17 @@ def create_app(settings: Settings | None = None) -> FastAPI:
         """Read the index and upgrade the database when the server starts.
 
         An invalid index stops the server here, and so does an invalid catalogue of a
-        university, read next. The news are collected in a background thread, so the server
-        starts, and answers from the database, even without a network. Building the
-        application needs neither, so the contract can be exported alone.
+        university, read next. The news and the Spotted posts are collected in background
+        threads, so the server starts, and answers from the database, even without a network.
+        Building the application needs neither, so the contract can be exported alone.
         """
         repository = IndexFileRepository(active_settings.index_folder)
         university_service = UniversityService(repository)
         application.state.university_service = university_service
-        application.state.catalogue_service = CatalogueService(
+        catalogue_service = CatalogueService(
             CatalogueFileRepository(active_settings.catalogue_folder), university_service.list_all()
         )
+        application.state.catalogue_service = catalogue_service
         engine = create_database_engine(active_settings.database_path)
         try:
             upgrade_database(engine)
@@ -117,13 +140,28 @@ def create_app(settings: Settings | None = None) -> FastAPI:
                     name="news",
                     first_delay=news_service.time_until_due(interval),
                 )
+                spotted_service = create_spotted_service(
+                    engine, catalogue_service, university_service.list_all(), http
+                )
+                application.state.spotted_service = spotted_service
+                spotted_service.forget_old_posts()
+                spotted_interval = active_settings.spotted_refresh_interval
+                spotted_collection = RepeatingJob(
+                    spotted_service.refresh,
+                    spotted_interval,
+                    name="spotted",
+                    first_delay=spotted_service.time_until_due(spotted_interval),
+                )
                 if active_settings.collect_news:
                     collection.start()
+                if active_settings.collect_spotted:
+                    spotted_collection.start()
                 try:
                     yield
                 finally:
-                    if collection.is_running():
-                        collection.stop()
+                    for job in (collection, spotted_collection):
+                        if job.is_running():
+                            job.stop()
         finally:
             engine.dispose()
 
@@ -136,6 +174,7 @@ def create_app(settings: Settings | None = None) -> FastAPI:
     application.include_router(exams.router)
     application.include_router(news.router)
     application.include_router(catalogue.router)
+    application.include_router(spotted.router)
     return application
 
 
