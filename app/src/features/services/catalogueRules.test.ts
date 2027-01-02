@@ -21,6 +21,8 @@ import {
   moduleService,
   serviceIcon,
   visibleServices,
+  withAppServices,
+  BOOKLET_SERVICE,
 } from "./catalogueRules";
 
 describe("loadedData", () => {
@@ -77,6 +79,35 @@ describe("visibleServices", () => {
 
     // assert
     expect(visible.map((service) => service.id)).toEqual(["news", "study-room"]);
+  });
+});
+
+describe("withAppServices", () => {
+  it.each<[string, Service[], string[]]>([
+    ["an empty catalogue", [], ["booklet"]],
+    [
+      "the end of a catalogue",
+      [makeModuleService("news"), makeService()],
+      ["news", "study-room", "booklet"],
+    ],
+  ])("adds the booklet to %s", (_case, services, expected) => {
+    // act
+    const withApp = withAppServices(services);
+
+    // assert
+    expect(withApp.map((service) => service.id)).toEqual(expected);
+    expect(withApp.at(-1)).toBe(BOOKLET_SERVICE);
+  });
+
+  it("does not add the booklet twice when the catalogue lists it", () => {
+    // arrange
+    const listed = makeModuleService("booklet", { id: "department-booklet" });
+
+    // act
+    const withApp = withAppServices([listed]);
+
+    // assert
+    expect(withApp).toEqual([listed]);
   });
 });
 

@@ -11,6 +11,7 @@ import { makeModuleService, makeService } from "../../testing/sampleCatalogue";
 import { artsDepartment, sampleUniversity } from "../../testing/sampleUniversity";
 import { withCatalogue } from "../../testing/withCatalogue";
 import { useCatalogue } from "./CatalogueContext";
+import { BOOKLET_SERVICE } from "./catalogueRules";
 import { SAMPLE_SERVICES } from "./sampleCatalogue";
 
 const withBackend: University = { ...sampleUniversity, backend: "http://index.test" };
@@ -75,7 +76,7 @@ describe("CatalogueProvider", () => {
     await render(withCatalogue(<Probe />));
 
     // assert
-    const ids = SAMPLE_SERVICES.map((service) => service.id).join(",");
+    const ids = [...SAMPLE_SERVICES, BOOKLET_SERVICE].map((service) => service.id).join(",");
     expect(await screen.findByText(`demo: ${ids}`)).toBeTruthy();
     expect(screen.getByText("bar: module:news,module:maps,module:booklet")).toBeTruthy();
   });
@@ -88,7 +89,7 @@ describe("CatalogueProvider", () => {
     await render(withCatalogue(<Probe />, { copy: withBackend, fetchFunction }));
 
     // assert
-    expect(await screen.findByText("backend: news,bot")).toBeTruthy();
+    expect(await screen.findByText("backend: news,bot,booklet")).toBeTruthy();
     expect(screen.getByText("bar: module:news,module:booklet")).toBeTruthy();
     expect(fetchFunction.mock.calls[0][0].url).toBe(
       "http://localhost:8000/v1/departments/science/services",
@@ -133,7 +134,7 @@ describe("CatalogueProvider", () => {
     await press("reload");
 
     // assert
-    expect(await screen.findByText("backend: bot")).toBeTruthy();
+    expect(await screen.findByText("backend: bot,booklet")).toBeTruthy();
   });
 
   it("loads the services of a new department, and drops a late answer for the old one", async () => {
@@ -150,11 +151,11 @@ describe("CatalogueProvider", () => {
 
     // act
     await press("arts");
-    await screen.findByText("backend: bot");
+    await screen.findByText("backend: bot,booklet");
     await act(async () => answerScience(Response.json([news])));
 
     // assert
-    expect(screen.getByText("backend: bot")).toBeTruthy();
+    expect(screen.getByText("backend: bot,booklet")).toBeTruthy();
   });
 
   it("stores the favourites, the view and the bar", async () => {
@@ -163,7 +164,7 @@ describe("CatalogueProvider", () => {
     await render(
       withCatalogue(<Probe />, { copy: withBackend, store, fetchFunction: backendWith([bot]) }),
     );
-    await screen.findByText("backend: bot");
+    await screen.findByText("backend: bot,booklet");
 
     // act
     await press("star bot");
@@ -220,7 +221,7 @@ describe("CatalogueProvider", () => {
     );
     await screen.findByText("bar: module:booklet,service:bot");
     await press("arts");
-    await screen.findByText("backend: news");
+    await screen.findByText("backend: news,booklet");
 
     // act
     await press("empty bar");
@@ -242,7 +243,7 @@ describe("CatalogueProvider", () => {
         fetchFunction: backendWith([news]),
       }),
     );
-    await screen.findByText("backend: news");
+    await screen.findByText("backend: news,booklet");
 
     // act
     await press("star news");

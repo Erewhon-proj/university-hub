@@ -74,13 +74,13 @@ describe("ServicesScreen", () => {
 
     // assert
     expect(screen.getByRole("link", { name: /^Contatti e segreteria/ })).toBeTruthy();
-    expect(screen.getByText("4 servizi")).toBeTruthy();
+    expect(screen.getByText("5 servizi")).toBeTruthy();
     expect(screen.getByRole("button", { name: "Bot, Telegram" })).toBeTruthy();
     expect(screen.getByRole("button", { name: "Notizie, App nativa" })).toBeTruthy();
   });
 
   it.each([
-    ["two categories", ["Informazioni", "Rappresentanza"], "Categoria: 6", "1 servizio"],
+    ["two categories", ["Informazioni", "Rappresentanza"], "Categoria: 6", "2 servizi"],
     [
       "every category",
       [
@@ -319,7 +319,7 @@ describe("ServicesScreen", () => {
     await fireEvent.press(screen.getByRole("button", { name: "Riprova" }));
 
     // assert
-    expect(await screen.findByText("1 servizio")).toBeTruthy();
+    expect(await screen.findByText("2 servizi")).toBeTruthy();
   });
 
   it("shows the copy on the device, marked as saved, when the backend fails", async () => {
@@ -336,7 +336,7 @@ describe("ServicesScreen", () => {
 
     // assert
     expect(screen.getByRole("button", { name: "Backend non raggiungibile" })).toBeTruthy();
-    expect(screen.getByText("1 servizio")).toBeTruthy();
+    expect(screen.getByText("2 servizi")).toBeTruthy();
     expect(screen.queryByRole("alert")).toBeNull();
   });
 
@@ -349,7 +349,7 @@ describe("ServicesScreen", () => {
       }),
     });
     await renderServices({ store, fetchFunction: neverAnswering() });
-    expect(await screen.findByText("1 servizio")).toBeTruthy();
+    expect(await screen.findByText("2 servizi")).toBeTruthy();
     expect(screen.queryByRole("button", { name: "Backend non raggiungibile" })).toBeNull();
 
     // act
@@ -359,7 +359,7 @@ describe("ServicesScreen", () => {
 
     // assert
     expect(await screen.findByRole("button", { name: "Backend non raggiungibile" })).toBeTruthy();
-    expect(screen.getByText("1 servizio")).toBeTruthy();
+    expect(screen.getByText("2 servizi")).toBeTruthy();
   });
 
   it("keeps the services it receives on the device", async () => {

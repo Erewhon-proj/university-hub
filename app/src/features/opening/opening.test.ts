@@ -1,5 +1,6 @@
 import type { ChannelPlatform } from "../../lib/api/catalogue";
 import { makeChannel, makeModuleService, makeService } from "../../testing/sampleCatalogue";
+import { BOOKLET_SERVICE } from "../services/catalogueRules";
 import {
   appFallbacks,
   channelOpening,
@@ -19,6 +20,11 @@ describe("serviceOpening", () => {
       "a native service opens its module",
       makeModuleService("news"),
       { kind: "module", href: "/news" },
+    ],
+    [
+      "the booklet of the app opens its page",
+      BOOKLET_SERVICE,
+      { kind: "module", href: "/booklet" },
     ],
     ["a native service of an unknown module opens nothing", makeModuleService("radio"), null],
     [
