@@ -99,34 +99,61 @@ export function StoryView({ stories, index, onIndex, describe }: StoryViewProps)
 
 type ProgressProps = { stories: readonly SpottedPost[]; index: number };
 
-/** One segment per story, or a single bar that fills up when the segments would be too thin. */
+/**
+ * One segment per story, or a single bar that fills up when the segments would be too thin. A new
+ * story fills its segment, or empties the one left behind, with a short animation.
+ */
 function Progress({ stories, index }: ProgressProps) {
   const { colors } = useTheme();
+  const filled = useFilled(index + 1);
+  const fill = (from: number, to: number) => (
+    <Animated.View
+      style={[
+        styles.filled,
+        {
+          backgroundColor: colors.activeTint,
+          transform: [
+            {
+              scaleX: filled.interpolate({
+                inputRange: [from, to],
+                outputRange: [0, 1],
+                extrapolate: "clamp",
+              }),
+            },
+          ],
+        },
+      ]}
+    />
+  );
   if (storyProgress(stories.length) === "bar") {
-    const filled = `${((index + 1) / stories.length) * 100}%` as const;
     return (
       <View
         testID="story-bar"
         style={[styles.segment, { backgroundColor: colors.line }]}
         aria-hidden
       >
-        <View style={[styles.filled, { width: filled, backgroundColor: colors.activeTint }]} />
+        {fill(0, stories.length)}
       </View>
     );
   }
   return (
     <View style={styles.segments} aria-hidden>
       {stories.map((shown, position) => (
-        <View
-          key={postKey(shown)}
-          style={[
-            styles.segment,
-            { backgroundColor: position <= index ? colors.activeTint : colors.line },
-          ]}
-        />
+        <View key={postKey(shown)} style={[styles.segment, { backgroundColor: colors.line }]}>
+          {fill(position, position + 1)}
+        </View>
       ))}
     </View>
   );
+}
+
+/** How many stories are filled in the progress, which moves to `count` when it changes. */
+function useFilled(count: number): Animated.Value {
+  const [filled] = useState(() => new Animated.Value(count));
+  useEffect(() => {
+    Animated.timing(filled, { toValue: count, duration: 250, useNativeDriver }).start();
+  }, [count, filled]);
+  return filled;
 }
 
 type SlideProps = { index: number; postKey: string; children: ReactNode };
@@ -195,7 +222,8 @@ const styles = StyleSheet.create({
   progress: { gap: 6 },
   segments: { flexDirection: "row", gap: 3 },
   segment: { flex: 1, height: 3, borderRadius: 2, overflow: "hidden" },
-  filled: { height: 3 },
+  // The fill grows from the left edge of its segment.
+  filled: { height: 3, transformOrigin: "left" },
   progressText: { flexDirection: "row", justifyContent: "space-between", gap: 8 },
   hint: { fontFamily: fontFamily.regular, fontSize: 13, flexShrink: 1 },
   card: {
