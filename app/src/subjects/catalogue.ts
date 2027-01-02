@@ -30,6 +30,15 @@ export function subjectsByYear(subjects: Subject[]): YearOfSubjects[] {
   }));
 }
 
+/** The credits of a normal year. A year with more of them is made mostly of optional subjects. */
+const MAX_WHOLE_YEAR_CREDITS = 60;
+
+/** Whether the subjects of a year are few enough for a student to take them all. */
+export function fitsWholeYear(subjects: Subject[]): boolean {
+  const credits = subjects.reduce((sum, subject) => sum + subject.credits, 0);
+  return credits <= MAX_WHOLE_YEAR_CREDITS;
+}
+
 /** The day of a date of the backend, on the clock of the device, for example "30/12/2026". */
 export function shortDate(isoDate: string): string {
   const date = new Date(isoDate);

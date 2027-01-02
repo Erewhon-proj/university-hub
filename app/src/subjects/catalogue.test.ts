@@ -1,5 +1,11 @@
 import { gravity, mechanics, sampleCatalogue, telescopes } from "../testing/sampleSubjects";
-import { parseCatalogueCopy, searchSubjects, shortDate, subjectsByYear } from "./catalogue";
+import {
+  fitsWholeYear,
+  parseCatalogueCopy,
+  searchSubjects,
+  shortDate,
+  subjectsByYear,
+} from "./catalogue";
 
 describe("searchSubjects", () => {
   it.each([
@@ -33,6 +39,23 @@ describe("subjectsByYear", () => {
       { year: 2, subjects: [gravity, telescopes] },
       { year: 3, subjects: [telescopes] },
     ]);
+  });
+});
+
+describe("fitsWholeYear", () => {
+  it.each([
+    { credits: [], expected: true },
+    { credits: [30, 30], expected: true },
+    { credits: [30, 31], expected: false },
+  ])("answers $expected for subjects of $credits credits", ({ credits, expected }) => {
+    // arrange
+    const subjects = credits.map((value) => ({ ...mechanics, credits: value }));
+
+    // act
+    const fits = fitsWholeYear(subjects);
+
+    // assert
+    expect(fits).toBe(expected);
   });
 });
 

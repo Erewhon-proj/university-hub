@@ -3,13 +3,14 @@ import { useState } from "react";
 import { Pressable, StyleSheet, Text, View } from "react-native";
 
 import type { Subject } from "../../lib/api/subjects";
-import { subjectsByYear } from "../../subjects/catalogue";
+import { fitsWholeYear, subjectsByYear } from "../../subjects/catalogue";
 import { subjectId, type ChosenSubject } from "../../subjects/chosenSubjects";
 import type { SubjectOrigin } from "../../subjects/subjectOrigin";
 import { useSubjects } from "../../subjects/SubjectsContext";
 import { useTexts } from "../../texts";
 import { fontFamily } from "../../theme/fonts";
 import { useTheme } from "../../theme/useTheme";
+import { PillButton } from "../../ui/PillButton";
 import { RemoveSheet } from "./RemoveSheet";
 
 type CatalogueListProps = {
@@ -18,21 +19,42 @@ type CatalogueListProps = {
   subjects: Subject[];
   /** The course of the catalogue, or `null` when it is the student's own. */
   origin: SubjectOrigin | null;
+  /** Whether a year that is not too big has a button that adds all its subjects. */
+  offersWholeYears: boolean;
 };
 
 /**
  * The subjects under their year. Pressing one chooses it, pressing it again removes it once the
  * student confirms.
  */
-export function CatalogueList({ listKey, subjects, origin }: CatalogueListProps) {
+export function CatalogueList({ listKey, subjects, origin, offersWholeYears }: CatalogueListProps) {
   const { colors } = useTheme();
   const texts = useTexts();
-  const { subjects: chosen, add, remove } = useSubjects();
+  const { subjects: chosen, add, addAll, remove } = useSubjects();
+  const chosenIds = new Set(chosen.map(({ id }) => id));
+
+  function canAddAll(ofYear: Subject[]): boolean {
+    return (
+      offersWholeYears &&
+      fitsWholeYear(ofYear) &&
+      ofYear.some(({ code }) => !chosenIds.has(subjectId(listKey, code, origin)))
+    );
+  }
+
   return subjectsByYear(subjects).map((group) => (
     <View key={group.year} style={styles.year}>
-      <Text role="heading" style={[styles.heading, { color: colors.ink }]}>
-        {texts.subjects.year(group.year)}
-      </Text>
+      <View style={styles.top}>
+        <Text role="heading" style={[styles.heading, { color: colors.ink }]}>
+          {texts.subjects.year(group.year)}
+        </Text>
+        {canAddAll(group.subjects) && (
+          <PillButton
+            label={texts.subjects.addYear.label}
+            name={texts.subjects.addYear.name(group.year)}
+            onPress={() => addAll(group.subjects)}
+          />
+        )}
+      </View>
       {group.subjects.map((subject) => {
         const id = subjectId(listKey, subject.code, origin);
         return (
@@ -109,7 +131,16 @@ function SubjectOption({
 
 const styles = StyleSheet.create({
   year: { gap: 8 },
-  heading: { fontFamily: fontFamily.bold, fontSize: 18, marginTop: 8 },
+  // As tall as the button, so the list does not move when the button goes away.
+  top: {
+    flexDirection: "row",
+    alignItems: "center",
+    justifyContent: "space-between",
+    gap: 12,
+    minHeight: 36,
+    marginTop: 8,
+  },
+  heading: { fontFamily: fontFamily.bold, fontSize: 18 },
   option: { flexDirection: "row", alignItems: "center", gap: 12, borderRadius: 14, padding: 14 },
   text: { flex: 1, gap: 2 },
   name: { fontFamily: fontFamily.semiBold, fontSize: 16 },

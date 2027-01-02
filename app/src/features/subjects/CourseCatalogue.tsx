@@ -75,7 +75,13 @@ export function CourseCatalogue({
           onPress={() => onSearchElsewhere(searched.trim())}
         />
       )}
-      <CatalogueList listKey={listKey} subjects={found} origin={origin} />
+      <CatalogueList
+        listKey={listKey}
+        subjects={found}
+        origin={origin}
+        // From another course students take single subjects. A search hides part of each year.
+        offersWholeYears={origin === null && searched.trim() === ""}
+      />
     </View>
   );
 }

@@ -83,6 +83,16 @@ export function addSubject(
   return { ...lists, [key]: [...chosen, added] };
 }
 
+/** Adds many subjects of one catalogue to a list, as `addSubject` does for each. */
+export function addSubjects(
+  lists: SubjectLists,
+  key: string,
+  subjects: Subject[],
+  origin: SubjectOrigin | null,
+): SubjectLists {
+  return subjects.reduce((all, subject) => addSubject(all, key, subject, origin), lists);
+}
+
 /** Adds a subject written by hand. It stays apart from the catalogue, even with the same name. */
 export function addManualSubject(
   lists: SubjectLists,

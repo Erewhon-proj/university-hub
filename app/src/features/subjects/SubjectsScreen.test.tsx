@@ -12,7 +12,7 @@ import type { SubjectLists } from "../../subjects/chosenSubjects";
 import type { ExamResult } from "../../subjects/results";
 import { answering, failingNetwork, replaceGlobalFetch } from "../../testing/fakeBackend";
 import { fakeStore, type FakeStore } from "../../testing/fakeStore";
-import { mechanics, sampleCatalogue } from "../../testing/sampleSubjects";
+import { gravity, mechanics, sampleCatalogue } from "../../testing/sampleSubjects";
 import { artsDepartment } from "../../testing/sampleUniversity";
 import { SAMPLE_KEY, withSubjects } from "../../testing/withSubjects";
 import { useUniversity } from "../../university/UniversityContext";
@@ -49,6 +49,9 @@ const pages = {
 
 /** The date that the page writes for the sample catalogue, in the time zone of the device. */
 const sampleDate = shortDate(sampleCatalogue.collectedAt);
+
+const ADD_FIRST_YEAR = "Aggiungi tutte le materie del 1° anno";
+const ADD_SECOND_YEAR = "Aggiungi tutte le materie del 2° anno";
 
 type Options = { lists?: SubjectLists; settings?: Partial<Settings>; store?: FakeStore };
 
@@ -160,6 +163,105 @@ describe("the pages that add subjects", () => {
     // assert
     expect(found).toEqual(["Gravità e orbite, 6 CFU"]);
     expect(await screen.findAllByRole("checkbox")).toHaveLength(4);
+  });
+
+  it("adds the missing subjects of a year and keeps the grade of one already there", async () => {
+    // arrange
+    const store = fakeStore();
+    const graded = { ...gravity, id: gravity.code, origin: null, result: 28 };
+    await openFromBooklet({ lists: { [SAMPLE_KEY]: [graded] }, store });
+
+    // act
+    await press(ADD_SECOND_YEAR);
+
+    // assert
+    expect(screen.queryByRole("button", { name: ADD_SECOND_YEAR })).toBeNull();
+    expect(screen.getByRole("button", { name: ADD_FIRST_YEAR })).toBeTruthy();
+    expect(storedSubjects(store)).toMatchObject({
+      [SAMPLE_KEY]: [
+        { name: "Gravità e orbite", result: 28 },
+        { name: "Telescopi", result: null },
+      ],
+    });
+  });
+
+  it("offers no whole year while a text is searched", async () => {
+    // arrange
+    await openFromBooklet();
+    const before = await screen.findAllByText("Aggiungi tutte");
+
+    // act
+    await write("Cerca una materia", "meccanica");
+    const during = screen.queryAllByText("Aggiungi tutte");
+    await write("Cerca una materia", " ");
+
+    // assert
+    expect(before).toHaveLength(3);
+    expect(during).toHaveLength(0);
+    expect(screen.getAllByText("Aggiungi tutte")).toHaveLength(3);
+  });
+
+  it("offers a year above 60 credits one subject at a time", async () => {
+    // arrange
+    const store = fakeStore();
+    const big = { ...mechanics, credits: 61 };
+    replaceGlobalFetch(answering({ ...sampleCatalogue, subjects: [big, gravity] }));
+    await openFromBooklet({ store });
+    const option = await screen.findByRole("checkbox", { name: "Meccanica celeste, 61 CFU" });
+    // Once the year is complete the button is absent in any case, so it is looked for before.
+    const wholeYear = screen.queryByRole("button", { name: ADD_FIRST_YEAR });
+
+    // act
+    await fireEvent.press(option);
+
+    // assert
+    expect(wholeYear).toBeNull();
+    expect(screen.getByRole("button", { name: ADD_SECOND_YEAR })).toBeTruthy();
+    expect(storedSubjects(store)).toMatchObject({ [SAMPLE_KEY]: [{ credits: 61 }] });
+  });
+
+  it.each([
+    { language: "it" as const, labels: ["Nome", "CFU"], ready: "Inglese" },
+    { language: "it" as const, labels: ["Nome", "CFU"], ready: "Tirocinio" },
+    { language: "it" as const, labels: ["Nome", "CFU"], ready: "Prova finale" },
+    { language: "en" as const, labels: ["Name", "CFU"], ready: "English" },
+    { language: "en" as const, labels: ["Name", "CFU"], ready: "Internship" },
+    { language: "en" as const, labels: ["Name", "CFU"], ready: "Final exam" },
+  ])("writes $ready in the form and keeps the credits", async ({ language, labels, ready }) => {
+    // arrange
+    await openAt("/booklet/add-by-hand", { settings: { language } });
+    const [name, credits] = labels;
+    await write(credits, "6");
+
+    // act
+    await press(ready);
+
+    // assert
+    expect(screen.getByLabelText(name).props.value).toBe(ready);
+    expect(screen.getByLabelText(credits).props.value).toBe("6");
+  });
+
+  it("takes away the error of the name, and the saved subject can be passed", async () => {
+    // arrange
+    const store = fakeStore();
+    await openAt("/booklet/add-by-hand", { store });
+    await write("CFU", "3");
+    await press("Salva");
+    const error = screen.queryByRole("alert");
+
+    // act
+    await press("Inglese");
+    const errorAfter = screen.queryByRole("alert");
+    await press("Salva");
+    await press("Inglese, 3 CFU, voto: nessuno");
+    await fireEvent.press(screen.getByRole("radio", { name: "Idoneo" }));
+
+    // assert
+    expect(error).not.toBeNull();
+    expect(errorAfter).toBeNull();
+    expect(storedSubjects(store)).toMatchObject({
+      [SAMPLE_KEY]: [{ name: "Inglese", credits: 3, result: "passed" }],
+    });
   });
 
   it("starts the form from a text that was not found, and stores what is written", async () => {
@@ -318,6 +420,7 @@ describe("the pages that add subjects", () => {
     // assert
     expect(await screen.findByLabelText("Nome")).toBeTruthy();
     expect(screen.queryByLabelText("Cerca una materia")).toBeNull();
+    expect(screen.getByRole("button", { name: "Tirocinio" })).toBeTruthy();
   });
 
   it("shows the saved catalogue with its date when the backend fails", async () => {

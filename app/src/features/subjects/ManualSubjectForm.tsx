@@ -14,6 +14,7 @@ import {
 import { useTexts } from "../../texts";
 import { fontFamily } from "../../theme/fonts";
 import { useTheme } from "../../theme/useTheme";
+import { PillButton } from "../../ui/PillButton";
 import { Segment } from "../../ui/Segment";
 import { SheetButton } from "../../ui/Sheet";
 import { TextField } from "../../ui/TextField";
@@ -60,6 +61,11 @@ export function ManualSubjectForm({ initialName, onSave }: ManualSubjectFormProp
 
   return (
     <View style={styles.form}>
+      <View style={styles.ready}>
+        {texts.readyNames.map((name) => (
+          <PillButton key={name} label={name} onPress={() => write("name", name)} />
+        ))}
+      </View>
       <TextField
         label={texts.name}
         value={fields.name}
@@ -111,6 +117,7 @@ export function ManualSubjectForm({ initialName, onSave }: ManualSubjectFormProp
 
 const styles = StyleSheet.create({
   form: { gap: 18, marginTop: 12 },
+  ready: { flexDirection: "row", flexWrap: "wrap", gap: 8 },
   choice: { gap: 6 },
   label: { fontFamily: fontFamily.semiBold, fontSize: 14 },
 });

@@ -146,6 +146,11 @@ const it = {
     remove: (name: string) => `Rimuovi ${name}`,
     search: "Cerca una materia",
     year: (year: number) => `${year}° anno`,
+    // The label of the button beside a year, and the name that screen readers say.
+    addYear: {
+      label: "Aggiungi tutte",
+      name: (year: number) => `Aggiungi tutte le materie del ${year}° anno`,
+    },
     noResults: "Nessuna materia trovata.",
     savedCopy: (date: string) => `Elenco non aggiornato. Vedi quello del ${date}.`,
     addByHand: "Aggiungi a mano",
@@ -153,6 +158,8 @@ const it = {
     noCatalogue: "Queste materie non sono ancora disponibili.",
     chooseAnother: "Scegli un altro corso",
     form: {
+      // What every degree has and no catalogue lists. The credits change from course to course.
+      readyNames: ["Inglese", "Tirocinio", "Prova finale"],
       name: "Nome",
       credits: "CFU",
       year: "Anno (facoltativo)",
@@ -525,6 +532,7 @@ const en: Texts = {
     remove: (name) => `Remove ${name}`,
     search: "Search for a subject",
     year: (year) => `Year ${year}`,
+    addYear: { label: "Add all", name: (year) => `Add all the subjects of year ${year}` },
     noResults: "No subjects found.",
     savedCopy: (date) => `List not updated. You are seeing the one from ${date}.`,
     addByHand: "Add by hand",
@@ -532,6 +540,7 @@ const en: Texts = {
     noCatalogue: "These subjects are not available yet.",
     chooseAnother: "Choose another course",
     form: {
+      readyNames: ["English", "Internship", "Final exam"],
       name: "Name",
       credits: "CFU",
       year: "Year (optional)",

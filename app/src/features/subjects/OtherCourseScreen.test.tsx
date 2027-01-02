@@ -178,6 +178,21 @@ describe("the search in another course", () => {
     expect(store.saved.has(SETTINGS_KEY)).toBe(false);
   });
 
+  it("offers the whole years of the own course only", async () => {
+    // arrange
+    await openAt("/booklet/add");
+    const inOwnCourse = await screen.findAllByText("Aggiungi tutte");
+    await searchElsewhere("");
+
+    // act
+    await press("Astronomia, triennale, L-01");
+
+    // assert
+    expect(inOwnCourse).toHaveLength(1);
+    expect(await screen.findByRole("checkbox", mechanicsOption)).toBeTruthy();
+    expect(screen.queryByText("Aggiungi tutte")).toBeNull();
+  });
+
   // The button of the page and the one of the phone, or of the browser.
   it.each([
     ["its button", () => press("Indietro")],

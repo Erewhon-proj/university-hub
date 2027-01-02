@@ -7,6 +7,7 @@ import { useUniversity } from "../university/UniversityContext";
 import {
   addManualSubject,
   addSubject,
+  addSubjects,
   listKey,
   removeSubject,
   setResult,
@@ -25,6 +26,8 @@ type SubjectsContextValue = {
   subjects: ChosenSubject[];
   /** Adds a subject of the catalogue of the current course, or of the course of `origin`. */
   add: (subject: Subject, origin: SubjectOrigin | null) => void;
+  /** Adds many subjects of the catalogue of the current course, in one change. */
+  addAll: (subjects: Subject[]) => void;
   /** Adds a subject written by hand. */
   addManual: (subject: ManualSubject) => void;
   /** Removes a chosen subject by its id. */
@@ -41,6 +44,7 @@ const SubjectsContext = createContext<SubjectsContextValue>({
   currentKey: null,
   subjects: [],
   add: () => {},
+  addAll: () => {},
   addManual: () => {},
   remove: () => {},
   setResult: () => {},
@@ -77,6 +81,7 @@ export function SubjectsProvider({ initial, store, children }: SubjectsProviderP
         currentKey,
         subjects: currentKey === null ? [] : subjectsOf(lists, currentKey),
         add: (subject, origin) => update((all, key) => addSubject(all, key, subject, origin)),
+        addAll: (subjects) => update((all, key) => addSubjects(all, key, subjects, null)),
         addManual: (subject) => update((all, key) => addManualSubject(all, key, subject)),
         remove: (id) => update((all, key) => removeSubject(all, key, id)),
         setResult: (id, result) => update((all, key) => setResult(all, key, id, result)),

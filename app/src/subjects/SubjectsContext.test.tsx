@@ -3,7 +3,7 @@ import { Pressable, Text } from "react-native";
 
 import { SUBJECTS_KEY } from "../lib/storage/subjectStorage";
 import { fakeStore, type FakeStore } from "../testing/fakeStore";
-import { gravity, mechanics } from "../testing/sampleSubjects";
+import { gravity, mechanics, telescopes } from "../testing/sampleSubjects";
 import { artsDepartment, sampleCourse, scienceDepartment } from "../testing/sampleUniversity";
 import { withUniversity } from "../testing/withUniversity";
 import { useUniversity } from "../university/UniversityContext";
@@ -25,10 +25,11 @@ const withMechanics: SubjectLists = {
 
 /** Shows the ids of the chosen subjects and has a button for each function. */
 function Probe() {
-  const { subjects, add, addManual, remove, setResult } = useSubjects();
+  const { subjects, add, addAll, addManual, remove, setResult } = useSubjects();
   const { changeCourse } = useUniversity();
   const buttons = {
     "add gravity": () => add(gravity, null),
+    "add all": () => addAll([gravity, mechanics, telescopes]),
     "add history": () => addManual(history),
     "remove mechanics": () => remove(mechanics.code),
     "record 27 in mechanics": () => setResult(mechanics.code, 27),
@@ -78,6 +79,7 @@ describe("SubjectsProvider", () => {
 
   it.each([
     { button: "add gravity", shown: "chosen: 1001 1002", stored: ["1001", "1002"] },
+    { button: "add all", shown: "chosen: 1001 1002 1003", stored: ["1001", "1002", "1003"] },
     { button: "add history", shown: "chosen: 1001 manual-1", stored: ["1001", "manual-1"] },
     { button: "remove mechanics", shown: "chosen: none", stored: [] },
   ])("shows and stores the change of $button", async ({ button, shown, stored }) => {

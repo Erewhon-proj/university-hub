@@ -1,8 +1,9 @@
-import { mechanics } from "../testing/sampleSubjects";
+import { gravity, mechanics } from "../testing/sampleSubjects";
 import { sampleOrigin } from "../testing/sampleUniversity";
 import {
   addManualSubject,
   addSubject,
+  addSubjects,
   listKey,
   parseSubjectLists,
   removeSubject,
@@ -118,6 +119,21 @@ describe("addSubject", () => {
     // assert
     expect(next).toEqual({
       [master]: [chosenMechanics, { ...chosenMechanics, id: "other/1001", origin: elsewhere }],
+    });
+  });
+});
+
+describe("addSubjects", () => {
+  it("adds the missing subjects and keeps the result of one already there", () => {
+    // arrange
+    const graded = { ...chosenMechanics, result: 28 };
+
+    // act
+    const next = addSubjects({ [bachelor]: [graded] }, bachelor, [gravity, mechanics], null);
+
+    // assert
+    expect(next).toEqual({
+      [bachelor]: [graded, { ...gravity, id: gravity.code, origin: null, result: null }],
     });
   });
 });
