@@ -6,6 +6,7 @@ import { fontFamily } from "../../theme/fonts";
 import { useTheme } from "../../theme/useTheme";
 import { addMonths, isInRange, monthGrid, type DayRange, type Month } from "./calendar";
 import { fullDay, monthName, weekdayNames } from "./dates";
+import { PressableScale } from "../../ui/PressableScale";
 
 type MonthCalendarProps = {
   month: Month;
@@ -83,14 +84,14 @@ function MonthButton({
 }) {
   const { colors } = useTheme();
   return (
-    <Pressable
+    <PressableScale
       role="button"
       aria-label={label}
       onPress={onPress}
       style={[styles.monthButton, { backgroundColor: colors.surface }]}
     >
       <Text style={[styles.month, { color: colors.ink }]}>{symbol}</Text>
-    </Pressable>
+    </PressableScale>
   );
 }
 

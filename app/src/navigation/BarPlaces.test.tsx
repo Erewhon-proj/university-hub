@@ -1,4 +1,4 @@
-import { act, fireEvent, screen, userEvent } from "@testing-library/react-native";
+import { act, fireEvent, screen, userEvent, within } from "@testing-library/react-native";
 import { router } from "expo-router";
 import { renderRouter } from "expo-router/testing-library";
 import {
@@ -194,6 +194,17 @@ describe("the places of the bottom bar", () => {
     // assert
     expect(await screen.findByText("page maps")).toBeTruthy();
     expect(screen.getByRole("tab", { name: "Mappe", selected: true })).toBeTruthy();
+  });
+
+  it("draws the booklet in its coloured square, though the catalogue does not list it", async () => {
+    // act
+    await renderBar();
+
+    // assert
+    const booklet = screen.getByRole("tab", { name: "Libretto" });
+    expect(
+      within(booklet).getByTestId("service-icon", { includeHiddenElements: true }),
+    ).toBeTruthy();
   });
 
   it("opens a favourite web app of the bar in the in-app browser", async () => {

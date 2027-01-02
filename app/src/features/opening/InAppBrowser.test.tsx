@@ -10,6 +10,7 @@ import { withSafeArea } from "../../testing/withSafeArea";
 import { COPIED_DURATION } from "./AddressPanel";
 import { InAppBrowser } from "./InAppBrowser";
 import { browserBack } from "./opening";
+import { letSheetClose } from "../../testing/sheet";
 
 const SITE = "https://site.example.org/start";
 
@@ -207,18 +208,22 @@ describe("InAppBrowser", () => {
 
     it("shows the icon, which opens the message inside the browser", async () => {
       // arrange
+      jest.useFakeTimers();
       await renderOffline();
       await press("button", "OK");
+      await letSheetClose();
 
       // act
       await press("button", unreachable);
 
       // assert
       expect(screen.getByRole("heading", { name: unreachable })).toBeTruthy();
+      jest.useRealTimers();
     });
 
     it("the back gesture closes the message before the page", async () => {
       // arrange
+      jest.useFakeTimers();
       await renderOffline();
 
       // act: the bar is hidden behind the message, so it is found among the hidden elements.
@@ -226,10 +231,12 @@ describe("InAppBrowser", () => {
         screen.getByRole("button", { name: "Chiudi il browser", includeHiddenElements: true }),
         "requestClose",
       );
+      await letSheetClose();
 
       // assert
       expect(screen.queryByRole("heading", { name: unreachable })).toBeNull();
       expect(screen.getByText(`web: ${SITE}`)).toBeTruthy();
+      jest.useRealTimers();
     });
   });
 });

@@ -172,6 +172,38 @@ export function serviceIcon(service: Service): IconName {
   return own ?? CATEGORY_ICONS[service.category];
 }
 
+/** The booklet, a module of the app on every phone, listed in Services even when no catalogue has it. */
+export const BOOKLET_SERVICE: Service = {
+  id: "booklet",
+  department: null,
+  name: { it: "Libretto", en: "Booklet" },
+  description: {
+    it: "I tuoi esami, i voti e la media, salvati solo sul telefono.",
+    en: "Your exams, grades and average, kept only on the phone.",
+  },
+  category: "study",
+  tags: [
+    { it: "Voti", en: "Grades" },
+    { it: "Esami", en: "Exams" },
+  ],
+  kind: "native",
+  author: "University Hub",
+  code: null,
+  icon: "book",
+  access: "guest",
+  url: null,
+  module: "booklet",
+  official: false,
+  app: null,
+  logo: null,
+};
+
+/** The services of a catalogue with the booklet added at the end, unless the catalogue lists it. */
+export function withAppServices(services: readonly Service[]): Service[] {
+  const listed = moduleService(services, "booklet") !== null;
+  return listed ? [...services] : [...services, BOOKLET_SERVICE];
+}
+
 /** The services the app can show: a native service of a module the app does not have is left out. */
 export function visibleServices(services: readonly Service[]): Service[] {
   return services.filter((service) => service.kind !== "native" || isAppModule(service.module));

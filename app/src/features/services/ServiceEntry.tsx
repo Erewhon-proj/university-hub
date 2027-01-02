@@ -1,13 +1,13 @@
 import { Ionicons } from "@expo/vector-icons";
-import { StyleSheet, Text, View } from "react-native";
+import { Animated, Pressable, StyleSheet, Text, View } from "react-native";
 
 import type { Service } from "../../lib/api/catalogue";
 import type { ServiceView } from "../../lib/storage/catalogueStorage";
 import { useTexts } from "../../texts";
 import { fontFamily } from "../../theme/fonts";
 import { useTheme } from "../../theme/useTheme";
+import { usePressScale } from "../../ui/animation";
 import { InfoButton } from "../../ui/InfoSheet";
-import { PressableScale } from "../../ui/PressableScale";
 import { FavouriteStar } from "./FavouriteStar";
 import { ServiceIcon } from "./ServiceIcon";
 import { useCatalogueText } from "./useCatalogueText";
@@ -49,17 +49,23 @@ export function ServiceEntry({
     ...(locked ? [texts.services.locked] : []),
   ].join(", ");
   const grid = layout === "grid";
+  // The whole card shrinks while its open area is pressed, not only the icon and the name.
+  const press = usePressScale();
   return (
-    <View
+    <Animated.View
+      testID="service-card"
       style={[
         grid ? styles.tile : styles.row,
         { backgroundColor: colors.surface, borderColor: colors.line },
+        { transform: [{ scale: press.scale }] },
       ]}
     >
-      <PressableScale
+      <Pressable
         role="button"
         aria-label={label}
         onPress={onOpen}
+        onPressIn={press.onPressIn}
+        onPressOut={press.onPressOut}
         style={grid ? styles.tileOpen : styles.rowOpen}
       >
         <ServiceIcon service={service} locked={locked} size={grid ? 44 : 48} />
@@ -79,12 +85,12 @@ export function ServiceEntry({
             </Text>
           </View>
         </View>
-      </PressableScale>
+      </Pressable>
       <View style={grid ? styles.tileActions : styles.rowActions}>
         <FavouriteStar starred={starred} onPress={onStar} name={name} />
         <InfoButton onPress={onInfo} name={name} />
       </View>
-    </View>
+    </Animated.View>
   );
 }
 

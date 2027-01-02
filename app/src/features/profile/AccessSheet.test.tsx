@@ -3,6 +3,7 @@ import { fireEvent, render, screen } from "@testing-library/react-native";
 import { withSafeArea } from "../../testing/withSafeArea";
 import { withSettings } from "../../testing/withSettings";
 import { ProfileScreen } from "./ProfileScreen";
+import { letSheetClose } from "../../testing/sheet";
 
 /** Opens the profile with the given level and presses its account button. */
 async function openSheet(accessLevel: "guest" | "verified", button: string) {
@@ -11,6 +12,11 @@ async function openSheet(accessLevel: "guest" | "verified", button: string) {
 }
 
 describe("AccessSheet", () => {
+  // Some tests run a sheet's animation on fake timers.
+  afterEach(() => {
+    jest.useRealTimers();
+  });
+
   it("makes a guest verified through the simulated verification", async () => {
     // arrange
     await openSheet("guest", "Accedi");
@@ -62,10 +68,12 @@ describe("AccessSheet", () => {
     ["verified", "Gestisci l'account", "Chiudi"],
   ] as const)("closes for a %s with its close button", async (level, open, close) => {
     // arrange
+    jest.useFakeTimers();
     await openSheet(level, open);
 
     // act
     await fireEvent.press(screen.getByRole("button", { name: close }));
+    await letSheetClose();
 
     // assert
     expect(screen.queryByText("Ufficiale dell'ateneo")).toBeNull();

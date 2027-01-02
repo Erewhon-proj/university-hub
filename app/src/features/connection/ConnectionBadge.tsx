@@ -1,10 +1,11 @@
 import { Ionicons } from "@expo/vector-icons";
-import { Pressable, StyleSheet } from "react-native";
+import { StyleSheet } from "react-native";
 
 import { useTexts } from "../../texts";
 import { useTheme } from "../../theme/useTheme";
 import { useUniversity } from "../../university/UniversityContext";
 import { useOffline } from "./useOffline";
+import { PressableScale } from "../../ui/PressableScale";
 
 /**
  * The icon shown on every screen, and in the in-app browser, while a backend cannot be reached and
@@ -19,14 +20,14 @@ export function ConnectionBadge() {
     return null;
   }
   return (
-    <Pressable
+    <PressableScale
       role="button"
       aria-label={texts.connection.unreachable}
       onPress={openMessage}
       style={[styles.badge, { backgroundColor: colors.surface, borderColor: colors.line }]}
     >
       <Ionicons name="cloud-offline-outline" size={22} color={colors.ink} aria-hidden />
-    </Pressable>
+    </PressableScale>
   );
 }
 

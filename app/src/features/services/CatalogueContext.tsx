@@ -1,4 +1,4 @@
-import { createContext, use, useState, type ReactNode } from "react";
+import { createContext, use, useMemo, useState, type ReactNode } from "react";
 
 import { loadChannels, loadServices, type Channel, type Service } from "../../lib/api/catalogue";
 import type { DataResult, FetchFunction } from "../../lib/api/dataSource";
@@ -11,7 +11,13 @@ import {
   type StoredCatalogue,
 } from "../../lib/storage/catalogueStorage";
 import type { KeyValueStore } from "../../lib/storage/keyValueStore";
-import { availableModules, loadedData, visibleServices, type AppModule } from "./catalogueRules";
+import {
+  availableModules,
+  loadedData,
+  visibleServices,
+  withAppServices,
+  type AppModule,
+} from "./catalogueRules";
 import {
   barPlaces,
   defaultPlaces,
@@ -83,6 +89,15 @@ async function loadVisibleServices(
   return result.source === "error" ? result : { ...result, data: visibleServices(result.data) };
 }
 
+/** The loaded services with those of the app, or the load itself while it loads or failed. */
+function withAppServicesIn(
+  result: DataResult<Service[]> | "loading",
+): DataResult<Service[]> | "loading" {
+  return result === "loading" || result.source === "error"
+    ? result
+    : { ...result, data: withAppServices(result.data) };
+}
+
 /** Adds an id to a list of favourites, or takes it away. */
 function toggleId(ids: readonly string[], id: string): string[] {
   return ids.includes(id) ? ids.filter((item) => item !== id) : [...ids, id];
@@ -100,10 +115,13 @@ export function CatalogueProvider({
   fetchFunction,
   children,
 }: CatalogueProviderProps) {
-  const { result: services, reload } = useDepartmentData(loadVisibleServices, fetchFunction, {
+  const { result: catalogue, reload } = useDepartmentData(loadVisibleServices, fetchFunction, {
     store,
     kind: "services",
   });
+  // The services of the app are added here rather than when loading, so a copy saved by an older
+  // version of the app lists them too.
+  const services = useMemo(() => withAppServicesIn(catalogue), [catalogue]);
   const { result: channels, reload: reloadChannels } = useDepartmentData(
     loadChannels,
     fetchFunction,

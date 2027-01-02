@@ -1,9 +1,10 @@
 import { Ionicons } from "@expo/vector-icons";
 import { Link } from "expo-router";
-import { Pressable, StyleSheet } from "react-native";
+import { StyleSheet } from "react-native";
 
 import { useTexts } from "../texts";
 import { useTheme } from "../theme/useTheme";
+import { PressableScale } from "./PressableScale";
 
 /** The round avatar at the top right of every main page, which opens the profile, as in the prototype. */
 export function ProfileButton() {
@@ -11,7 +12,7 @@ export function ProfileButton() {
   const texts = useTexts();
   return (
     <Link href="/profile" asChild>
-      <Pressable
+      <PressableScale
         role="link"
         aria-label={texts.profile.open}
         // Link passes the style on to the Pressable, and it accepts only one style object.
@@ -21,7 +22,7 @@ export function ProfileButton() {
         ])}
       >
         <Ionicons name="person-outline" size={22} color={colors.activeTint} aria-hidden />
-      </Pressable>
+      </PressableScale>
     </Link>
   );
 }

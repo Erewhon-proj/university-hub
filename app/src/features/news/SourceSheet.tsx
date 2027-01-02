@@ -1,5 +1,5 @@
 import { useState, type ReactNode } from "react";
-import { Pressable, StyleSheet, Text, View } from "react-native";
+import { StyleSheet, Text, View } from "react-native";
 
 import { useSettings } from "../../settings/SettingsContext";
 import { useTexts } from "../../texts";
@@ -10,6 +10,7 @@ import { useUniversity } from "../../university/UniversityContext";
 import { CheckRow } from "./CheckRow";
 import { useNews } from "./NewsContext";
 import { selectionOf, sourceTree, toggleSource, type SourceNode } from "./sources";
+import { PressableScale } from "../../ui/PressableScale";
 
 type FilterSheetProps = { visible: boolean; onClose: () => void };
 
@@ -60,7 +61,7 @@ export function SourceSheet({ visible, onClose }: FilterSheetProps) {
         node.closable === true ? (
           <View key={key} style={styles.closable}>
             <View style={styles.grow}>{row}</View>
-            <Pressable
+            <PressableScale
               role="button"
               aria-label={
                 open
@@ -72,7 +73,7 @@ export function SourceSheet({ visible, onClose }: FilterSheetProps) {
               style={[styles.arrow, { backgroundColor: colors.surface }]}
             >
               <Text style={[styles.arrowText, { color: colors.ink }]}>{open ? "▾" : "▸"}</Text>
-            </Pressable>
+            </PressableScale>
           </View>
         ) : (
           <View key={key}>{row}</View>

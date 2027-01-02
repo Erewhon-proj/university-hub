@@ -1,11 +1,12 @@
 import type { ReactNode } from "react";
-import { Pressable, ScrollView, StyleSheet, Text, View } from "react-native";
+import { ScrollView, StyleSheet, Text, View } from "react-native";
 import { SafeAreaView } from "react-native-safe-area-context";
 
 import { useSettings } from "../../settings/SettingsContext";
 import { useTexts } from "../../texts";
 import { fontFamily } from "../../theme/fonts";
 import { useTheme } from "../../theme/useTheme";
+import { PressableScale } from "../../ui/PressableScale";
 
 /** The page that welcomes the student and holds the choice, before the app itself. */
 export function FirstLaunchScreen({ children }: { children: ReactNode }) {
@@ -34,7 +35,7 @@ function LanguageButton() {
   const { language, updateSettings } = useSettings();
   const other = language === "it" ? "en" : "it";
   return (
-    <Pressable
+    <PressableScale
       role="button"
       onPress={() => updateSettings({ language: other })}
       style={[styles.language, { borderColor: colors.line }]}
@@ -42,7 +43,7 @@ function LanguageButton() {
       <Text style={[styles.languageText, { color: colors.ink }]}>
         {texts.profile.languageNames[other]}
       </Text>
-    </Pressable>
+    </PressableScale>
   );
 }
 

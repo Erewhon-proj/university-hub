@@ -10,6 +10,7 @@ import { defaultFilters } from "./filters";
 import { NewsFilterBar } from "./NewsFilterBar";
 import { SourceSheet } from "./SourceSheet";
 import { sampleCourse } from "../../testing/sampleUniversity";
+import { letSheetClose } from "../../testing/sheet";
 
 /** The bar with the search and the saved switch kept here, as the News screen keeps them. */
 function Bar() {
@@ -141,6 +142,7 @@ describe("NewsFilterBar", () => {
 
     // act
     await press("Fatto");
+    await letSheetClose();
 
     // assert
     expect(screen.queryByRole("checkbox", { name: "Esami" })).toBeNull();

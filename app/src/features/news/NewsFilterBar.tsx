@@ -1,5 +1,5 @@
 import { useState } from "react";
-import { Pressable, StyleSheet, Text, TextInput, View } from "react-native";
+import { StyleSheet, Text, TextInput, View } from "react-native";
 
 import { useSettings } from "../../settings/SettingsContext";
 import { useTexts } from "../../texts";
@@ -11,6 +11,7 @@ import { useNews } from "./NewsContext";
 import { PeriodSheet } from "./PeriodSheet";
 import { SourceSheet } from "./SourceSheet";
 import { TypeSheet } from "./TypeSheet";
+import { PressableScale } from "../../ui/PressableScale";
 
 type NewsFilterBarProps = {
   query: string;
@@ -92,7 +93,7 @@ type FilterButtonProps = {
 function FilterButton({ name, value, onPress }: FilterButtonProps) {
   const { colors } = useTheme();
   return (
-    <Pressable
+    <PressableScale
       role="button"
       aria-label={value === null ? name : `${name}: ${value}`}
       onPress={onPress}
@@ -101,7 +102,7 @@ function FilterButton({ name, value, onPress }: FilterButtonProps) {
       <Text numberOfLines={1} style={[styles.buttonText, { color: colors.ink }]}>
         {value === null ? `${name} ▾` : `${name} ${value} ▾`}
       </Text>
-    </Pressable>
+    </PressableScale>
   );
 }
 
@@ -110,7 +111,7 @@ function SavedToggle({ on, onPress }: { on: boolean; onPress: () => void }) {
   const texts = useTexts();
   const { colors } = useTheme();
   return (
-    <Pressable
+    <PressableScale
       role="button"
       aria-label={texts.news.filters.saved}
       aria-selected={on}
@@ -124,7 +125,7 @@ function SavedToggle({ on, onPress }: { on: boolean; onPress: () => void }) {
       <Text style={[styles.starText, { color: on ? colors.activeTint : colors.muted }]}>
         {on ? "★" : "☆"}
       </Text>
-    </Pressable>
+    </PressableScale>
   );
 }
 

@@ -1,6 +1,6 @@
 import { Ionicons } from "@expo/vector-icons";
 import { useState, type ReactNode } from "react";
-import { Pressable, ScrollView, StyleSheet, Text, View } from "react-native";
+import { ScrollView, StyleSheet, Text, View } from "react-native";
 import { SafeAreaView, useSafeAreaInsets } from "react-native-safe-area-context";
 
 import { ConnectionBadge } from "../features/connection/ConnectionBadge";
@@ -11,6 +11,7 @@ import { useTheme } from "../theme/useTheme";
 import { FadeIn } from "./FadeIn";
 import { InfoButton, InfoSheet } from "./InfoSheet";
 import { ProfileButton } from "./ProfileButton";
+import { PressableScale } from "./PressableScale";
 
 /**
  * Space left free at the bottom of every screen, so the floating tab bar covers nothing.
@@ -160,14 +161,14 @@ export function BackButton({ onPress }: { onPress: () => void }) {
   const { colors } = useTheme();
   const texts = useTexts();
   return (
-    <Pressable
+    <PressableScale
       role="button"
       aria-label={texts.common.back}
       onPress={onPress}
       style={[styles.back, { backgroundColor: colors.surface }]}
     >
       <Ionicons name="chevron-back" size={22} color={colors.ink} aria-hidden />
-    </Pressable>
+    </PressableScale>
   );
 }
 

@@ -1,6 +1,6 @@
 import { Ionicons } from "@expo/vector-icons";
 import { useState } from "react";
-import { Pressable, StyleSheet, useWindowDimensions, View } from "react-native";
+import { StyleSheet, useWindowDimensions, View } from "react-native";
 
 import { coverHeight } from "../../cover/cover";
 import { useCover } from "../../cover/CoverContext";
@@ -11,6 +11,7 @@ import { Screen } from "../../ui/Screen";
 import { CoverSheet } from "../cover/CoverSheet";
 import { InfoShortcut } from "../info/InfoShortcut";
 import { UniversitySwitcher } from "../university/UniversitySwitcher";
+import { PressableScale } from "../../ui/PressableScale";
 
 export function HomeScreen() {
   const texts = useTexts();
@@ -41,14 +42,14 @@ function HomeCover({ onChange }: { onChange: () => void }) {
         height={coverHeight(screen.width, screen.height)}
         style={styles.picture}
       />
-      <Pressable
+      <PressableScale
         role="button"
         aria-label={texts.cover.change}
         onPress={onChange}
         style={[styles.change, { backgroundColor: colors.overlay }]}
       >
         <Ionicons name="image-outline" size={20} color={colors.ink} aria-hidden />
-      </Pressable>
+      </PressableScale>
     </View>
   );
 }

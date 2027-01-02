@@ -1,4 +1,4 @@
-import { Pressable, StyleSheet, Text, View } from "react-native";
+import { StyleSheet, Text, View } from "react-native";
 
 import type { ChosenSubject } from "../../subjects/chosenSubjects";
 import { EXAM_RESULTS, type ExamResult } from "../../subjects/results";
@@ -7,6 +7,7 @@ import { fontFamily } from "../../theme/fonts";
 import { useTheme } from "../../theme/useTheme";
 import { Sheet, SheetButton, SheetTitle } from "../../ui/Sheet";
 import { resultText } from "./resultText";
+import { PressableScale } from "../../ui/PressableScale";
 
 type ResultSheetProps = {
   subject: ChosenSubject;
@@ -34,7 +35,7 @@ export function ResultSheet({ subject, visible, onClose, onChange }: ResultSheet
           const checked = result === subject.result;
           const { label, name } = resultText(result, texts.booklet);
           return (
-            <Pressable
+            <PressableScale
               key={result}
               role="radio"
               aria-checked={checked}
@@ -48,7 +49,7 @@ export function ResultSheet({ subject, visible, onClose, onChange }: ResultSheet
               <Text style={[styles.label, { color: checked ? colors.activeTint : colors.ink }]}>
                 {label}
               </Text>
-            </Pressable>
+            </PressableScale>
           );
         })}
       </View>

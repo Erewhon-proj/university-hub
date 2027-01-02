@@ -1,6 +1,6 @@
 import { router } from "expo-router";
 import { useState, type ReactNode } from "react";
-import { Pressable, StyleSheet, Text, View } from "react-native";
+import { StyleSheet, Text, View } from "react-native";
 
 import { goBack } from "../../navigation/goBack";
 import { useSettings } from "../../settings/SettingsContext";
@@ -19,6 +19,7 @@ import { AccessSheet } from "./AccessSheet";
 import { BackendAddressForm } from "./BackendAddressForm";
 import { LevelBar } from "./LevelBar";
 import { ThemeCards } from "./ThemeCards";
+import { PressableScale } from "../../ui/PressableScale";
 
 /** The profile: access level, theme, language, the chosen university and the backend. */
 export function ProfileScreen() {
@@ -39,13 +40,13 @@ export function ProfileScreen() {
       <View style={styles.header}>
         <Text style={[styles.muted, { color: colors.muted }]}>{universityName}</Text>
         <LevelBar level={settings.accessLevel} />
-        <Pressable
+        <PressableScale
           role="button"
           onPress={() => setOpenSheet("access")}
           style={[styles.account, { backgroundColor: colors.surface, borderColor: colors.line }]}
         >
           <Text style={[styles.accountText, { color: colors.ink }]}>{accountLabel}</Text>
-        </Pressable>
+        </PressableScale>
       </View>
 
       <Section title={texts.profile.appearance}>
@@ -64,7 +65,7 @@ export function ProfileScreen() {
       </Section>
 
       <Section title={texts.profile.yourApp}>
-        <Pressable
+        <PressableScale
           role="button"
           onPress={() => setOpenSheet("university")}
           style={[styles.row, { backgroundColor: colors.surface }]}
@@ -73,8 +74,8 @@ export function ProfileScreen() {
           <Text style={[styles.muted, styles.rowValue, { color: colors.muted }]}>
             {universityName}
           </Text>
-        </Pressable>
-        <Pressable
+        </PressableScale>
+        <PressableScale
           role="button"
           onPress={() => setOpenSheet("bar")}
           style={[styles.row, { backgroundColor: colors.surface }]}
@@ -83,7 +84,7 @@ export function ProfileScreen() {
           <Text style={[styles.muted, styles.rowValue, { color: colors.muted }]}>
             {texts.bar.edit}
           </Text>
-        </Pressable>
+        </PressableScale>
       </Section>
 
       <Section title={texts.profile.backend.title}>

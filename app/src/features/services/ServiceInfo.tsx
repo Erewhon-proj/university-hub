@@ -1,6 +1,6 @@
 import { Ionicons } from "@expo/vector-icons";
 import type { ReactNode } from "react";
-import { Linking, Pressable, StyleSheet, Text, View } from "react-native";
+import { Linking, StyleSheet, Text, View } from "react-native";
 
 import type { Channel, Service } from "../../lib/api/catalogue";
 import { useTexts } from "../../texts";
@@ -12,6 +12,7 @@ import { useCatalogue } from "./CatalogueContext";
 import { issuesUrl, KIND_BADGES } from "./catalogueRules";
 import { FavouriteStar } from "./FavouriteStar";
 import { useCatalogueText } from "./useCatalogueText";
+import { PressableScale } from "../../ui/PressableScale";
 
 type InfoHeadingProps = {
   name: string;
@@ -48,9 +49,9 @@ function OpensLine({ way }: { way: string }) {
 function OutsideLink({ label, url }: { label: string; url: string }) {
   const { colors } = useTheme();
   return (
-    <Pressable role="link" onPress={() => void Linking.openURL(url)}>
+    <PressableScale role="link" onPress={() => void Linking.openURL(url)}>
       <Text style={[styles.link, { color: colors.activeTint }]}>{label}</Text>
-    </Pressable>
+    </PressableScale>
   );
 }
 
@@ -59,7 +60,7 @@ function ReportButton({ url }: { url: string }) {
   const { colors } = useTheme();
   const texts = useTexts();
   return (
-    <Pressable
+    <PressableScale
       role="link"
       aria-label={texts.infoSheet.report}
       onPress={() => void Linking.openURL(url)}
@@ -67,7 +68,7 @@ function ReportButton({ url }: { url: string }) {
       style={styles.action}
     >
       <Ionicons name="flag-outline" size={22} color={colors.muted} aria-hidden />
-    </Pressable>
+    </PressableScale>
   );
 }
 

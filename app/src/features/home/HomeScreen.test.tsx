@@ -3,8 +3,14 @@ import { fireEvent, render, screen } from "@testing-library/react-native";
 import { withCover } from "../../testing/withCover";
 import { withSafeArea } from "../../testing/withSafeArea";
 import { HomeScreen } from "./HomeScreen";
+import { letSheetClose } from "../../testing/sheet";
 
 describe("HomeScreen", () => {
+  // Some tests run a sheet's animation on fake timers.
+  afterEach(() => {
+    jest.useRealTimers();
+  });
+
   it("shows the switcher in place of its title, also when no university is chosen", async () => {
     // arrange
     await render(withSafeArea(<HomeScreen />));
@@ -47,11 +53,13 @@ describe("HomeScreen", () => {
 
   it("closes the cover choices with Fatto", async () => {
     // arrange
+    jest.useFakeTimers();
     await render(withSafeArea(withCover(<HomeScreen />)));
     await fireEvent.press(screen.getByRole("button", { name: "Cambia copertina" }));
 
     // act
     await fireEvent.press(screen.getByRole("button", { name: "Fatto" }));
+    await letSheetClose();
 
     // assert
     expect(screen.queryByRole("radio", { name: "Città" })).toBeNull();

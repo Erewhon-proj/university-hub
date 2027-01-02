@@ -1,6 +1,6 @@
 import { Ionicons } from "@expo/vector-icons";
 import { useState } from "react";
-import { Pressable, StyleSheet, Text, View } from "react-native";
+import { StyleSheet, Text, View } from "react-native";
 
 import { useSettings } from "../../settings/SettingsContext";
 import { useTexts } from "../../texts";
@@ -9,6 +9,7 @@ import { useTheme } from "../../theme/useTheme";
 import { localizedText } from "../../university/localizedText";
 import { useUniversity } from "../../university/UniversityContext";
 import { UniversitySheet } from "./UniversitySheet";
+import { PressableScale } from "../../ui/PressableScale";
 
 /** The pill at the top of Home: where the student studies. Pressing it opens the choice. */
 export function UniversitySwitcher() {
@@ -24,7 +25,7 @@ export function UniversitySwitcher() {
 
   return (
     <>
-      <Pressable
+      <PressableScale
         role="button"
         aria-label={parts.filter((part) => part !== null).join(", ")}
         onPress={() => setOpen(true)}
@@ -39,7 +40,7 @@ export function UniversitySwitcher() {
           )}
         </View>
         <Ionicons name="chevron-down" size={18} color={colors.ink} aria-hidden />
-      </Pressable>
+      </PressableScale>
       <UniversitySheet visible={open} onClose={() => setOpen(false)} />
     </>
   );

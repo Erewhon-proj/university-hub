@@ -19,6 +19,7 @@ import { withUniversity } from "../../testing/withUniversity";
 import { Screen } from "../../ui/Screen";
 import { savedAtText } from "../services/savedCopy";
 import { ConnectionMessage } from "./ConnectionMessage";
+import { letSheetClose } from "../../testing/sheet";
 
 const title = "Backend non raggiungibile";
 
@@ -69,6 +70,7 @@ describe("ConnectionMessage and ConnectionBadge", () => {
 
     // act
     await press("OK");
+    await letSheetClose();
     const headingAfterOk = screen.queryByRole("heading", { name: title });
     await press(title);
 
@@ -86,6 +88,7 @@ describe("ConnectionMessage and ConnectionBadge", () => {
 
     // act
     await press("Riprova");
+    await letSheetClose();
 
     // assert
     expect(screen.queryByRole("heading", { name: title })).toBeNull();
@@ -134,6 +137,7 @@ describe("ConnectionMessage and ConnectionBadge", () => {
     await act(async () => {
       handled = goBack({ type: "hardwareBackPress", timeStamp: 0 });
     });
+    await letSheetClose();
 
     // assert
     expect(handled).toBe(true);

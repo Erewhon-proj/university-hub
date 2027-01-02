@@ -1,5 +1,5 @@
 import { Ionicons } from "@expo/vector-icons";
-import { Pressable, StyleSheet, Text, View } from "react-native";
+import { StyleSheet, Text, View } from "react-native";
 
 import { useTexts } from "../../texts";
 import { fontFamily } from "../../theme/fonts";
@@ -18,6 +18,7 @@ import {
 import { useCatalogue } from "./CatalogueContext";
 import { loadedServices } from "./catalogueRules";
 import { useCatalogueText } from "./useCatalogueText";
+import { PressableScale } from "../../ui/PressableScale";
 
 /** The name of a place of the bar: the label of its module, or the name of its service. */
 export function usePlaceName(): (place: PlaceId) => string {
@@ -95,7 +96,7 @@ function PlaceRow({ name, shown, first, last, onToggle, onUp, onDown }: PlaceRow
   const { colors } = useTheme();
   return (
     <View style={[styles.row, { backgroundColor: colors.surface }]}>
-      <Pressable
+      <PressableScale
         role="checkbox"
         aria-checked={shown}
         aria-label={name}
@@ -109,7 +110,7 @@ function PlaceRow({ name, shown, first, last, onToggle, onUp, onDown }: PlaceRow
           aria-hidden
         />
         <Text style={[styles.name, { color: colors.ink }]}>{name}</Text>
-      </Pressable>
+      </PressableScale>
       {shown && (
         <>
           <MoveButton
@@ -140,7 +141,7 @@ type MoveButtonProps = {
 function MoveButton({ label, icon, disabled, onPress }: MoveButtonProps) {
   const { colors } = useTheme();
   return (
-    <Pressable
+    <PressableScale
       role="button"
       aria-label={label}
       aria-disabled={disabled}
@@ -150,13 +151,18 @@ function MoveButton({ label, icon, disabled, onPress }: MoveButtonProps) {
       style={styles.move}
     >
       <Ionicons name={icon} size={20} color={disabled ? colors.line : colors.ink} aria-hidden />
-    </Pressable>
+    </PressableScale>
   );
 }
+
+// A row is as tall with its arrows as without them, so checking or unchecking a place does not
+// change the height of the sheet and move its top edge.
+const ROW_HEIGHT = 48;
 
 const styles = StyleSheet.create({
   hint: { fontFamily: fontFamily.regular, fontSize: 14, marginBottom: 4 },
   row: {
+    minHeight: ROW_HEIGHT,
     flexDirection: "row",
     alignItems: "center",
     borderRadius: 14,

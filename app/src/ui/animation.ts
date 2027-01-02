@@ -1,5 +1,5 @@
 import { useEffect, useState } from "react";
-import { Animated, Platform } from "react-native";
+import { Animated, Platform, type GestureResponderEvent } from "react-native";
 
 // The web has no native animation driver: there the animations run in JavaScript.
 export const useNativeDriver = Platform.OS !== "web";
@@ -37,4 +37,40 @@ export function usePop(): { scale: Animated.Value; pop: () => void } {
     ]).start();
   }
   return { scale, pop };
+}
+
+/** How small an element gets while a finger presses it. */
+export const PRESSED_SCALE = 0.95;
+
+type PressHandler = ((event: GestureResponderEvent) => void) | null | undefined;
+
+/**
+ * The shrink of an element while a finger presses it, and the spring back when it is let go, so
+ * every tap is felt. Returns the value to put in a `scale` transform, and the press handlers for
+ * the `Pressable` that is pressed, which call the ones given after the animation starts. The
+ * scaled element can be the `Pressable` itself or a card around it.
+ */
+export function usePressScale(
+  onPressIn?: PressHandler,
+  onPressOut?: PressHandler,
+): {
+  scale: Animated.Value;
+  onPressIn: (event: GestureResponderEvent) => void;
+  onPressOut: (event: GestureResponderEvent) => void;
+} {
+  const [scale] = useState(() => new Animated.Value(1));
+  function springTo(toValue: number) {
+    Animated.spring(scale, { toValue, useNativeDriver, speed: 40, bounciness: 6 }).start();
+  }
+  return {
+    scale,
+    onPressIn: (event) => {
+      springTo(PRESSED_SCALE);
+      onPressIn?.(event);
+    },
+    onPressOut: (event) => {
+      springTo(1);
+      onPressOut?.(event);
+    },
+  };
 }

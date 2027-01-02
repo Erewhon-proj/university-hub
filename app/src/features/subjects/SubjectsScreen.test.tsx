@@ -19,6 +19,7 @@ import { useUniversity } from "../../university/UniversityContext";
 import { BookletScreen } from "../booklet/BookletScreen";
 import { ManualSubjectScreen } from "./ManualSubjectScreen";
 import { SubjectsScreen } from "./SubjectsScreen";
+import { letSheetClose } from "../../testing/sheet";
 
 const Nothing = () => null;
 
@@ -121,6 +122,7 @@ describe("the pages that add subjects", () => {
     await fireEvent.press(screen.getByRole("checkbox", option));
     const asked = screen.queryByText("Rimuovere Meccanica celeste?");
     await press(button);
+    await letSheetClose();
 
     // assert
     expect(asked).not.toBeNull();

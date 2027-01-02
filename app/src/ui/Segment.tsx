@@ -1,7 +1,8 @@
-import { Pressable, StyleSheet, Text, View } from "react-native";
+import { StyleSheet, Text, View } from "react-native";
 
 import { fontFamily } from "../theme/fonts";
 import { useTheme } from "../theme/useTheme";
+import { PressableScale } from "./PressableScale";
 
 type SegmentOption<T extends string> = {
   value: T;
@@ -30,7 +31,7 @@ export function Segment<T extends string>({ label, options, value, onChange }: S
       {options.map((option) => {
         const checked = option.value === value;
         return (
-          <Pressable
+          <PressableScale
             key={option.value}
             role="radio"
             aria-checked={checked}
@@ -41,7 +42,7 @@ export function Segment<T extends string>({ label, options, value, onChange }: S
             <Text style={[styles.text, { color: checked ? colors.activeTint : colors.ink }]}>
               {option.label}
             </Text>
-          </Pressable>
+          </PressableScale>
         );
       })}
     </View>

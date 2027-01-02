@@ -1,7 +1,7 @@
 import { Ionicons } from "@expo/vector-icons";
 import { router } from "expo-router";
 import type { ComponentProps } from "react";
-import { Linking, Pressable, StyleSheet, Text, View } from "react-native";
+import { Linking, StyleSheet, Text, View } from "react-native";
 
 import type { InfoSheet } from "../../lib/api/universities";
 import { goBack } from "../../navigation/goBack";
@@ -13,6 +13,7 @@ import { Screen } from "../../ui/Screen";
 import { localizedText, type LocalizedText } from "../../university/localizedText";
 import { useUniversity } from "../../university/UniversityContext";
 import { contactsOf, type Contact, type ContactKind } from "./contacts";
+import { PressableScale } from "../../ui/PressableScale";
 
 const ICONS: Record<ContactKind, ComponentProps<typeof Ionicons>["name"]> = {
   address: "location-outline",
@@ -84,7 +85,7 @@ function ContactRow({ contact: { kind, text, url } }: { contact: Contact }) {
     return <View style={styles.row}>{content}</View>;
   }
   return (
-    <Pressable
+    <PressableScale
       role="link"
       aria-label={`${label}, ${text}`}
       // A device that cannot open the link, such as a tablet without calls, still shows the text.
@@ -92,7 +93,7 @@ function ContactRow({ contact: { kind, text, url } }: { contact: Contact }) {
       style={styles.row}
     >
       {content}
-    </Pressable>
+    </PressableScale>
   );
 }
 

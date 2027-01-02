@@ -1,6 +1,6 @@
 import { router, useFocusEffect, useLocalSearchParams } from "expo-router";
 import { useCallback } from "react";
-import { BackHandler, Linking, Pressable, StyleSheet, Text, View } from "react-native";
+import { BackHandler, Linking, StyleSheet, Text, View } from "react-native";
 
 import type { NewsItem } from "../../lib/api/news";
 import { useTexts } from "../../texts";
@@ -10,6 +10,7 @@ import { Screen } from "../../ui/Screen";
 import { SheetButton } from "../../ui/Sheet";
 import { useNews } from "./NewsContext";
 import { NewsMeta, StarButton } from "./NewsParts";
+import { PressableScale } from "../../ui/PressableScale";
 
 /** One news item whole, found by its address among the loaded and the saved news. */
 export function NewsDetailScreen() {
@@ -88,14 +89,14 @@ function NewsDetail({ item }: { item: NewsItem }) {
       {item.links.length > 0 && (
         <View style={[styles.links, { backgroundColor: colors.surface }]}>
           {item.links.map((link) => (
-            <Pressable
+            <PressableScale
               key={link.url}
               role="link"
               onPress={() => openLink(link.url)}
               style={styles.link}
             >
               <Text style={[styles.linkText, { color: colors.activeTint }]}>{link.text}</Text>
-            </Pressable>
+            </PressableScale>
           ))}
         </View>
       )}

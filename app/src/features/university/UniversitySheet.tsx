@@ -1,5 +1,5 @@
 import { useState } from "react";
-import { Pressable, StyleSheet, Text, View } from "react-native";
+import { StyleSheet, Text, View } from "react-native";
 
 import { useSettings } from "../../settings/SettingsContext";
 import { useTexts } from "../../texts";
@@ -11,6 +11,7 @@ import type { ChoiceDraft } from "../../university/draft";
 import { localizedText } from "../../university/localizedText";
 import { useUniversity } from "../../university/UniversityContext";
 import { ChoiceSteps } from "./ChoiceSteps";
+import { PressableScale } from "../../ui/PressableScale";
 
 type UniversitySheetProps = {
   visible: boolean;
@@ -88,7 +89,7 @@ function ChoiceRow({ part, value, onChange }: ChoiceRowProps) {
         <Text style={[styles.label, { color: colors.muted }]}>{texts.university.parts[part]}</Text>
         <Text style={[styles.value, { color: colors.ink }]}>{value}</Text>
       </View>
-      <Pressable
+      <PressableScale
         role="button"
         aria-label={texts.university.changePart[part]}
         onPress={onChange}
@@ -97,7 +98,7 @@ function ChoiceRow({ part, value, onChange }: ChoiceRowProps) {
         <Text style={[styles.changeText, { color: colors.activeTint }]}>
           {texts.university.change}
         </Text>
-      </Pressable>
+      </PressableScale>
     </View>
   );
 }

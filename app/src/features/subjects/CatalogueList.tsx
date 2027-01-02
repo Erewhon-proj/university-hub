@@ -1,6 +1,6 @@
 import { Ionicons } from "@expo/vector-icons";
 import { useState } from "react";
-import { Pressable, StyleSheet, Text, View } from "react-native";
+import { StyleSheet, Text, View } from "react-native";
 
 import type { Subject } from "../../lib/api/subjects";
 import { subjectsByYear } from "../../subjects/catalogue";
@@ -11,6 +11,7 @@ import { useTexts } from "../../texts";
 import { fontFamily } from "../../theme/fonts";
 import { useTheme } from "../../theme/useTheme";
 import { RemoveSheet } from "./RemoveSheet";
+import { PressableScale } from "../../ui/PressableScale";
 
 type CatalogueListProps = {
   /** The key of the list that the chosen subjects go into. */
@@ -70,7 +71,7 @@ function SubjectOption({
   const creditsText = texts.subjects.credits(credits);
   return (
     <>
-      <Pressable
+      <PressableScale
         role="checkbox"
         aria-checked={checked}
         aria-label={`${name}, ${creditsText}`}
@@ -92,7 +93,7 @@ function SubjectOption({
           color={checked ? colors.activeTint : colors.muted}
           aria-hidden
         />
-      </Pressable>
+      </PressableScale>
       <RemoveSheet
         name={name}
         hasResult={checked && chosen.result !== null}
