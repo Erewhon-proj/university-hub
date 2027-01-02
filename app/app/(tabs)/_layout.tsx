@@ -10,7 +10,9 @@ import { tabRoutes } from "../../src/navigation/tabs";
 // BarPlaces draws the buttons, which switch tabs through the same names.
 export default function TabsLayout() {
   return (
-    <Tabs>
+    // Back goes to the page seen before, such as Services after opening Channels from it, not
+    // always to Home, the first tab.
+    <Tabs options={{ backBehavior: "history" }}>
       <TabSlot style={styles.slot} />
       <TabList asChild>
         <TabBar>
