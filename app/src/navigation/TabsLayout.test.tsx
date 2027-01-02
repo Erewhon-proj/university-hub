@@ -1,4 +1,5 @@
-import { fireEvent, screen, userEvent } from "@testing-library/react-native";
+import { act, fireEvent, screen, userEvent } from "@testing-library/react-native";
+import { router } from "expo-router";
 import { renderRouter } from "expo-router/testing-library";
 
 import TabsLayout from "../../app/(tabs)/_layout";
@@ -111,5 +112,22 @@ describe("the tab bar", () => {
 
     // assert
     expect(await screen.findByRole("button", homeSwitcher)).toBeTruthy();
+  });
+
+  it("goes back to the page seen before, not to Home", async () => {
+    // arrange
+    await renderRouter(routes, { initialUrl: "/" });
+    await userEvent.press(screen.getByRole("tab", { name: "Servizi" }));
+    await userEvent.press(screen.getByRole("tab", { name: "News" }));
+    await screen.findByRole("header", { name: "News" });
+
+    // act
+    await act(async () => {
+      router.back();
+    });
+
+    // assert
+    expect(await screen.findByRole("header", { name: "Servizi" })).toBeTruthy();
+    expect(screen.getByRole("tab", { name: "Servizi", selected: true })).toBeTruthy();
   });
 });
