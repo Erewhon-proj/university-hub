@@ -5,6 +5,7 @@ import { sampleOrigin } from "../testing/sampleUniversity";
 import {
   examList,
   examPlaces,
+  isNotUpdated,
   oldestFailedCopy,
   type ExamEntry,
   type ExamStates,
@@ -176,6 +177,11 @@ describe("examList", () => {
       expected: "unavailable",
     },
     {
+      name: "a course that the backend does not know, without a copy",
+      states: { [examPlaceKey(ownPlace)]: { data: null, status: "notServed" } },
+      expected: "unavailable",
+    },
+    {
       name: "a failure with a copy",
       states: { [examPlaceKey(ownPlace)]: { data: sampleCalendar, status: "failed" } },
       expected: "dates",
@@ -197,6 +203,33 @@ describe("examList", () => {
 
     // assert
     expect(summary(entries)).toEqual(["Meccanica celeste: none"]);
+  });
+});
+
+describe("isNotUpdated", () => {
+  it.each<{ name: string; state: ExamStates[string]; expected: boolean }>([
+    { name: "a failure without a copy", state: { data: null, status: "failed" }, expected: true },
+    {
+      name: "an unknown course with a copy",
+      state: { data: sampleCalendar, status: "notServed" },
+      expected: true,
+    },
+    {
+      name: "an unknown course without a copy",
+      state: { data: null, status: "notServed" },
+      expected: false,
+    },
+    {
+      name: "a copy while the backend is asked",
+      state: { data: sampleCalendar, status: "loading" },
+      expected: false,
+    },
+  ])("is $expected for $name", ({ state, expected }) => {
+    // act
+    const notUpdated = isNotUpdated(state);
+
+    // assert
+    expect(notUpdated).toBe(expected);
   });
 });
 
