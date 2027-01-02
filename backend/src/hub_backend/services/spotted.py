@@ -180,6 +180,9 @@ class SpottedService:
             for channel in self._channels
             if channel.university == university and channel.department in (None, department_id)
         ]
+        # Read before the posts: a collection that finishes in between must not make the old ones
+        # look fresh.
+        collected_at = self._repository.last_collection()
         stored = self._repository.posts_of(
             {channel.username for channel in channels}, self._clock() - KEEP_SPOTTED_FOR
         )
@@ -187,7 +190,7 @@ class SpottedService:
         return SpottedFeed(
             channels=[_channel(channel) for channel in channels],
             posts=[_post(post) for post in stored],
-            collected_at=self._repository.last_collection(),
+            collected_at=collected_at,
         )
 
 
