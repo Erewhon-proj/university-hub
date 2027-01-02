@@ -3,7 +3,8 @@
  * days written as `YYYY-MM-DD`, as in `periods.ts`.
  */
 import type { Language } from "../../settings/settings";
-import { dateOfDay, localDay, type Period } from "./periods";
+import { localDay } from "../../lib/localDay";
+import { dateOfDay, type Period } from "./periods";
 
 /** A day in short, such as "5 dic". */
 export function shortDay(day: string, language: Language): string {

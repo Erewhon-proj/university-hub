@@ -54,6 +54,7 @@ describe("BookletScreen", () => {
     expect(screen.getByText("Non hai ancora aggiunto materie.")).toBeTruthy();
     expect(screen.getByRole("button", { name: "Aggiungi materie" })).toBeTruthy();
     expect(screen.queryByText("Media ponderata")).toBeNull();
+    expect(screen.queryByRole("button", { name: "Prossimi appelli" })).toBeNull();
   });
 
   it.each([

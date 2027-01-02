@@ -8,6 +8,10 @@ export class BookletPage {
     await this.page.getByRole("button", { name: "Aggiungi materie", exact: true }).click();
   }
 
+  async openNextExams(): Promise<void> {
+    await this.page.getByRole("button", { name: "Prossimi appelli", exact: true }).click();
+  }
+
   /** Every subject of the list, one row each. */
   subjects(): Locator {
     return this.page.getByRole("listitem");

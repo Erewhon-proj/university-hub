@@ -1,16 +1,5 @@
 import { gravity, mechanics, sampleCatalogue, telescopes } from "../testing/sampleSubjects";
-import {
-  INITIAL_CATALOGUE,
-  nextCatalogue,
-  parseCatalogueCopy,
-  searchSubjects,
-  shortDate,
-  subjectsByYear,
-  type CatalogueEvent,
-  type CatalogueState,
-} from "./catalogue";
-
-const newerCatalogue = { ...sampleCatalogue, collectedAt: "2026-12-31T08:00:00Z" };
+import { parseCatalogueCopy, searchSubjects, shortDate, subjectsByYear } from "./catalogue";
 
 describe("searchSubjects", () => {
   it.each([
@@ -85,66 +74,6 @@ describe("parseCatalogueCopy", () => {
 function withSubject(subject: unknown): unknown {
   return { ...sampleCatalogue, subjects: [gravity, subject] };
 }
-
-describe("nextCatalogue", () => {
-  const withCopy: CatalogueState = { catalogue: sampleCatalogue, status: "loading" };
-  const current: CatalogueState = { catalogue: newerCatalogue, status: "current" };
-  const copyRead: CatalogueEvent = { type: "copyRead", catalogue: sampleCatalogue };
-
-  it.each<{ name: string; state: CatalogueState; event: CatalogueEvent; expected: CatalogueState }>(
-    [
-      { name: "shows the copy", state: INITIAL_CATALOGUE, event: copyRead, expected: withCopy },
-      {
-        name: "shows a copy read after the failure",
-        state: { catalogue: null, status: "failed" },
-        event: copyRead,
-        expected: { catalogue: sampleCatalogue, status: "failed" },
-      },
-      {
-        name: "ignores a copy read after the answer",
-        state: current,
-        event: copyRead,
-        expected: current,
-      },
-      {
-        name: "replaces the copy with the answer",
-        state: withCopy,
-        event: { type: "answered", catalogue: newerCatalogue },
-        expected: current,
-      },
-      {
-        name: "keeps the copy after a failure",
-        state: withCopy,
-        event: { type: "failed" },
-        expected: { catalogue: sampleCatalogue, status: "failed" },
-      },
-      {
-        name: "keeps the copy of a course that is no longer served",
-        state: withCopy,
-        event: { type: "notServed" },
-        expected: { catalogue: sampleCatalogue, status: "notServed" },
-      },
-      {
-        name: "keeps the copy while it tries again",
-        state: { catalogue: sampleCatalogue, status: "failed" },
-        event: { type: "retried" },
-        expected: withCopy,
-      },
-      {
-        name: "forgets the catalogue of before when the page opens",
-        state: { catalogue: sampleCatalogue, status: "current" },
-        event: { type: "opened" },
-        expected: INITIAL_CATALOGUE,
-      },
-    ],
-  )("$name", ({ state, event, expected }) => {
-    // act
-    const next = nextCatalogue(state, event);
-
-    // assert
-    expect(next).toEqual(expected);
-  });
-});
 
 describe("shortDate", () => {
   it("writes day and month with two figures", () => {

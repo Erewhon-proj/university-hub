@@ -193,6 +193,17 @@ const it = {
       cancel: "Annulla",
     },
   },
+  exams: {
+    title: "Prossimi appelli",
+    none: "Nessun appello in programma",
+    byHand: "Materia aggiunta a mano, date non disponibili",
+    unavailable: "Date non disponibili",
+    // The backend may have to read the site of the university first, slowly as the site asks.
+    loading: "Caricamento delle date. La prima volta può servire circa un minuto.",
+    allTaken: "Non hai altri esami da dare.",
+    special: "Straordinario o riservato",
+    savedCopy: (date: string) => `Date non aggiornate. Vedi quelle del ${date}.`,
+  },
   profile: {
     open: "Profilo",
     signIn: "Accedi",
@@ -553,6 +564,16 @@ const en: Texts = {
       confirm: "Remove",
       cancel: "Cancel",
     },
+  },
+  exams: {
+    title: "Next exams",
+    none: "No exams scheduled",
+    byHand: "Added by hand, dates not available",
+    unavailable: "Dates not available",
+    loading: "Loading the dates. The first time it can take about a minute.",
+    allTaken: "You have no exams left to take.",
+    special: "Special or reserved",
+    savedCopy: (date) => `Dates not updated. You are seeing those from ${date}.`,
   },
   profile: {
     open: "Profile",

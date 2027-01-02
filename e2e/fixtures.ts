@@ -3,6 +3,7 @@ import { createBdd, test as base } from "playwright-bdd";
 
 import { AppShell } from "./pages/app-shell.page";
 import { BookletPage } from "./pages/booklet.page";
+import { ExamsPage } from "./pages/exams.page";
 import { FirstLaunchPage } from "./pages/first-launch.page";
 import { HomePage } from "./pages/home.page";
 import { InfoPage } from "./pages/info.page";
@@ -12,6 +13,7 @@ import { SubjectsPage } from "./pages/subjects.page";
 type PageObjects = {
   appShell: AppShell;
   bookletPage: BookletPage;
+  examsPage: ExamsPage;
   firstLaunchPage: FirstLaunchPage;
   homePage: HomePage;
   infoPage: InfoPage;
@@ -29,6 +31,7 @@ type AppChecks = {
 export const test = base.extend<PageObjects & AppChecks>({
   appShell: async ({ page }, use) => use(new AppShell(page)),
   bookletPage: async ({ page }, use) => use(new BookletPage(page)),
+  examsPage: async ({ page }, use) => use(new ExamsPage(page)),
   firstLaunchPage: async ({ page }, use) => use(new FirstLaunchPage(page)),
   homePage: async ({ page }, use) => use(new HomePage(page)),
   infoPage: async ({ page }, use) => use(new InfoPage(page)),

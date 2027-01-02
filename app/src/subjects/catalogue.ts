@@ -1,6 +1,6 @@
 /**
- * The catalogue of a degree course: how it is searched and divided by year, how its copy on the
- * device is read, and which one is shown while the backend is asked for the current one.
+ * The catalogue of a degree course: how it is searched and divided by year, and how its copy on the
+ * device is read.
  */
 import type { Subject, SubjectCatalogue } from "../lib/api/subjects";
 import { isListOf, isRecord, isString } from "../lib/storage/checks";
@@ -59,43 +59,4 @@ export function parseCatalogueCopy(raw: unknown): CatalogueCopy | null {
   return isRecord(raw) && isString(raw.key) && isCatalogue(raw.catalogue)
     ? { key: raw.key, catalogue: raw.catalogue }
     : null;
-}
-
-export type CatalogueState = {
-  /** What is shown: the answer of the backend, or the copy until it comes. */
-  catalogue: SubjectCatalogue | null;
-  /**
-   * `loading` while the backend is asked, `failed` when it did not answer, `notServed` when it
-   * answered that it has no catalogue for the course.
-   */
-  status: "loading" | "current" | "failed" | "notServed";
-};
-
-export type CatalogueEvent =
-  /** The page opened, or its course changed: nothing of before is kept. */
-  | { type: "opened" }
-  /** The backend is asked again: what is shown stays. */
-  | { type: "retried" }
-  | { type: "copyRead"; catalogue: SubjectCatalogue }
-  | { type: "answered"; catalogue: SubjectCatalogue }
-  | { type: "failed" }
-  | { type: "notServed" };
-
-export const INITIAL_CATALOGUE: CatalogueState = { catalogue: null, status: "loading" };
-
-export function nextCatalogue(state: CatalogueState, event: CatalogueEvent): CatalogueState {
-  switch (event.type) {
-    case "opened":
-      return INITIAL_CATALOGUE;
-    case "retried":
-      return { ...state, status: "loading" };
-    case "copyRead":
-      // The backend can answer before the device has read its copy, which is then older.
-      return state.status === "current" ? state : { ...state, catalogue: event.catalogue };
-    case "answered":
-      return { catalogue: event.catalogue, status: "current" };
-    case "failed":
-    case "notServed":
-      return { ...state, status: event.type };
-  }
 }

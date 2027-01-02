@@ -1,4 +1,4 @@
-import { dateOfDay, daysBefore, localDay, passesPeriod, type Period } from "./periods";
+import { dateOfDay, daysBefore, passesPeriod, type Period } from "./periods";
 
 // Local moments, so the tests hold in any time zone.
 const NOW = new Date(2026, 11, 30, 10, 0);
@@ -8,15 +8,7 @@ function publishedOn(day: number, hour = 12): { publishedAt: string } {
   return { publishedAt: new Date(2026, 11, day, hour).toISOString() };
 }
 
-describe("localDay", () => {
-  it("writes the local day with two digits for month and day", () => {
-    // act
-    const day = localDay(new Date(2026, 0, 5, 23, 30));
-
-    // assert
-    expect(day).toBe("2026-01-05");
-  });
-
+describe("daysBefore", () => {
   it("counts days back across the start of a month", () => {
     // act
     const day = daysBefore(new Date(2026, 2, 2), 3);
