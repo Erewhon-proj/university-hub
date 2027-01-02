@@ -155,9 +155,14 @@ function MoveButton({ label, icon, disabled, onPress }: MoveButtonProps) {
   );
 }
 
+// A row is as tall with its arrows as without them, so checking or unchecking a place does not
+// change the height of the sheet and move its top edge.
+const ROW_HEIGHT = 48;
+
 const styles = StyleSheet.create({
   hint: { fontFamily: fontFamily.regular, fontSize: 14, marginBottom: 4 },
   row: {
+    minHeight: ROW_HEIGHT,
     flexDirection: "row",
     alignItems: "center",
     borderRadius: 14,

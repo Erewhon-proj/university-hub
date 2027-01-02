@@ -10,6 +10,7 @@ import { sampleOrigin } from "../../testing/sampleUniversity";
 import { withSafeArea } from "../../testing/withSafeArea";
 import { SAMPLE_KEY, withSubjects } from "../../testing/withSubjects";
 import { BookletScreen } from "./BookletScreen";
+import { letSheetClose } from "../../testing/sheet";
 
 /** Mechanics, 9 credits, and gravity, 6 credits, each with its result. */
 function booklet(ofMechanics: ExamResult | null, ofGravity: ExamResult | null): SubjectLists {
@@ -118,6 +119,7 @@ describe("BookletScreen", () => {
     // act
     await fireEvent.press(screen.getByRole("button", { name: /^Gravità e orbite, 6 CFU/ }));
     await press("radio", radio);
+    await letSheetClose();
 
     // assert
     expect(screen.queryByRole("radiogroup")).toBeNull();
@@ -209,6 +211,7 @@ describe("BookletScreen", () => {
 
     // act
     await press("button", "Annulla");
+    await letSheetClose();
 
     // assert
     expect(shown).toHaveLength(warnings);
