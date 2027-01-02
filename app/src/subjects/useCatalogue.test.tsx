@@ -20,14 +20,15 @@ import { SubjectsProvider } from "./SubjectsContext";
 import { useCatalogue } from "./useCatalogue";
 
 const firstCourse = { key: "example/science/l-01", courseId: "l-01" };
+type Course = { key: string | null; courseId: string };
 const secondCourse = { key: "example/science/l-02", courseId: "l-02" };
 
 const savedCatalogue: SubjectCatalogue = { ...sampleCatalogue, subjects: [mechanics] };
 const newCatalogue: SubjectCatalogue = { ...sampleCatalogue, subjects: [mechanics, gravity] };
 
 /** Shows the codes of the catalogue and its status, and can try again and change course. */
-function Probe() {
-  const [{ key, courseId }, setCourse] = useState(firstCourse);
+function Probe({ initial = firstCourse }: { initial?: Course }) {
+  const [{ key, courseId }, setCourse] = useState(initial);
   const { catalogue, status, retry } = useCatalogue(key, courseId);
   const codes = catalogue?.subjects.map(({ code }) => code).join(" ") ?? "none";
   return (
@@ -49,14 +50,22 @@ function storedCopy(store: FakeStore): unknown {
 }
 
 /** Opens the app at an address: the probe is a page, and there is another one to come from. */
-async function openPage(store: FakeStore, fakeFetch: FakeFetch, initialUrl = "/") {
+async function openPage(
+  store: FakeStore,
+  fakeFetch: FakeFetch,
+  initialUrl = "/",
+  initial: Course = firstCourse,
+) {
   replaceGlobalFetch(fakeFetch);
   const Layout = () => (
     <SubjectsProvider initial={{}} store={store}>
       <Stack />
     </SubjectsProvider>
   );
-  await renderRouter({ _layout: Layout, index: Probe, other: () => null }, { initialUrl });
+  await renderRouter(
+    { _layout: Layout, index: () => <Probe initial={initial} />, other: () => null },
+    { initialUrl },
+  );
 }
 
 async function press(name: string) {
@@ -117,6 +126,32 @@ describe("useCatalogue", () => {
   ])("$name when the backend fails", async ({ store, shown }) => {
     // act
     await openPage(store, failingNetwork());
+
+    // assert
+    expect(await screen.findByText(shown)).toBeTruthy();
+  });
+
+  it.each([
+    { name: "the backend fails", fakeFetch: failingNetwork(), shown: "none, failed" },
+    { name: "it answers", fakeFetch: answering(newCatalogue), shown: "1001 1002, current" },
+  ])("neither shows nor replaces the copy without its key when $name", async (example) => {
+    // arrange
+    const store = storeWithCopy();
+
+    // act
+    await openPage(store, example.fakeFetch, "/", { ...secondCourse, key: null });
+
+    // assert
+    expect(await screen.findByText(example.shown)).toBeTruthy();
+    expect(storedCopy(store)).toEqual({ key: firstCourse.key, catalogue: savedCatalogue });
+  });
+
+  it.each([
+    { name: "a course that the backend does not know", status: 404, shown: "none, notServed" },
+    { name: "a backend that cannot read the source", status: 502, shown: "none, failed" },
+  ])("tells apart $name", async ({ status, shown }) => {
+    // act
+    await openPage(fakeStore(), answering({ detail: "No subjects" }, status));
 
     // assert
     expect(await screen.findByText(shown)).toBeTruthy();

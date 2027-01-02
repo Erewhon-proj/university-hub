@@ -6,6 +6,7 @@ import type { SubjectLists } from "../../subjects/chosenSubjects";
 import type { ExamResult } from "../../subjects/results";
 import { fakeStore, type FakeStore } from "../../testing/fakeStore";
 import { gravity, mechanics } from "../../testing/sampleSubjects";
+import { sampleOrigin } from "../../testing/sampleUniversity";
 import { withSafeArea } from "../../testing/withSafeArea";
 import { SAMPLE_KEY, withSubjects } from "../../testing/withSubjects";
 import { BookletScreen } from "./BookletScreen";
@@ -14,8 +15,8 @@ import { BookletScreen } from "./BookletScreen";
 function booklet(ofMechanics: ExamResult | null, ofGravity: ExamResult | null): SubjectLists {
   return {
     [SAMPLE_KEY]: [
-      { ...mechanics, id: mechanics.code, result: ofMechanics },
-      { ...gravity, id: gravity.code, result: ofGravity },
+      { ...mechanics, id: mechanics.code, origin: null, result: ofMechanics },
+      { ...gravity, id: gravity.code, origin: null, result: ofGravity },
     ],
   };
 }
@@ -126,6 +127,24 @@ describe("BookletScreen", () => {
     expect(screen.getByText(shown)).toBeTruthy();
     expect(numberUnder("Media ponderata").getByText(average)).toBeTruthy();
     expect(JSON.parse(store.saved.get(SUBJECTS_KEY) ?? "null")).toEqual(booklet(30, stored));
+  });
+
+  it.each([
+    { language: "it" as const, credits: "9 CFU · Astronomia, triennale", grade: "voto: nessuno" },
+    { language: "en" as const, credits: "9 CFU · Astronomy, bachelor", grade: "grade: none" },
+  ])("says in $language which other course a subject comes from", async (expected) => {
+    // arrange
+    const { language, credits, grade } = expected;
+    const elective = { ...mechanics, id: mechanics.code, origin: sampleOrigin, result: null };
+
+    // act
+    await renderBooklet({ [SAMPLE_KEY]: [elective] }, { settings: { language } });
+
+    // assert
+    expect(screen.getByText(credits)).toBeTruthy();
+    expect(
+      screen.getByRole("button", { name: `Meccanica celeste, ${credits}, ${grade}` }),
+    ).toBeTruthy();
   });
 
   it("marks the recorded result and takes it away", async () => {

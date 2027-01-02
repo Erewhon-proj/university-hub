@@ -16,14 +16,15 @@ import {
   type SubjectLists,
 } from "./chosenSubjects";
 import type { ExamResult } from "./results";
+import type { SubjectOrigin } from "./subjectOrigin";
 
 type SubjectsContextValue = {
   /** The key of the list of the current course, or `null` when no department is chosen. */
   currentKey: string | null;
   /** The subjects chosen for the current course. */
   subjects: ChosenSubject[];
-  /** Adds a subject of the catalogue. */
-  add: (subject: Subject) => void;
+  /** Adds a subject of the catalogue of the current course, or of the course of `origin`. */
+  add: (subject: Subject, origin: SubjectOrigin | null) => void;
   /** Adds a subject written by hand. */
   addManual: (subject: ManualSubject) => void;
   /** Removes a chosen subject by its id. */
@@ -75,7 +76,7 @@ export function SubjectsProvider({ initial, store, children }: SubjectsProviderP
       value={{
         currentKey,
         subjects: currentKey === null ? [] : subjectsOf(lists, currentKey),
-        add: (subject) => update((all, key) => addSubject(all, key, subject)),
+        add: (subject, origin) => update((all, key) => addSubject(all, key, subject, origin)),
         addManual: (subject) => update((all, key) => addManualSubject(all, key, subject)),
         remove: (id) => update((all, key) => removeSubject(all, key, id)),
         setResult: (id, result) => update((all, key) => setResult(all, key, id, result)),

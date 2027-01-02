@@ -1,27 +1,36 @@
 import { mechanics } from "../testing/sampleSubjects";
+import { sampleOrigin } from "../testing/sampleUniversity";
 import {
   addManualSubject,
   addSubject,
-  findChosen,
   listKey,
   parseSubjectLists,
   removeSubject,
   setResult,
+  subjectId,
   subjectsOf,
   type ChosenSubject,
   type ManualSubject,
   type SubjectLists,
 } from "./chosenSubjects";
 import type { ExamResult } from "./results";
+import type { SubjectOrigin } from "./subjectOrigin";
 
 const bachelor = listKey("example", "science", "l-01");
 const master = listKey("example", "science", "lm-01");
 
-const chosenMechanics: ChosenSubject = { ...mechanics, id: mechanics.code, result: null };
+const chosenMechanics: ChosenSubject = {
+  ...mechanics,
+  id: mechanics.code,
+  origin: null,
+  result: null,
+};
+/** The same course in another university. */
+const elsewhere: SubjectOrigin = { ...sampleOrigin, universityId: "other" };
 const history: ManualSubject = { name: "Storia", credits: 6, years: [], semester: null };
 
 function manual(number: number): ChosenSubject {
-  return { ...history, id: `manual-${number}`, code: null, result: null };
+  return { ...history, id: `manual-${number}`, code: null, origin: null, result: null };
 }
 
 describe("listKey", () => {
@@ -44,27 +53,72 @@ describe("listKey", () => {
   });
 });
 
+describe("subjectId", () => {
+  it.each<{ name: string; key: string; origin: SubjectOrigin | null; expected: string }>([
+    { name: "of the own course", key: bachelor, origin: null, expected: "1001" },
+    { name: "of the same university", key: master, origin: sampleOrigin, expected: "1001" },
+    { name: "of another university", key: master, origin: elsewhere, expected: "other/1001" },
+    {
+      name: "of a university whose id starts the same",
+      key: listKey("example-2", "science", "l-01"),
+      origin: sampleOrigin,
+      expected: "example/1001",
+    },
+  ])("names a subject $name", ({ key, origin, expected }) => {
+    // act
+    const id = subjectId(key, mechanics.code, origin);
+
+    // assert
+    expect(id).toBe(expected);
+  });
+});
+
 describe("addSubject", () => {
   it("adds a copy of the subject only to the list of its course", () => {
     // arrange
     const lists: SubjectLists = { [master]: [manual(1)] };
 
     // act
-    const next = addSubject(lists, bachelor, mechanics);
+    const next = addSubject(lists, bachelor, mechanics, null);
 
     // assert
     expect(next).toEqual({ [master]: [manual(1)], [bachelor]: [chosenMechanics] });
   });
 
-  it("keeps a subject that is already chosen once, with its result", () => {
+  it("keeps the course a subject was taken from", () => {
+    // act
+    const next = addSubject({}, master, mechanics, sampleOrigin);
+
+    // assert
+    expect(next).toEqual({ [master]: [{ ...chosenMechanics, origin: sampleOrigin }] });
+  });
+
+  it.each<{ name: string; before: SubjectOrigin | null; after: SubjectOrigin | null }>([
+    { name: "from the same catalogue", before: null, after: null },
+    { name: "from another course after the own one", before: null, after: sampleOrigin },
+    { name: "from the own course after another one", before: sampleOrigin, after: null },
+  ])("keeps a subject added again $name once, as it was", ({ before, after }) => {
     // arrange
-    const lists: SubjectLists = { [bachelor]: [{ ...chosenMechanics, result: 28 }] };
+    const lists: SubjectLists = { [master]: [{ ...chosenMechanics, origin: before, result: 28 }] };
 
     // act
-    const next = addSubject(lists, bachelor, mechanics);
+    const next = addSubject(lists, master, mechanics, after);
 
     // assert
     expect(next).toEqual(lists);
+  });
+
+  it("keeps apart two subjects with the same code in two universities", () => {
+    // arrange
+    const lists: SubjectLists = { [master]: [chosenMechanics] };
+
+    // act
+    const next = addSubject(lists, master, mechanics, elsewhere);
+
+    // assert
+    expect(next).toEqual({
+      [master]: [chosenMechanics, { ...chosenMechanics, id: "other/1001", origin: elsewhere }],
+    });
   });
 });
 
@@ -83,7 +137,7 @@ describe("addManualSubject", () => {
     // assert
     expect(subjectsOf(next, bachelor)).toEqual([
       ...before,
-      { ...history, id: expectedId, code: null, result: null },
+      { ...history, id: expectedId, code: null, origin: null, result: null },
     ]);
   });
 
@@ -95,7 +149,9 @@ describe("addManualSubject", () => {
     const lists = addManualSubject({}, bachelor, sameName);
 
     // assert
-    expect(findChosen(subjectsOf(lists, bachelor), mechanics)).toBeUndefined();
+    expect(subjectsOf(lists, bachelor).map(({ id }) => id)).not.toContain(
+      subjectId(bachelor, mechanics.code, null),
+    );
   });
 });
 
@@ -140,7 +196,10 @@ describe("parseSubjectLists", () => {
     // arrange
     const lists: SubjectLists = {
       [bachelor]: [chosenMechanics, { ...manual(1), result: 27 }],
-      [master]: [{ ...manual(1), result: "honours" }],
+      [master]: [
+        { ...manual(1), result: "honours" },
+        { ...chosenMechanics, origin: sampleOrigin },
+      ],
     };
 
     // act
@@ -163,6 +222,20 @@ describe("parseSubjectLists", () => {
 
     // assert
     expect(read).toEqual({ [bachelor]: [manual(1)] });
+  });
+
+  it.each([
+    { name: "no origin, as the first versions stored it", origin: undefined },
+    { name: "an unreadable origin", origin: { universityId: "example" } },
+  ])("keeps a subject with $name, and its result", ({ origin }) => {
+    // arrange
+    const stored = { [bachelor]: [{ ...chosenMechanics, origin, result: 27 }] };
+
+    // act
+    const read = parseSubjectLists(stored);
+
+    // assert
+    expect(read).toEqual({ [bachelor]: [{ ...chosenMechanics, result: 27 }] });
   });
 
   it.each([

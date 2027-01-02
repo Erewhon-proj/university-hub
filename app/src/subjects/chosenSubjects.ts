@@ -6,12 +6,13 @@ import type { Semester, Subject } from "../lib/api/subjects";
 import { isNullOr, isRecord, isString } from "../lib/storage/checks";
 import { isExamResult, type ExamResult } from "./results";
 import { hasSubjectBasics, isSemester } from "./subjectChecks";
+import { parseOrigin, type SubjectOrigin } from "./subjectOrigin";
 
 /**
  * A chosen subject. It is a copy, so a new catalogue without the subject does not change it.
  */
 export type ChosenSubject = {
-  /** Unique in its list: the code of the subject, or "manual-1", "manual-2" and so on. */
+  /** Unique in its list: what `subjectId` gives, or "manual-1", "manual-2" and so on. */
   id: string;
   /** The code on the university site, or `null` for a subject added by hand. */
   code: string | null;
@@ -20,12 +21,14 @@ export type ChosenSubject = {
   /** The years of the course in which it is taught. Empty when the student did not say. */
   years: number[];
   semester: Semester | null;
+  /** The other course it was taken from, or `null` for the student's own and for one by hand. */
+  origin: SubjectOrigin | null;
   /** How the exam ended, or `null` while it is still to be taken. */
   result: ExamResult | null;
 };
 
 /** What the student writes to add a subject by hand. */
-export type ManualSubject = Omit<ChosenSubject, "id" | "code" | "result">;
+export type ManualSubject = Omit<ChosenSubject, "id" | "code" | "origin" | "result">;
 
 /** The list of every course, by the key that `listKey` gives. */
 export type SubjectLists = Record<string, ChosenSubject[]>;
@@ -49,19 +52,34 @@ export function subjectsOf(lists: SubjectLists, key: string): ChosenSubject[] {
   return lists[key] ?? [];
 }
 
-/** The chosen subject that comes from a subject of the catalogue, if it was chosen. */
-export function findChosen(chosen: ChosenSubject[], { code }: Subject): ChosenSubject | undefined {
-  return chosen.find((subject) => subject.code === code);
+/**
+ * The id that a subject of a catalogue has in the list with this key. Courses of one university
+ * share some subjects, with the same code: they are one subject. Two universities can use the same
+ * code for different subjects, so a code of another university comes after the id of that one.
+ */
+export function subjectId(key: string, code: string, origin: SubjectOrigin | null): string {
+  return origin === null || key.startsWith(`${origin.universityId}/`)
+    ? code
+    : `${origin.universityId}/${code}`;
 }
 
-/** Adds a subject of the catalogue to a list. One already there stays as it is, with its result. */
-export function addSubject(lists: SubjectLists, key: string, subject: Subject): SubjectLists {
+/**
+ * Adds a subject of a catalogue to a list: the one of its course, or the one of `origin`. A
+ * subject already there stays as it is, with its result.
+ */
+export function addSubject(
+  lists: SubjectLists,
+  key: string,
+  subject: Subject,
+  origin: SubjectOrigin | null,
+): SubjectLists {
   const chosen = subjectsOf(lists, key);
-  if (findChosen(chosen, subject)) {
+  const id = subjectId(key, subject.code, origin);
+  if (chosen.some((other) => other.id === id)) {
     return lists;
   }
   const { code, name, credits, years, semester } = subject;
-  const added = { id: code, code, name, credits, years, semester, result: null };
+  const added = { id, code, name, credits, years, semester, origin, result: null };
   return { ...lists, [key]: [...chosen, added] };
 }
 
@@ -74,7 +92,10 @@ export function addManualSubject(
   const chosen = subjectsOf(lists, key);
   const numbers = chosen.map(({ id }) => Number(MANUAL_ID.exec(id)?.[1] ?? 0));
   const id = `manual-${Math.max(0, ...numbers) + 1}`;
-  return { ...lists, [key]: [...chosen, { ...subject, id, code: null, result: null }] };
+  return {
+    ...lists,
+    [key]: [...chosen, { ...subject, id, code: null, origin: null, result: null }],
+  };
 }
 
 export function removeSubject(lists: SubjectLists, key: string, id: string): SubjectLists {
@@ -96,8 +117,11 @@ export function setResult(
   };
 }
 
-/** A stored subject whose result was not checked yet. */
-type StoredSubject = Omit<ChosenSubject, "result"> & { result?: unknown };
+/** A stored subject whose origin and result were not checked yet. */
+type StoredSubject = Omit<ChosenSubject, "origin" | "result"> & {
+  origin?: unknown;
+  result?: unknown;
+};
 
 function isStoredSubject(value: unknown): value is StoredSubject {
   return (
@@ -110,11 +134,13 @@ function isStoredSubject(value: unknown): value is StoredSubject {
 
 /**
  * Reads the subjects of a list. One without a readable result stays, with its exam still to be
- * taken: the first versions of the app stored no result.
+ * taken, and one without a readable origin stays as a subject of the student's own course: the
+ * first versions of the app stored neither.
  */
 function parseSubjects(list: unknown[]): ChosenSubject[] {
   return list.filter(isStoredSubject).map((subject) => ({
     ...subject,
+    origin: parseOrigin(subject.origin),
     result: isExamResult(subject.result) ? subject.result : null,
   }));
 }

@@ -1,11 +1,20 @@
 import type { Page } from "@playwright/test";
 
-/** The page that adds subjects: the catalogue of the course and the form to write one by hand. */
+/**
+ * The pages that add subjects: the catalogue of the student's course or of another one, and the
+ * form to write one by hand.
+ */
 export class SubjectsPage {
   constructor(private readonly page: Page) {}
 
   async select(subject: string): Promise<void> {
     await this.page.getByRole("checkbox", { name: subject }).click();
+  }
+
+  /** Opens the catalogue of another course of the same department. */
+  async openOtherCourse(course: string): Promise<void> {
+    await this.page.getByRole("button", { name: "Cerca in un altro corso", exact: true }).click();
+    await this.page.getByRole("button", { name: course, exact: true }).click();
   }
 
   async addByHand(name: string, credits: number): Promise<void> {

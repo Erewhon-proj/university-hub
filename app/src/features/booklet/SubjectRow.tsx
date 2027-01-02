@@ -2,11 +2,13 @@ import { Ionicons } from "@expo/vector-icons";
 import { useState } from "react";
 import { Pressable, StyleSheet, Text, View } from "react-native";
 
+import { useSettings } from "../../settings/SettingsContext";
 import type { ChosenSubject } from "../../subjects/chosenSubjects";
 import type { ExamResult } from "../../subjects/results";
 import { useTexts } from "../../texts";
 import { fontFamily } from "../../theme/fonts";
 import { useTheme } from "../../theme/useTheme";
+import { courseWithLevel } from "../../university/choice";
 import { RemoveSheet } from "../subjects/RemoveSheet";
 import { ResultSheet } from "./ResultSheet";
 import { resultText } from "./resultText";
@@ -22,15 +24,22 @@ type SubjectRowProps = {
 type OpenSheet = "result" | "removal";
 
 /**
- * A chosen subject, with its credits and its result. Pressing it opens the results, and the
- * button at its end removes it.
+ * A chosen subject, with its credits, the other course it comes from and its result. Pressing it
+ * opens the results, and the button at its end removes it.
  */
 export function SubjectRow({ subject, onRemove, onResult }: SubjectRowProps) {
   const { colors } = useTheme();
   const texts = useTexts();
+  const { language } = useSettings();
   const [open, setOpen] = useState<OpenSheet | null>(null);
-  const { name, result } = subject;
-  const credits = texts.subjects.credits(subject.credits);
+  const { name, origin, result } = subject;
+  const credits =
+    origin === null
+      ? texts.subjects.credits(subject.credits)
+      : texts.subjects.creditsFrom(
+          subject.credits,
+          courseWithLevel(origin.course, texts.university.levels, language, origin.mainLanguage),
+        );
   const written = result === null ? null : resultText(result, texts.booklet);
   const close = () => setOpen(null);
   return (

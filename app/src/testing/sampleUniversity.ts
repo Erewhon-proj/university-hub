@@ -1,4 +1,5 @@
 import type { Department, DegreeCourse, University } from "../lib/api/universities";
+import type { SubjectOrigin } from "../subjects/subjectOrigin";
 
 /** An invented course, for tests. */
 export const sampleCourse: DegreeCourse = {
@@ -6,6 +7,14 @@ export const sampleCourse: DegreeCourse = {
   name: { it: "Astronomia", en: "Astronomy" },
   level: "bachelor",
   website: "https://science.example.test/l-01",
+};
+
+/** Where a subject of that course comes from, for a student of another course. */
+export const sampleOrigin: SubjectOrigin = {
+  universityId: "example",
+  departmentId: "science",
+  course: { id: sampleCourse.id, name: sampleCourse.name, level: sampleCourse.level },
+  mainLanguage: "it",
 };
 
 /** An invented department with one course and a student office with every contact. */

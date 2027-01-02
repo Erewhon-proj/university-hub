@@ -139,6 +139,8 @@ const it = {
   },
   subjects: {
     credits: (credits: number) => `${credits} CFU`,
+    // The credits of a subject taken from another course, with the name of that course.
+    creditsFrom: (credits: number, course: string) => `${credits} CFU · ${course}`,
     none: "Non hai ancora aggiunto materie.",
     add: "Aggiungi materie",
     remove: (name: string) => `Rimuovi ${name}`,
@@ -147,6 +149,9 @@ const it = {
     noResults: "Nessuna materia trovata.",
     savedCopy: (date: string) => `Elenco non aggiornato. Vedi quello del ${date}.`,
     addByHand: "Aggiungi a mano",
+    searchElsewhere: "Cerca in un altro corso",
+    noCatalogue: "Queste materie non sono ancora disponibili.",
+    chooseAnother: "Scegli un altro corso",
     form: {
       name: "Nome",
       credits: "CFU",
@@ -500,6 +505,7 @@ const en: Texts = {
   subjects: {
     // The credits of Italian universities, which keep their name in English.
     credits: (credits) => `${credits} CFU`,
+    creditsFrom: (credits, course) => `${credits} CFU · ${course}`,
     none: "You have not added any subjects yet.",
     add: "Add subjects",
     remove: (name) => `Remove ${name}`,
@@ -508,6 +514,9 @@ const en: Texts = {
     noResults: "No subjects found.",
     savedCopy: (date) => `List not updated. You are seeing the one from ${date}.`,
     addByHand: "Add by hand",
+    searchElsewhere: "Search in another course",
+    noCatalogue: "These subjects are not available yet.",
+    chooseAnother: "Choose another course",
     form: {
       name: "Name",
       credits: "CFU",
