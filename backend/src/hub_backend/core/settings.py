@@ -24,3 +24,8 @@ class Settings(BaseSettings):
     collect_news: bool = True
     # Relative to `backend/`, like the index.
     catalogue_folder: Path = Path("catalogue")
+    # Time between two collections of the Spotted posts. Posts appear and disappear within
+    # minutes, and one collection reads only a few pages.
+    spotted_refresh_interval: timedelta = timedelta(minutes=15)
+    # Off in the tests, so that starting the backend never contacts Telegram.
+    collect_spotted: bool = True

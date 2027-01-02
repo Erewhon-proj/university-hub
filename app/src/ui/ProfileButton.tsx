@@ -5,7 +5,7 @@ import { Pressable, StyleSheet } from "react-native";
 import { useTexts } from "../texts";
 import { useTheme } from "../theme/useTheme";
 
-/** The round avatar at the top right of Home, which opens the profile, as in the prototype. */
+/** The round avatar at the top right of every main page, which opens the profile, as in the prototype. */
 export function ProfileButton() {
   const { colors } = useTheme();
   const texts = useTexts();

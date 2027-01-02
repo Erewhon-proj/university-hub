@@ -2,7 +2,7 @@
 
 import logging
 from collections.abc import Callable
-from datetime import timedelta
+from datetime import datetime, timedelta
 from threading import Event, Thread
 
 # How long stopping waits for a run in progress. A download may still be running after that: the
@@ -52,3 +52,17 @@ class RepeatingJob:
                 # A failed run must not end the job: the next one may work.
                 logger.exception("The background job '%s' failed", self._thread.name)
             self._stopped.wait(self._interval.total_seconds())
+
+
+def time_until_due(last: datetime | None, interval: timedelta, now: datetime) -> timedelta:
+    """How long until a collection is due, when they run every `interval`.
+
+    `last` is when the last collection that read at least one source finished, or None before the
+    first one: a collection where every source failed does not count. A server that restarts, for
+    example at every change in development, does not read the sources again before the interval
+    has passed since then. The wait is never longer than one interval, even when the last
+    collection seems to lie in the future because the clock was moved back.
+    """
+    if last is None:
+        return timedelta(0)
+    return min(interval, max(timedelta(0), last + interval - now))

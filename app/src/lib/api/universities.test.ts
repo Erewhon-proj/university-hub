@@ -58,6 +58,6 @@ describe("loadUniversity", () => {
     const result = await loadUniversity("http://hub.test", "nowhere", fakeFetch);
 
     // assert
-    expect(result).toEqual({ source: "error" });
+    expect(result).toEqual({ source: "error", answered: true });
   });
 });

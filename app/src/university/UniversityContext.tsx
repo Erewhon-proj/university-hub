@@ -99,6 +99,9 @@ export function UniversityProvider({
   }
 
   function receive(result: BackendResult<University>) {
+    // Any error counts as a failure, also one the backend gave itself, such as a university that
+    // left its index: the saved copy is then the only data the student has, and the icon of the
+    // backend is the sign that it may be old.
     if (result.source === "error") {
       dispatch({ type: "failed", hasCopy: university !== null });
       return;

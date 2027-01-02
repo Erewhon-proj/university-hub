@@ -12,12 +12,12 @@ It is a course project for Software Quality and Project Development (UNICT, 2026
 
 Work in progress:
 
-| Part                                               | State                                                                                                                                                                                                                                                                                                                                                  |
-| -------------------------------------------------- | ------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------ |
-| `backend/` Python backend (FastAPI)                | Serves the universities of the index, the subjects and the exam dates of the DMI degree courses, the news of the University of Catania and of its DMI and DIEEI departments, and the catalogue of services and channels of each department                                                                                                             |
-| `app/` mobile app (Expo, React Native, TypeScript) | Choice of university, department and degree course, contacts of the offices, subjects chosen from the catalogue of the degree course or of another one, or written by hand, their grades with the weighted average, the news of the department with search, filters and saved news, light and dark themes. The pages of the other tabs are still empty |
-| `index/` universities index                        | Catania and Torino, see [how to add one](index/README.md)                                                                                                                                                                                                                                                                                              |
-| `e2e/` end-to-end tests (Playwright)               | Choice of university, contacts, subjects, grades and tab bar, on desktop, phone and tablet                                                                                                                                                                                                                                                             |
+| Part                                               | State                                                                                                                                                                                                                                                                                                                                                                                                                                                                                               |
+| -------------------------------------------------- | --------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------- |
+| `backend/` Python backend (FastAPI)                | Serves the universities of the index, the subjects and the exam dates of the DMI degree courses, the news of the University of Catania and of its DMI and DIEEI departments, the catalogue of services and channels of each department, and the posts of the Spotted channel of the DMI                                                                                                                                                                                                             |
+| `app/` mobile app (Expo, React Native, TypeScript) | Choice of university, department and degree course, contacts of the offices, subjects chosen from the catalogue of the degree course or of another one, or written by hand, their grades with the weighted average, the news of the department with search, filters and saved news, light and dark themes. Services and Channels and links from the catalogue of the department, with an in-app browser on Android and iOS and a bottom bar the user can customise. The page of Maps is still empty |
+| `index/` universities index                        | Catania and Torino, see [how to add one](index/README.md)                                                                                                                                                                                                                                                                                                                                                                                                                                           |
+| `e2e/` end-to-end tests (Playwright)               | Choice of university, contacts, subjects, grades and tab bar, on desktop, phone and tablet                                                                                                                                                                                                                                                                                                                                                                                                          |
 
 The app will run on Android and iOS. The interface will be in Italian and English.
 
@@ -33,17 +33,18 @@ uv run uvicorn hub_backend.main:app --reload
 
 The server listens on <http://localhost:8000>:
 
-| Address                                                 | Answer                                                                                                   |
-| ------------------------------------------------------- | -------------------------------------------------------------------------------------------------------- |
-| <http://localhost:8000/health>                          | `{"status": "ok"}`                                                                                       |
-| <http://localhost:8000/v1/universities>                 | Every university, with its essential data                                                                |
-| <http://localhost:8000/v1/universities/unict>           | One university, with departments, courses and contacts                                                   |
-| <http://localhost:8000/v1/degree-courses/l-31/subjects> | The subjects of a degree course of the DMI                                                               |
-| <http://localhost:8000/v1/degree-courses/l-31/exams>    | The exam dates of a degree course of the DMI, all together under each subject                            |
-| <http://localhost:8000/v1/departments/dmi/news>         | The news of a department of Catania and of the university, newest first                                  |
-| <http://localhost:8000/v1/departments/dmi/services>     | The services of the community for the DMI and the whole university; `?category=study` keeps one category |
-| <http://localhost:8000/v1/departments/dmi/channels>     | The channels and links of the DMI and of the whole university, also with `?category=`                    |
-| <http://localhost:8000/docs>                            | Interactive documentation of the API                                                                     |
+| Address                                                 | Answer                                                                                                          |
+| ------------------------------------------------------- | --------------------------------------------------------------------------------------------------------------- |
+| <http://localhost:8000/health>                          | `{"status": "ok"}`                                                                                              |
+| <http://localhost:8000/v1/universities>                 | Every university, with its essential data                                                                       |
+| <http://localhost:8000/v1/universities/unict>           | One university, with departments, courses and contacts                                                          |
+| <http://localhost:8000/v1/degree-courses/l-31/subjects> | The subjects of a degree course of the DMI                                                                      |
+| <http://localhost:8000/v1/degree-courses/l-31/exams>    | The exam dates of a degree course of the DMI, all together under each subject                                   |
+| <http://localhost:8000/v1/departments/dmi/news>         | The news of a department of Catania and of the university, newest first                                         |
+| <http://localhost:8000/v1/departments/dmi/services>     | The services of the community for the DMI and the whole university; `?category=study` keeps one category        |
+| <http://localhost:8000/v1/departments/dmi/channels>     | The channels and links of the DMI and of the whole university, also with `?category=`                           |
+| <http://localhost:8000/v1/departments/dmi/spotted>      | The Spotted channels of the DMI and of the whole university, with their posts of the last 30 days, newest first |
+| <http://localhost:8000/docs>                            | Interactive documentation of the API                                                                            |
 
 The backend reads the index once, when it starts: restart it after a change to a file. If a file
 is not valid, the backend does not start and lists every problem. To read the index from another
@@ -61,14 +62,22 @@ answer never waits for a site. The first collection starts with the backend and 
 because the sites ask for a delay of 10 seconds between two pages: until it ends, some news are
 missing. A collection counts only if it read at least one site: `collectedAt` in the answer says when
 the last one ended. A backend that restarts, as `--reload` does at every change, waits for the next
-collection instead of reading the sites again, unless no site could be read the last time. These
+collection instead of reading the sites again, unless no site could be read the last time.
+
+The posts of the Spotted channels are read in the same way, every 15 minutes, from the public page
+of each channel on Telegram. A Spotted channel is a Telegram channel of the catalogue that gives
+`spottedBot`, the bot that receives the posts to publish. Only the posts of the last 30 days are
+kept, with no pictures: older posts are deleted at each collection and when the backend starts, and
+a post removed from its channel disappears at the next collection. These
 environment variables change the defaults:
 
-| Variable                    | Default       | Meaning                                                           |
-| --------------------------- | ------------- | ----------------------------------------------------------------- |
-| `HUB_DATABASE_PATH`         | `hub.sqlite3` | The file of the database, created when the backend starts         |
-| `HUB_NEWS_REFRESH_INTERVAL` | `PT15M`       | The time between two collections, for example `PT1H`              |
-| `HUB_COLLECT_NEWS`          | `true`        | `false` serves the stored news and reads no site, as the tests do |
+| Variable                       | Default       | Meaning                                                               |
+| ------------------------------ | ------------- | --------------------------------------------------------------------- |
+| `HUB_DATABASE_PATH`            | `hub.sqlite3` | The file of the database, created when the backend starts             |
+| `HUB_NEWS_REFRESH_INTERVAL`    | `PT15M`       | The time between two collections, for example `PT1H`                  |
+| `HUB_COLLECT_NEWS`             | `true`        | `false` serves the stored news and reads no site, as the tests do     |
+| `HUB_SPOTTED_REFRESH_INTERVAL` | `PT15M`       | The time between two collections of the Spotted posts                 |
+| `HUB_COLLECT_SPOTTED`          | `true`        | `false` serves the stored posts and reads no channel, as the tests do |
 
 ## Try the backend with Docker
 
@@ -88,8 +97,8 @@ docker run -p 8000:8000 ghcr.io/erewhon-proj/university-hub-backend:latest
 ```
 
 The index and the catalogue are inside the image: a change to either needs a new image. Compose
-keeps the database of the news in the volume `hub-data`, so the news stay after a restart;
-`docker compose down -v` deletes it.
+keeps the database of the news and of the Spotted posts in the volume `hub-data`, so they stay
+after a restart; `docker compose down -v` deletes it.
 
 ## Use the app with your backend on a phone
 

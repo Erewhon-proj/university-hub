@@ -1,9 +1,9 @@
 import { render, screen, userEvent } from "@testing-library/react-native";
 
 import { TabButton } from "./TabButton";
-import { tabs } from "./tabs";
+import { fixedTabs } from "./tabs";
 
-const servicesTab = tabs[1];
+const servicesTab = fixedTabs[1];
 
 describe("TabButton", () => {
   it.each([true, false])("with focus %p tells whether it is selected", async (isFocused) => {

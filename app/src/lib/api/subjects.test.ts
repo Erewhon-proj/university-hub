@@ -29,7 +29,7 @@ describe("loadSubjects", () => {
     const result = await loadSubjects("http://hub.test", "l-99", fakeFetch);
 
     // assert
-    expect(result).toEqual({ source: "error" });
+    expect(result).toEqual({ source: "error", answered: true });
   });
 
   it("waits longer than the other requests, then gives the error", async () => {

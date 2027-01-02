@@ -1,6 +1,7 @@
 import { answering, failingNetwork, neverAnswering } from "../../testing/fakeBackend";
 import {
   fetchFromBackend,
+  isAnswerOfTheBackend,
   REQUEST_TIMEOUT_MS,
   type BackendCall,
   loadCommunityData,
@@ -10,6 +11,23 @@ type Health = { status: string };
 
 /** The call used by these tests: the health of the backend. */
 const readHealth: BackendCall<Health> = (client, signal) => client.GET("/health", { signal });
+
+describe("isAnswerOfTheBackend", () => {
+  it.each([
+    [399, false],
+    [400, true],
+    [404, true],
+    [499, true],
+    [500, false],
+    [502, false],
+  ])("tells whether status %d is an answer of the backend", (status, expected) => {
+    // act
+    const answered = isAnswerOfTheBackend(status);
+
+    // assert
+    expect(answered).toBe(expected);
+  });
+});
 
 describe("fetchFromBackend", () => {
   afterEach(() => {
@@ -27,23 +45,29 @@ describe("fetchFromBackend", () => {
     expect(result).toEqual({ source: "backend", data: { status: "ok" } });
   });
 
+  // A 4xx comes from the backend itself, which is reachable. A 5xx may come from a proxy in front
+  // of a backend that is down, and an unreadable answer may not come from the backend at all.
   it.each([
-    ["answers 500", answering({ detail: "Internal error" }, 500)],
-    ["answers 404", answering({ detail: "Not found" }, 404)],
+    ["answers 500", answering({ detail: "Internal error" }, 500), { source: "error" }],
+    ["is behind a proxy that answers 502", answering("Bad Gateway", 502), { source: "error" }],
+    ["is behind a proxy that answers 503", answering("Unavailable", 503), { source: "error" }],
+    ["answers 422", answering({ detail: "Invalid" }, 422), { source: "error", answered: true }],
+    ["answers 404", answering({ detail: "Not found" }, 404), { source: "error", answered: true }],
     [
       "answers with a body that is not JSON",
       jest.fn(
         async (_request: Request) =>
           new Response("not json", { headers: { "Content-Type": "application/json" } }),
       ),
+      { source: "error" },
     ],
-    ["cannot be reached", failingNetwork()],
-  ])("gives the error when the backend %s", async (_case, fakeFetch) => {
+    ["cannot be reached", failingNetwork(), { source: "error" }],
+  ])("gives the error when the backend %s", async (_case, fakeFetch, expected) => {
     // act
     const result = await fetchFromBackend("http://hub.test", readHealth, fakeFetch);
 
     // assert
-    expect(result).toEqual({ source: "error" });
+    expect(result).toEqual(expected);
   });
 
   it("gives the error when the backend does not answer in time", async () => {
