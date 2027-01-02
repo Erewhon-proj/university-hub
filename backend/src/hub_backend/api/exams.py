@@ -27,8 +27,7 @@ def list_exams(course_id: str, service: ExamServiceDependency) -> ExamCalendar:
     Past dates are included. Some subjects belong to older students and are not in the list of the
     subjects of the course: `code` is the link between the two lists.
 
-    The first request for a course takes more than 30 seconds, because the site of the university
-    asks for a delay between its pages. `collectedAt` says when they were read. It can be old when
-    the site does not answer.
+    `collectedAt` says when they were read from the site of the university. It can be old when the
+    site does not answer.
     """
     return find_or_raise(service.find, course_id)

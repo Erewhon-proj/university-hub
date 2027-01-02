@@ -42,6 +42,7 @@ def test_upgrade_creates_the_tables(engine: Engine) -> None:
         "collections",
         "spotted_posts",
         "spotted_collections",
+        "course_copies",
         "alembic_version",
     } <= tables
 
@@ -52,9 +53,13 @@ def test_upgrade_twice_changes_nothing(engine: Engine) -> None:
     upgrade_database(engine)
 
     # assert
-    assert {"news", "collections", "spotted_posts", "spotted_collections"} <= set(
-        inspect(engine).get_table_names()
-    )
+    assert {
+        "news",
+        "collections",
+        "spotted_posts",
+        "spotted_collections",
+        "course_copies",
+    } <= set(inspect(engine).get_table_names())
 
 
 def test_models_and_migrations_agree(engine: Engine) -> None:

@@ -1,14 +1,11 @@
-"""Tests of the exam service, with a fake source and a clock moved by hand.
-
-The rules of the copy in memory are tested with the subjects, which use the same code.
-"""
+"""Tests of the exam service. The rules of its copies are in `test_course_copies.py`."""
 
 from datetime import UTC, date, datetime, time, timedelta
 
 import pytest
 
-from hub_backend.core.errors import SourceError
 from hub_backend.models.exams import CourseExams, ExamCalendar, ExamDate, ExamSession, SubjectExams
+from hub_backend.services.course_copies import CourseCopy
 from hub_backend.services.exams import ExamService
 
 COURSE_ID = "maths"
@@ -27,31 +24,33 @@ EXAMS = CourseExams(
 
 
 class FakeSource:
-    """Collector and clock of the service: it works until a test breaks it."""
-
-    def __init__(self) -> None:
-        self.now = START
-        self.is_broken = False
+    """Source that always gives the same exams."""
 
     def collect(self, course_id: str) -> CourseExams:
-        if self.is_broken:
-            raise SourceError(f"no page for {course_id}")
         return EXAMS
 
-    def clock(self) -> datetime:
-        return self.now
+
+class FakeRepository:
+    """Repository that keeps the copies in a dictionary."""
+
+    def __init__(self) -> None:
+        self.copies: dict[str, CourseCopy[CourseExams]] = {}
+
+    def load(self, course_id: str) -> CourseCopy[CourseExams] | None:
+        return self.copies.get(course_id)
+
+    def save(self, course_id: str, copy: CourseCopy[CourseExams]) -> None:
+        self.copies[course_id] = copy
 
 
 @pytest.fixture
-def source() -> FakeSource:
-    """Source shared by the test and the service."""
-    return FakeSource()
-
-
-@pytest.fixture
-def service(source: FakeSource) -> ExamService:
-    """Service of one course, with nothing in memory."""
-    return ExamService(source, [COURSE_ID], source.clock)
+def service() -> ExamService:
+    """Service of one course, whose exams were collected."""
+    exams = ExamService(
+        FakeSource(), FakeRepository(), [COURSE_ID], timedelta(days=1), lambda: START
+    )
+    exams.refresh()
+    return exams
 
 
 def test_find_returns_the_exams_with_the_moment_they_were_collected(service: ExamService) -> None:
@@ -74,34 +73,3 @@ def test_find_with_an_unknown_course_returns_none(service: ExamService) -> None:
 
     # assert
     assert calendar is None
-
-
-def test_find_returns_the_earlier_exams_when_the_source_breaks(
-    service: ExamService, source: FakeSource
-) -> None:
-    # arrange
-    earlier = service.find(COURSE_ID)
-    source.now += timedelta(days=2)
-    source.is_broken = True
-
-    # act
-    calendar = service.find(COURSE_ID)
-
-    # assert
-    assert calendar == earlier
-    assert calendar is not None
-    assert calendar.collected_at == START
-
-
-def test_find_without_earlier_exams_raises_source_error(
-    service: ExamService, source: FakeSource
-) -> None:
-    # arrange
-    source.is_broken = True
-
-    # act
-    with pytest.raises(SourceError) as raised:
-        service.find(COURSE_ID)
-
-    # assert
-    assert str(raised.value) == f"no exams available for '{COURSE_ID}'"

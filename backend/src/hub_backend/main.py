@@ -2,7 +2,7 @@
 
 from collections.abc import AsyncIterator, Sequence
 from contextlib import asynccontextmanager
-from datetime import UTC, datetime
+from datetime import UTC, datetime, timedelta
 
 import httpx
 from fastapi import FastAPI
@@ -12,7 +12,11 @@ from sqlalchemy import Engine
 from hub_backend.api import catalogue, exams, health, news, spotted, subjects, universities
 from hub_backend.collectors.department_news import DepartmentNewsCollector
 from hub_backend.collectors.dmi_exams import DmiExamCollector
-from hub_backend.collectors.dmi_site import DMI_COURSE_IDS, DMI_CRAWL_DELAY_SECONDS, DMI_SITE_URL
+from hub_backend.collectors.dmi_site import (
+    DMI_CRAWL_DELAY_SECONDS,
+    DMI_SITE_URL,
+    dmi_courses_in_index,
+)
 from hub_backend.collectors.dmi_subjects import DmiSubjectCollector
 from hub_backend.collectors.news_catalogue import (
     DIEEI_CRAWL_DELAY_SECONDS,
@@ -24,11 +28,14 @@ from hub_backend.collectors.news_catalogue import (
 )
 from hub_backend.collectors.telegram_channel import TELEGRAM_DELAY_SECONDS, TelegramChannelReader
 from hub_backend.collectors.unict_news import UNICT_CRAWL_DELAY_SECONDS, UnictNewsCollector
-from hub_backend.core.background import RepeatingJob
+from hub_backend.core.background import RepeatingJob, stop_jobs
 from hub_backend.core.polite_client import PoliteClient
 from hub_backend.core.settings import Settings
+from hub_backend.models.exams import CourseExams
 from hub_backend.models.index import University
+from hub_backend.models.subjects import CourseSubjects
 from hub_backend.repositories.catalogue_files import CatalogueFileRepository
+from hub_backend.repositories.course_database import SqlCourseCopyRepository
 from hub_backend.repositories.database import create_database_engine, upgrade_database
 from hub_backend.repositories.index_files import IndexFileRepository
 from hub_backend.repositories.news_database import SqlNewsRepository
@@ -41,11 +48,40 @@ from hub_backend.services.subjects import SubjectService
 from hub_backend.services.universities import UniversityService
 
 SOURCE_TIMEOUT_SECONDS = 10
+# The longest time between two looks for courses to read again. Each run reads only those that are
+# due, so this is also the longest wait before a course that failed is tried again.
+COURSES_CHECK_INTERVAL = timedelta(hours=1)
 
 
 def utc_now() -> datetime:
     """Return the current moment."""
     return datetime.now(UTC)
+
+
+def create_course_services(
+    engine: Engine, university: University | None, lifetime: timedelta, dmi_client: PoliteClient
+) -> tuple[SubjectService, ExamService]:
+    """The subjects and the exam dates of the courses in the index, kept in the database.
+
+    A copy older than `lifetime` is read again.
+    """
+    course_ids = dmi_courses_in_index(university)
+    return (
+        SubjectService(
+            DmiSubjectCollector(dmi_client),
+            SqlCourseCopyRepository(engine, "subjects", CourseSubjects),
+            course_ids,
+            lifetime,
+            utc_now,
+        ),
+        ExamService(
+            DmiExamCollector(dmi_client, utc_now),
+            SqlCourseCopyRepository(engine, "exams", CourseExams),
+            course_ids,
+            lifetime,
+            utc_now,
+        ),
+    )
 
 
 def create_news_service(
@@ -102,8 +138,9 @@ def create_app(settings: Settings | None = None) -> FastAPI:
         """Read the index and upgrade the database when the server starts.
 
         An invalid index stops the server here, and so does an invalid catalogue of a
-        university, read next. The news and the Spotted posts are collected in background
-        threads, so the server starts, and answers from the database, even without a network.
+        university, read next. The data of the courses, the news and the Spotted posts are
+        collected in background threads, so the server starts, and answers from the database, even
+        without a network.
         Building the application needs neither, so the contract can be exported alone.
         """
         repository = IndexFileRepository(active_settings.index_folder)
@@ -119,19 +156,24 @@ def create_app(settings: Settings | None = None) -> FastAPI:
             with httpx.Client(timeout=SOURCE_TIMEOUT_SECONDS) as http:
                 # One client for the whole site: the delay is between any two of its pages.
                 dmi_client = PoliteClient(http, DMI_CRAWL_DELAY_SECONDS)
-                application.state.subject_service = SubjectService(
-                    collector=DmiSubjectCollector(dmi_client),
-                    course_ids=DMI_COURSE_IDS,
-                    clock=utc_now,
+                catania = university_service.find(NEWS_UNIVERSITY_ID)
+                subject_service, exam_service = create_course_services(
+                    engine, catania, active_settings.courses_refresh_interval, dmi_client
                 )
-                application.state.exam_service = ExamService(
-                    collector=DmiExamCollector(dmi_client, utc_now),
-                    course_ids=DMI_COURSE_IDS,
-                    clock=utc_now,
+                application.state.subject_service = subject_service
+                application.state.exam_service = exam_service
+
+                def refresh_courses() -> None:
+                    """The subjects first: they take one page per course, the exams take four."""
+                    subject_service.refresh()
+                    exam_service.refresh()
+
+                courses_collection = RepeatingJob(
+                    refresh_courses,
+                    min(COURSES_CHECK_INTERVAL, active_settings.courses_refresh_interval),
+                    name="courses",
                 )
-                news_service = create_news_service(
-                    engine, university_service.find(NEWS_UNIVERSITY_ID), http, dmi_client
-                )
+                news_service = create_news_service(engine, catania, http, dmi_client)
                 application.state.news_service = news_service
                 interval = active_settings.news_refresh_interval
                 collection = RepeatingJob(
@@ -152,6 +194,8 @@ def create_app(settings: Settings | None = None) -> FastAPI:
                     name="spotted",
                     first_delay=spotted_service.time_until_due(spotted_interval),
                 )
+                if active_settings.collect_courses:
+                    courses_collection.start()
                 if active_settings.collect_news:
                     collection.start()
                 if active_settings.collect_spotted:
@@ -159,9 +203,7 @@ def create_app(settings: Settings | None = None) -> FastAPI:
                 try:
                     yield
                 finally:
-                    for job in (collection, spotted_collection):
-                        if job.is_running():
-                            job.stop()
+                    stop_jobs([courses_collection, collection, spotted_collection])
         finally:
             engine.dispose()
 

@@ -1,7 +1,6 @@
 """Tests of the subject route, from a mocked site of the DMI to the HTTP answer."""
 
 from datetime import UTC, datetime
-from functools import partial
 from pathlib import Path
 
 import httpx
@@ -10,23 +9,36 @@ import respx
 from fastapi import FastAPI, status
 from fastapi.testclient import TestClient
 
-from hub_backend.core.polite_client import PoliteClient
+from hub_backend.core.settings import Settings
 
 ROUTE = "/v1/degree-courses/l-31/subjects"
 SITE_PAGE = "https://web.dmi.unict.it/corsi/l-31/programmi"
+OTHER_SITE_PAGE = "https://web.dmi.unict.it/corsi/lm-18/programmi"
+NOW = datetime(2026, 12, 28, 12, 0, tzinfo=UTC)
+
+
+@pytest.fixture(autouse=True)
+def without_waits(monkeypatch: pytest.MonkeyPatch) -> None:
+    """The client of the site does not wait, and the clock is on a fixed day."""
+    monkeypatch.setattr("hub_backend.main.DMI_CRAWL_DELAY_SECONDS", 0)
+    monkeypatch.setattr("hub_backend.main.utc_now", lambda: NOW)
 
 
 @pytest.fixture
-def page(recorded_pages: Path) -> str:
-    """Recorded page of the bachelor in computer science."""
-    return (recorded_pages / "dmi" / "subjects_l-31.html").read_text(encoding="utf-8")
+def settings(settings: Settings, dmi_index_folder: Path) -> Settings:
+    """Settings with two courses of the DMI in the index."""
+    return settings.model_copy(update={"index_folder": dmi_index_folder})
 
 
 @respx.mock
-def test_subjects_are_served_in_camel_case_with_their_moment(client: TestClient, page: str) -> None:
+def test_collected_subjects_are_served_in_camel_case_with_their_moment(
+    app: FastAPI, client: TestClient, recorded_pages: Path
+) -> None:
     # arrange
+    page = (recorded_pages / "dmi" / "subjects_l-31.html").read_text(encoding="utf-8")
     respx.get(SITE_PAGE).respond(text=page)
-    before = datetime.now(UTC)
+    respx.get(OTHER_SITE_PAGE).respond(status_code=500)
+    app.state.subject_service.refresh()
 
     # act
     response = client.get(ROUTE)
@@ -35,7 +47,7 @@ def test_subjects_are_served_in_camel_case_with_their_moment(client: TestClient,
     assert response.status_code == status.HTTP_200_OK
     body = response.json()
     assert body["academicYear"] == "2026/2027"
-    assert before <= datetime.fromisoformat(body["collectedAt"]) <= datetime.now(UTC)
+    assert datetime.fromisoformat(body["collectedAt"]) == NOW
     assert len(body["subjects"]) == 50
     assert body["subjects"][0] == {
         "code": "9795526",
@@ -47,30 +59,41 @@ def test_subjects_are_served_in_camel_case_with_their_moment(client: TestClient,
 
 
 @respx.mock
-def test_second_request_does_not_contact_the_site_again(client: TestClient, page: str) -> None:
+@pytest.mark.parametrize(
+    ("course_id", "expected_status", "detail"),
+    [
+        pytest.param(
+            "l-31",
+            status.HTTP_503_SERVICE_UNAVAILABLE,
+            "The data of this degree course is not available yet, try again later",
+            id="not_collected_yet",
+        ),
+        pytest.param(
+            "unknown",
+            status.HTTP_404_NOT_FOUND,
+            "Degree course 'unknown' not found",
+            id="unknown",
+        ),
+        pytest.param(
+            "lm-40",
+            status.HTTP_404_NOT_FOUND,
+            "Degree course 'lm-40' not found",
+            id="on_the_site_but_not_in_the_index",
+        ),
+    ],
+)
+def test_course_without_data_returns_a_readable_error_without_contacting_the_site(
+    client: TestClient, course_id: str, expected_status: int, detail: str
+) -> None:
     # arrange
-    site = respx.get(SITE_PAGE).respond(text=page)
-    first = client.get(ROUTE)
-
-    # act
-    second = client.get(ROUTE)
-
-    # assert
-    assert second.json() == first.json()
-    assert site.call_count == 1
-
-
-@respx.mock
-def test_unknown_course_returns_404_without_contacting_the_site(client: TestClient) -> None:
-    # arrange
-    path = "/v1/degree-courses/unknown/subjects"
+    path = f"/v1/degree-courses/{course_id}/subjects"
 
     # act
     response = client.get(path)
 
     # assert
-    assert response.status_code == status.HTTP_404_NOT_FOUND
-    assert response.json() == {"detail": "Degree course 'unknown' not found"}
+    assert response.status_code == expected_status
+    assert response.json() == {"detail": detail}
     assert respx.calls.call_count == 0
 
 
@@ -83,38 +106,16 @@ def test_unknown_course_returns_404_without_contacting_the_site(client: TestClie
         pytest.param(httpx.Response(200, text="<p>Under maintenance</p>"), id="unreadable_page"),
     ],
 )
-def test_failure_of_the_site_returns_502_with_a_readable_message(
-    client: TestClient, answer: httpx.Response | httpx.HTTPError
+def test_failure_of_the_site_leaves_the_course_without_data(
+    app: FastAPI, client: TestClient, answer: httpx.Response | httpx.HTTPError
 ) -> None:
     # arrange
     respx.get(SITE_PAGE).mock(side_effect=[answer])
+    respx.get(OTHER_SITE_PAGE).respond(status_code=500)
+    app.state.subject_service.refresh()
 
     # act
     response = client.get(ROUTE)
 
     # assert
-    assert response.status_code == status.HTTP_502_BAD_GATEWAY
-    assert response.json() == {
-        "detail": "The site of the university is not available, try again later"
-    }
-
-
-@respx.mock
-def test_two_courses_are_downloaded_with_the_delay_asked_by_the_site(
-    app: FastAPI, page: str, monkeypatch: pytest.MonkeyPatch
-) -> None:
-    # arrange
-    delay_in_robots_txt = 10
-    waits: list[float] = []
-    # The real client, on a clock that stands still and records the waits instead of waiting.
-    client_without_waiting = partial(PoliteClient, monotonic=lambda: 0.0, sleep=waits.append)
-    monkeypatch.setattr("hub_backend.main.PoliteClient", client_without_waiting)
-    respx.get(url__startswith="https://web.dmi.unict.it/corsi/").respond(text=page)
-
-    # act
-    with TestClient(app) as client:
-        client.get("/v1/degree-courses/l-31/subjects")
-        client.get("/v1/degree-courses/l-35/subjects")
-
-    # assert
-    assert waits == [delay_in_robots_txt]
+    assert response.status_code == status.HTTP_503_SERVICE_UNAVAILABLE

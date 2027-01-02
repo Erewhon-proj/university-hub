@@ -51,13 +51,14 @@ is not valid, the backend does not start and lists every problem. To read the in
 folder, set the environment variable `HUB_INDEX_FOLDER`. The catalogue of services and channels in
 `backend/catalogue/` is read in the same way, from `HUB_CATALOGUE_FOLDER` when it is set.
 
-The subjects and the exams come from the site of the department, so they need a network. The site
-asks for a delay of 10 seconds between two pages, so the first request for a course is slow: it can
-take more than 10 seconds for the subjects, and more than 30 for the exams, which are on four pages.
-The answer is then kept in memory for a day. If the site does not answer and there is no earlier
-copy, the backend answers with the status 502.
+The subjects and the exams are read from the site of the department in the background, and kept in
+an SQLite database, so an answer never waits for the site. The first collection starts with the
+backend and takes a few minutes, because the site asks for a delay of 10 seconds between two pages:
+until the data of a course arrive, the backend answers with the status 503. Each course is read
+again after a day. If the site does not answer, the earlier data stay, `collectedAt` says when they
+were read, and the backend tries again within an hour.
 
-The news are collected in the background, every 15 minutes, and kept in an SQLite database, so an
+The news are collected in the background, every 15 minutes, and kept in the same database, so an
 answer never waits for a site. The first collection starts with the backend and takes a few minutes,
 because the sites ask for a delay of 10 seconds between two pages: until it ends, some news are
 missing. A collection counts only if it read at least one site: `collectedAt` in the answer says when
@@ -71,13 +72,15 @@ kept, with no pictures: older posts are deleted at each collection and when the 
 a post removed from its channel disappears at the next collection. These
 environment variables change the defaults:
 
-| Variable                       | Default       | Meaning                                                               |
-| ------------------------------ | ------------- | --------------------------------------------------------------------- |
-| `HUB_DATABASE_PATH`            | `hub.sqlite3` | The file of the database, created when the backend starts             |
-| `HUB_NEWS_REFRESH_INTERVAL`    | `PT15M`       | The time between two collections, for example `PT1H`                  |
-| `HUB_COLLECT_NEWS`             | `true`        | `false` serves the stored news and reads no site, as the tests do     |
-| `HUB_SPOTTED_REFRESH_INTERVAL` | `PT15M`       | The time between two collections of the Spotted posts                 |
-| `HUB_COLLECT_SPOTTED`          | `true`        | `false` serves the stored posts and reads no channel, as the tests do |
+| Variable                       | Default       | Meaning                                                                         |
+| ------------------------------ | ------------- | ------------------------------------------------------------------------------- |
+| `HUB_DATABASE_PATH`            | `hub.sqlite3` | The file of the database, created when the backend starts                       |
+| `HUB_COURSES_REFRESH_INTERVAL` | `P1D`         | The age at which the subjects and the exams of a course are read again          |
+| `HUB_COLLECT_COURSES`          | `true`        | `false` serves the stored subjects and exams and reads no site, as the tests do |
+| `HUB_NEWS_REFRESH_INTERVAL`    | `PT15M`       | The time between two collections, for example `PT1H`                            |
+| `HUB_COLLECT_NEWS`             | `true`        | `false` serves the stored news and reads no site, as the tests do               |
+| `HUB_SPOTTED_REFRESH_INTERVAL` | `PT15M`       | The time between two collections of the Spotted posts                           |
+| `HUB_COLLECT_SPOTTED`          | `true`        | `false` serves the stored posts and reads no channel, as the tests do           |
 
 ## Try the backend with Docker
 
@@ -97,8 +100,8 @@ docker run -p 8000:8000 ghcr.io/erewhon-proj/university-hub-backend:latest
 ```
 
 The index and the catalogue are inside the image: a change to either needs a new image. Compose
-keeps the database of the news and of the Spotted posts in the volume `hub-data`, so they stay
-after a restart; `docker compose down -v` deletes it.
+keeps the database of the subjects, the exams, the news and the Spotted posts in the volume
+`hub-data`, so they stay after a restart; `docker compose down -v` deletes it.
 
 ## Use the app with your backend on a phone
 

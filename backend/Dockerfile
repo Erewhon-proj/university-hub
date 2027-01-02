@@ -29,8 +29,8 @@ LABEL org.opencontainers.image.title="university-hub-backend" \
 
 RUN useradd --system --no-create-home hub
 
-# The database lives in /app/data, which compose mounts as a volume so the news survive a new
-# container. The folder belongs to the user of the backend, which creates the file at start-up.
+# The database lives in /app/data, which compose mounts as a volume so the collected data survive a
+# new container. The folder belongs to the user of the backend, which creates the file at start-up.
 RUN mkdir -p /app/data && chown hub /app/data
 
 COPY --from=build /app/.venv /app/.venv
