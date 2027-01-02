@@ -54,50 +54,58 @@ type SpottedState = {
   /** Loads again, and keeps the posts shown until the new ones come. */
   refresh: () => void;
   /**
-   * The marks as they were before the posts shown were loaded, so the posts that came after keep
-   * their "new" label while the page is open. `null` at the first visit, `undefined` until known.
+   * The marks as they were when the page was shown, so the posts that came after keep their "new"
+   * label for the whole visit, through every load. `null` at the first visit, `undefined` until
+   * known or while the posts shown were loaded out of sight.
    */
   seenBefore: SeenMarks | null | undefined;
 };
 
+/** One time the page is on screen: the marks at its start, and what it has shown since. */
+type Visit = {
+  before: SeenMarks | null;
+  seen: SeenMarks | null;
+  result: DataResult<SpottedFeed> | null;
+};
+
 /**
- * The Spotted posts of the chosen department, loaded while the caller is on screen, with no copy
- * on the device. Each load from the backend counts as a visit: its posts become the seen ones.
+ * The Spotted posts of the chosen department, with no copy on the device. A visit starts when the
+ * page is `shown` and ends when it is not: the posts loaded during a visit become the seen ones,
+ * and posts loaded out of sight, after a change of department in another page, are not.
  */
-export function useSpotted(): SpottedState {
+export function useSpotted(shown: boolean): SpottedState {
   const context = use(SpottedContext);
   if (context === null) {
     throw new Error("useSpotted needs a SpottedProvider");
   }
   const { fetchFunction, marks, remember } = context;
   const { result, reload, refresh } = useDepartmentData(loadSpotted, fetchFunction, null);
-  // The marks before one load, tied to its result, so a later load is compared afresh.
-  const [before, setBefore] = useState<{
-    result: DataResult<SpottedFeed>;
-    marks: SeenMarks | null;
-  } | null>(null);
+  const [visit, setVisit] = useState<Visit | null>(null);
 
-  // A new answer of the backend, once the marks are read, is a visit: the marks before it are
-  // kept with it, during the render, so its labels never show the marks it sets itself.
-  if (
-    marks !== undefined &&
+  // The visit follows the page during the render, so no label ever shows the marks it sets.
+  if (!shown && visit !== null) {
+    setVisit(null);
+  } else if (shown && visit === null && marks !== undefined) {
+    setVisit({ before: marks, seen: marks, result: null });
+  } else if (
+    visit !== null &&
     result !== "loading" &&
     result.source === "backend" &&
-    before?.result !== result
+    visit.result !== result
   ) {
-    setBefore({ result, marks });
+    setVisit({ ...visit, seen: seenAfter(visit.seen, result.data.posts), result });
   }
 
   useEffect(() => {
-    if (before !== null && before.result.source === "backend") {
-      remember(seenAfter(before.marks, before.result.data.posts));
+    if (visit !== null && visit.result !== null && visit.seen !== null) {
+      remember(visit.seen);
     }
-  }, [before, remember]);
+  }, [visit, remember]);
 
   return {
     result,
     reload,
     refresh,
-    seenBefore: before !== null && before.result === result ? before.marks : undefined,
+    seenBefore: visit !== null && visit.result === result ? visit.before : undefined,
   };
 }

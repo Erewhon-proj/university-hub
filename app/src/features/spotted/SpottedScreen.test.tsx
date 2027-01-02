@@ -23,29 +23,36 @@ import { OpenerProvider } from "../opening/OpenerContext";
 import { SpottedProvider } from "./SpottedContext";
 import { SpottedScreen } from "./SpottedScreen";
 
-/** The effects run each time the page is shown, so a test can show it again. */
-const mockShownEffects = new Set<() => void>();
+/** Whether the page is on screen, as the tab bar says, and who listens to it. */
+const mockPage = { shown: true, listeners: new Set<() => void>() };
 
 jest.mock("expo-router", () => {
-  const { useEffect } = jest.requireActual<typeof import("react")>("react");
+  const { useSyncExternalStore } = jest.requireActual<typeof import("react")>("react");
   return {
     ...jest.requireActual<typeof import("expo-router")>("expo-router"),
-    useFocusEffect: (effect: () => void) =>
-      useEffect(() => {
-        mockShownEffects.add(effect);
-        effect();
-        return () => {
-          mockShownEffects.delete(effect);
-        };
-      }, [effect]),
+    useIsFocused: () =>
+      useSyncExternalStore(
+        (listener: () => void) => {
+          mockPage.listeners.add(listener);
+          return () => mockPage.listeners.delete(listener);
+        },
+        () => mockPage.shown,
+      ),
   };
 });
 
-/** Shows the page again, as coming back to its tab does. */
-async function showAgain() {
+/** Puts the page on screen or takes it away, as moving between the tabs does. */
+async function setShown(shown: boolean) {
   await act(async () => {
-    mockShownEffects.forEach((effect) => effect());
+    mockPage.shown = shown;
+    mockPage.listeners.forEach((listener) => listener());
   });
+}
+
+/** Leaves the page for another tab and comes back. */
+async function showAgain() {
+  await setShown(false);
+  await setShown(true);
 }
 
 const NOW = new Date("2026-12-30T10:00:00Z");
@@ -81,15 +88,20 @@ function backend(feed: SpottedFeed | null, artsFeed: SpottedFeed | null = null):
   });
 }
 
-/** Chooses another department, as the profile does. */
-function ChooseArts() {
+/** Chooses a department, as the profile does. */
+function ChooseDepartment() {
   const { updateSettings } = useSettings();
   return (
-    <Pressable
-      role="button"
-      aria-label="choose arts"
-      onPress={() => updateSettings({ departmentId: "arts" })}
-    />
+    <>
+      {["arts", "science"].map((departmentId) => (
+        <Pressable
+          key={departmentId}
+          role="button"
+          aria-label={`choose ${departmentId}`}
+          onPress={() => updateSettings({ departmentId })}
+        />
+      ))}
+    </>
   );
 }
 
@@ -100,7 +112,7 @@ async function renderSpotted(fetchFunction: FakeFetch, store: FakeStore = fakeSt
         <SpottedProvider store={store} fetchFunction={fetchFunction}>
           <OpenerProvider>
             <SpottedScreen />
-            <ChooseArts />
+            <ChooseDepartment />
           </OpenerProvider>
         </SpottedProvider>,
         { copy: withBackend, fetchFunction, store },
@@ -133,6 +145,7 @@ function spottedCalls(fetchFunction: FakeFetch): number {
 describe("SpottedScreen", () => {
   // The time limit of the university's request, which never ends, must not outlive its test.
   beforeEach(() => {
+    mockPage.shown = true;
     jest.useFakeTimers({ now: NOW });
     jest.clearAllMocks();
   });
@@ -265,6 +278,44 @@ describe("SpottedScreen", () => {
     // assert
     expect(screen.getByText("2 di 3")).toBeOnTheScreen();
     expect(screen.queryAllByText("Nuovo")).toHaveLength(0);
+  });
+
+  it("marks nothing as seen that was loaded while the page was not on screen", async () => {
+    // arrange
+    const store = fakeStore();
+    const arts = {
+      ...spottedFeed([spottedPost({ channel: "Spotted_Arts", number: 7, text: "Only arts" })]),
+      channels: [spottedChannel({ username: "Spotted_Arts" })],
+    };
+    await renderSpotted(backend(spottedFeed([words]), arts), store);
+    await screen.findByText("Invented post two");
+    await setShown(false);
+
+    // act
+    await press("button", "choose arts");
+    await screen.findByText("Only arts");
+    const whileAway = store.saved.get(SPOTTED_SEEN_KEY);
+    await setShown(true);
+
+    // assert
+    expect(whileAway).toBe('{"Spotted_Test":2}');
+    expect(store.saved.get(SPOTTED_SEEN_KEY)).toBe('{"Spotted_Test":2,"Spotted_Arts":7}');
+  });
+
+  it("keeps the new labels of a visit when the posts load again", async () => {
+    // arrange
+    const store = fakeStore({ [SPOTTED_SEEN_KEY]: '{"Spotted_Test":1}' });
+    const fetchFunction = backend(spottedFeed([words, oldest]));
+    await renderSpotted(fetchFunction, store);
+    await screen.findByText("Invented post two");
+
+    // act
+    await press("button", "choose arts");
+    await press("button", "choose science");
+
+    // assert
+    expect(await screen.findByText("Invented post two")).toBeOnTheScreen();
+    expect(screen.getAllByText("Nuovo")).toHaveLength(1);
   });
 
   it("loads the posts again each time the page is shown again", async () => {

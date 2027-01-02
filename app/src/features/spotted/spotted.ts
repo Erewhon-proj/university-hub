@@ -173,6 +173,17 @@ export function postSpeech(
     .join(". ");
 }
 
+/**
+ * The most stories shown as one segment each above a story. More would be too thin on a phone, so
+ * a single bar then fills up instead.
+ */
+export const MAX_STORY_SEGMENTS = 20;
+
+/** Whether the progress of `count` stories is drawn as segments or as a single bar. */
+export function storyProgress(count: number): "segments" | "bar" {
+  return count <= MAX_STORY_SEGMENTS ? "segments" : "bar";
+}
+
 /** How far a finger must move sideways for a swipe to change the story. */
 export const SWIPE_DISTANCE = 40;
 

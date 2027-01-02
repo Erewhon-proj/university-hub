@@ -12,7 +12,7 @@ import { useOpener } from "../opening/OpenerContext";
 import { telegramOpening } from "../opening/opening";
 import { PostContent } from "./PostContent";
 import type { PostDescription } from "./PostCard";
-import { postKey, postSpeech, storyIndex, swipeStep } from "./spotted";
+import { postKey, postSpeech, storyIndex, storyProgress, swipeStep } from "./spotted";
 
 /** How far a post slides in when the story changes. */
 const SLIDE = 32;
@@ -56,17 +56,7 @@ export function StoryView({ stories, index, onIndex, describe }: StoryViewProps)
   return (
     <View style={styles.story} {...swipe.panHandlers}>
       <View style={styles.progress}>
-        <View style={styles.segments} aria-hidden>
-          {stories.map((shown, position) => (
-            <View
-              key={postKey(shown)}
-              style={[
-                styles.segment,
-                { backgroundColor: position <= index ? colors.activeTint : colors.line },
-              ]}
-            />
-          ))}
-        </View>
+        <Progress stories={stories} index={index} />
         <View style={styles.progressText}>
           <Text style={[styles.hint, { color: colors.muted }]}>{texts.spotted.storyHint}</Text>
           <Text role="status" style={[styles.hint, { color: colors.muted }]}>
@@ -103,6 +93,38 @@ export function StoryView({ stories, index, onIndex, describe }: StoryViewProps)
           onPress={() => onIndex(storyIndex(index, count, 1))}
         />
       </View>
+    </View>
+  );
+}
+
+type ProgressProps = { stories: readonly SpottedPost[]; index: number };
+
+/** One segment per story, or a single bar that fills up when the segments would be too thin. */
+function Progress({ stories, index }: ProgressProps) {
+  const { colors } = useTheme();
+  if (storyProgress(stories.length) === "bar") {
+    const filled = `${((index + 1) / stories.length) * 100}%` as const;
+    return (
+      <View
+        testID="story-bar"
+        style={[styles.segment, { backgroundColor: colors.line }]}
+        aria-hidden
+      >
+        <View style={[styles.filled, { width: filled, backgroundColor: colors.activeTint }]} />
+      </View>
+    );
+  }
+  return (
+    <View style={styles.segments} aria-hidden>
+      {stories.map((shown, position) => (
+        <View
+          key={postKey(shown)}
+          style={[
+            styles.segment,
+            { backgroundColor: position <= index ? colors.activeTint : colors.line },
+          ]}
+        />
+      ))}
     </View>
   );
 }
@@ -172,7 +194,8 @@ const styles = StyleSheet.create({
   story: { gap: 12 },
   progress: { gap: 6 },
   segments: { flexDirection: "row", gap: 3 },
-  segment: { flex: 1, height: 3, borderRadius: 2 },
+  segment: { flex: 1, height: 3, borderRadius: 2, overflow: "hidden" },
+  filled: { height: 3 },
   progressText: { flexDirection: "row", justifyContent: "space-between", gap: 8 },
   hint: { fontFamily: fontFamily.regular, fontSize: 13, flexShrink: 1 },
   card: {

@@ -16,6 +16,8 @@ import {
   storyAt,
   storyIndex,
   storyOrder,
+  storyProgress,
+  MAX_STORY_SEGMENTS,
   swipeStep,
   type PostAge,
   type SeenMarks,
@@ -298,5 +300,19 @@ describe("postSpeech", () => {
 
     // assert
     expect(speech).toBe(expected);
+  });
+});
+
+describe("storyProgress", () => {
+  it.each([
+    ["one story", 1, "segments"],
+    ["as many stories as segments", MAX_STORY_SEGMENTS, "segments"],
+    ["more stories than segments", MAX_STORY_SEGMENTS + 1, "bar"],
+  ])("draws %s in the right way", (_case, count, expected) => {
+    // act
+    const progress = storyProgress(count);
+
+    // assert
+    expect(progress).toBe(expected);
   });
 });

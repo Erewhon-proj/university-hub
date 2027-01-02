@@ -1,4 +1,5 @@
 import { fireEvent, render, screen } from "@testing-library/react-native";
+import { useState } from "react";
 import { Pressable, Text, View } from "react-native";
 
 import type { FetchFunction } from "../../lib/api/dataSource";
@@ -14,15 +15,20 @@ import { SpottedProvider, useSpotted } from "./SpottedContext";
 
 const withBackend: University = { ...sampleUniversity, backend: "http://index.test" };
 
-/** Shows where the posts came from and the marks before them, and loads them again on a press. */
-function Probe() {
-  const { result, reload, seenBefore } = useSpotted();
+/**
+ * Shows where the posts came from and the marks before them, and on a press loads them again,
+ * changes department or takes the page off screen and back.
+ */
+function Probe({ shownAtFirst = true }: { shownAtFirst?: boolean }) {
+  const [shown, setShown] = useState(shownAtFirst);
+  const { result, reload, seenBefore } = useSpotted(shown);
   const { updateSettings } = useSettings();
   const loaded = result === "loading" ? "loading" : result.source;
   return (
     <View>
       <Text>{`${loaded} · before: ${JSON.stringify(seenBefore) ?? "unknown"}`}</Text>
       <Pressable role="button" aria-label="reload" onPress={reload} />
+      <Pressable role="button" aria-label="toggle page" onPress={() => setShown(!shown)} />
       <Pressable
         role="button"
         aria-label="choose arts"
@@ -36,11 +42,12 @@ function renderProbe(
   store: FakeStore,
   fetchFunction: FetchFunction,
   university: University = withBackend,
+  shownAtFirst = true,
 ) {
   return render(
     withUniversity(
       <SpottedProvider store={store} fetchFunction={fetchFunction}>
-        <Probe />
+        <Probe shownAtFirst={shownAtFirst} />
       </SpottedProvider>,
       { copy: university, store },
     ),
@@ -100,17 +107,49 @@ describe("useSpotted", () => {
     expect([...store.saved.keys()].filter((key) => key.startsWith("hub.s"))).toEqual([]);
   });
 
-  it("compares a new load with the marks of the load before it", async () => {
+  it("keeps the marks of the start of a visit through a new load", async () => {
     // arrange
-    const store = fakeStore();
-    await renderProbe(store, backendWithPosts);
+    const fetchFunction = answeringPaths({
+      "/v1/departments/science/spotted": spottedFeed([spottedPost({ number: 3 })]),
+    });
+    await renderProbe(fakeStore(), fetchFunction);
     await screen.findByText("backend · before: null");
 
     // act
     await fireEvent.press(screen.getByRole("button", { name: "reload" }));
 
     // assert
+    expect(await screen.findByText("backend · before: null")).toBeOnTheScreen();
+    expect(fetchFunction).toHaveBeenCalledTimes(2);
+  });
+
+  it("compares a new visit with the marks the last one left", async () => {
+    // arrange
+    await renderProbe(fakeStore(), backendWithPosts);
+    await screen.findByText("backend · before: null");
+
+    // act
+    await fireEvent.press(screen.getByRole("button", { name: "toggle page" }));
+    await fireEvent.press(screen.getByRole("button", { name: "toggle page" }));
+
+    // assert
     expect(await screen.findByText('backend · before: {"Spotted_Test":3}')).toBeOnTheScreen();
+  });
+
+  it("marks nothing as seen until the page is on screen", async () => {
+    // arrange
+    const store = fakeStore();
+    await renderProbe(store, backendWithPosts, withBackend, false);
+    await screen.findByText("backend · before: unknown");
+    const whileAway = store.saved.has(SPOTTED_SEEN_KEY);
+
+    // act
+    await fireEvent.press(screen.getByRole("button", { name: "toggle page" }));
+
+    // assert
+    expect(whileAway).toBe(false);
+    expect(await screen.findByText("backend · before: null")).toBeOnTheScreen();
+    expect(store.saved.get(SPOTTED_SEEN_KEY)).toBe('{"Spotted_Test":3}');
   });
 
   it("loads the posts of a new department when the choice changes", async () => {
@@ -126,7 +165,7 @@ describe("useSpotted", () => {
     await fireEvent.press(screen.getByRole("button", { name: "choose arts" }));
 
     // assert
-    expect(await screen.findByText('backend · before: {"Spotted_Test":3}')).toBeOnTheScreen();
+    expect(await screen.findByText("backend · before: null")).toBeOnTheScreen();
     expect(departmentsAsked(fetchFunction)).toEqual(["science", "arts"]);
   });
 

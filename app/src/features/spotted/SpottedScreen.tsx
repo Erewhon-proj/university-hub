@@ -1,6 +1,6 @@
 import { Ionicons } from "@expo/vector-icons";
-import { useFocusEffect } from "expo-router";
-import { useCallback, useRef, useState } from "react";
+import { useIsFocused } from "expo-router";
+import { useEffect, useRef, useState } from "react";
 import { StyleSheet, Text, View } from "react-native";
 
 import type { SpottedChannel, SpottedFeed, SpottedPost } from "../../lib/api/spotted";
@@ -56,7 +56,8 @@ const VIEW_ICONS: Record<SpottedView, IconName> = {
  */
 export function SpottedScreen() {
   const texts = useTexts();
-  const { result, reload, refresh, seenBefore } = useSpotted();
+  const onScreen = useIsFocused();
+  const { result, reload, refresh, seenBefore } = useSpotted(onScreen);
   const { settings } = useSettings();
   const info = useModuleInfo("spotted");
   // The view and the filter are not stored: they start again each time the app opens.
@@ -67,14 +68,14 @@ export function SpottedScreen() {
   const [reached, setReached] = useState<string | null>(null);
   // The filter and the story reached belong to one department: another one starts afresh, since
   // a channel of the university is in both and would hide the channels of the new department.
-  const place = `${settings.universityId ?? ""}/${settings.departmentId ?? ""}`;
+  const place = `${settings.universityId}/${settings.departmentId}`;
   const [choicePlace, setChoicePlace] = useState(place);
   if (choicePlace !== place) {
     setChoicePlace(place);
     setPicked(null);
     setReached(null);
   }
-  useLoadAgainWhenShownAgain(refresh);
+  useLoadAgainWhenShownAgain(onScreen, refresh);
   const feed = loadedData(result);
   const write = feed === null ? null : botChoice(feed.channels);
   const usernames = feed?.channels.map((channel) => channel.username) ?? [];
@@ -186,16 +187,17 @@ function Posts({ feed, posts, view, seenBefore, stories, storyNow, onStory }: Po
  * mounted, and each visit must show the posts as the channel has them now. The posts shown stay
  * until the new ones come, so the page does not go blank at each visit.
  */
-function useLoadAgainWhenShownAgain(refresh: () => void) {
+function useLoadAgainWhenShownAgain(shown: boolean, refresh: () => void) {
   const shownBefore = useRef(false);
-  useFocusEffect(
-    useCallback(() => {
-      if (shownBefore.current) {
-        refresh();
-      }
-      shownBefore.current = true;
-    }, [refresh]),
-  );
+  useEffect(() => {
+    if (!shown) {
+      return;
+    }
+    if (shownBefore.current) {
+      refresh();
+    }
+    shownBefore.current = true;
+  }, [shown, refresh]);
 }
 
 /** Says of each post its channel, its age now and whether it is new. */
