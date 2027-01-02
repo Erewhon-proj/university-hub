@@ -29,3 +29,15 @@ Feature: Keep the subjects of the degree course and their grades
     And the student has recorded 30 for "Meccanica classica"
     When the student opens the app again
     Then the booklet shows 30 for "Meccanica classica"
+
+  Scenario: Add every subject of a year at once
+    When the student adds every subject of year 1
+    Then the booklet shows these subjects:
+      | Meccanica classica    | 9 CFU |
+      | Laboratorio di fisica | 6 CFU |
+
+  Scenario: See the credits still missing after an exam
+    Given the student has selected "Meccanica classica" from the catalogue
+    When the student records 30 for "Meccanica classica"
+    Then the passed credits are "9 di 180"
+    And the missing credits are "Ne mancano 171"

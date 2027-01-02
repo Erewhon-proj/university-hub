@@ -46,6 +46,11 @@ export class BookletPage {
     return this.page.getByRole("group", { name: "Media ponderata", exact: true });
   }
 
+  /** The box with the passed credits, the total of the degree and the missing ones. */
+  passedCredits(): Locator {
+    return this.page.getByRole("group", { name: "CFU superati", exact: true });
+  }
+
   private row(subject: string): Locator {
     return this.subjects().filter({ hasText: subject });
   }

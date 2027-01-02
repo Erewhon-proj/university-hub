@@ -83,6 +83,17 @@ When(
 );
 
 When(
+  "the student adds every subject of year {int}",
+  async ({ appShell, bookletPage, subjectsPage }, year: number) => {
+    // act
+    await appShell.openTab("Libretto");
+    await bookletPage.openSubjects();
+    await subjectsPage.selectYear(year);
+    await subjectsPage.goBack();
+  },
+);
+
+When(
   "the student adds {string} from the course {string}",
   async ({ appShell, bookletPage, subjectsPage }, subject: string, course: string) => {
     // act
@@ -127,4 +138,14 @@ Then(
 Then("the weighted average is {string}", async ({ bookletPage }, average: string) => {
   // assert
   await expect(bookletPage.average()).toContainText(average);
+});
+
+Then("the passed credits are {string}", async ({ bookletPage }, credits: string) => {
+  // assert
+  await expect(bookletPage.passedCredits()).toContainText(credits);
+});
+
+Then("the missing credits are {string}", async ({ bookletPage }, missing: string) => {
+  // assert
+  await expect(bookletPage.passedCredits()).toContainText(missing);
 });

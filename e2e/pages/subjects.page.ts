@@ -11,6 +11,13 @@ export class SubjectsPage {
     await this.page.getByRole("checkbox", { name: subject }).click();
   }
 
+  /** Adds every subject of a year of the student's own course. */
+  async selectYear(year: number): Promise<void> {
+    await this.page
+      .getByRole("button", { name: `Aggiungi tutte le materie del ${year}° anno`, exact: true })
+      .click();
+  }
+
   /** Opens the catalogue of another course of the same department. */
   async openOtherCourse(course: string): Promise<void> {
     await this.page.getByRole("button", { name: "Cerca in un altro corso", exact: true }).click();
