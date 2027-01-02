@@ -8,3 +8,4 @@ Feature: See the next exams of the selected subjects
     Then the next exams of "Meccanica classica" are:
       | 18/01/2027 · 09:00 · Aula 1 |
       | 20/04/2027 · 15:00          |
+      | Straordinario o riservato   |
