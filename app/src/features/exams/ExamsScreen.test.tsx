@@ -329,11 +329,11 @@ describe("ExamsScreen", () => {
 
   it("keeps the dates of a course when another fails, and asks again only for that one", async () => {
     // arrange
-    const bodies: Record<string, unknown> = { [OWN_EXAMS]: sampleCalendar };
-    const fakeFetch = answeringPaths(bodies);
+    const fakeFetch = answering(sampleCalendar);
+    fakeFetch.mockResolvedValueOnce(Response.json(sampleCalendar));
+    fakeFetch.mockResolvedValueOnce(Response.json({}, { status: 503 }));
     await openExams([chosenMechanics, gravityElsewhere], fakeFetch);
     const shownBefore = shownSubjects().map(([, first]) => first);
-    bodies[OTHER_EXAMS] = sampleCalendar;
     fakeFetch.mockClear();
 
     // act
@@ -347,6 +347,57 @@ describe("ExamsScreen", () => {
       "01/02/2027 · 09:00 · Aula 1",
     ]);
     expect(screen.queryByRole("alert")).toBeNull();
+  });
+
+  it("offers no retry for a course that the backend does not know", async () => {
+    // arrange
+    const fakeFetch = answeringPaths({ [OWN_EXAMS]: sampleCalendar });
+
+    // act
+    await openExams([chosenMechanics, gravityElsewhere], fakeFetch);
+
+    // assert
+    expect(shownSubjects().map(([, first]) => first)).toEqual([
+      "18/01/2027 · 09:00 · Aula 1",
+      "Date non disponibili",
+    ]);
+    expect(screen.queryByRole("alert")).toBeNull();
+    expect(screen.queryByRole("button", { name: "Riprova" })).toBeNull();
+  });
+
+  it("shows the day of the copy of a course that the backend no longer knows", async () => {
+    // arrange
+    const fakeFetch = answeringPaths({});
+    await openExams([chosenMechanics], fakeFetch, { store: storeWithCopy() });
+    const messageBefore = screen.getByRole("alert");
+
+    // act
+    await press("Riprova");
+
+    // assert
+    expect(messageBefore).toHaveTextContent(OLD_COPY);
+    expect(shownSubjects()[0][1]).toBe("18/01/2027 · 09:00 · Aula 1");
+    expect(askedPaths(fakeFetch)).toEqual([OWN_EXAMS, OWN_EXAMS]);
+  });
+
+  it("does not ask again for an unknown course when another one failed", async () => {
+    // arrange
+    const fakeFetch = answeringPaths({ [OWN_EXAMS]: sampleCalendar });
+    fakeFetch.mockRejectedValueOnce(new TypeError("no network"));
+    await openExams([chosenMechanics, gravityElsewhere], fakeFetch);
+    const askedBefore = askedPaths(fakeFetch);
+    fakeFetch.mockClear();
+
+    // act
+    await press("Riprova");
+
+    // assert
+    expect(askedBefore).toEqual([OWN_EXAMS, OTHER_EXAMS]);
+    expect(askedPaths(fakeFetch)).toEqual([OWN_EXAMS]);
+    expect(shownSubjects().map(([, first]) => first)).toEqual([
+      "18/01/2027 · 09:00 · Aula 1",
+      "Date non disponibili",
+    ]);
   });
 
   it("asks again for a failed course only when the one on its way has arrived", async () => {

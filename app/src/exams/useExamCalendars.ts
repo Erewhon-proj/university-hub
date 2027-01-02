@@ -6,7 +6,7 @@ import { loadExamCopy, saveExamCopy } from "../lib/storage/examStorage";
 import { backendAddress } from "../settings/backendAddress";
 import { useSettings } from "../settings/SettingsContext";
 import { useSubjects } from "../subjects/SubjectsContext";
-import type { ExamStates } from "./examList";
+import { isNotUpdated, type ExamStates } from "./examList";
 import { examPlaceKey, type ExamPlace } from "./examPlace";
 
 type StatesEvent =
@@ -26,7 +26,7 @@ function nextStates(states: ExamStates, event: StatesEvent): ExamStates {
 type ExamCalendars = {
   /** What is known of each course. A course without a state is still to be asked for. */
   states: ExamStates;
-  /** Asks the backend again, only for the courses that failed. */
+  /** Asks the backend again, only for the courses that were not updated. */
   retry: () => void;
 };
 
@@ -61,7 +61,7 @@ export function useExamCalendars(places: ExamPlace[]): ExamCalendars {
     async function ask(place: ExamPlace) {
       const result = await loadExams(address, place.courseId);
       if (result.source === "error") {
-        tell(place, { type: "failed" });
+        tell(place, { type: result.answered ? "notServed" : "failed" });
         return;
       }
       tell(place, { type: "answered", data: result.data });
@@ -108,7 +108,10 @@ export function useExamCalendars(places: ExamPlace[]): ExamCalendars {
   }, [address, store, wanted]);
 
   function retry() {
-    const failed = places.filter((place) => states[examPlaceKey(place)]?.status === "failed");
+    const failed = places.filter((place) => {
+      const state = states[examPlaceKey(place)];
+      return state !== undefined && isNotUpdated(state);
+    });
     for (const place of failed) {
       dispatch({ type: "course", key: examPlaceKey(place), event: { type: "retried" } });
     }

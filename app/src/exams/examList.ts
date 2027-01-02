@@ -15,7 +15,7 @@ export type ExamEntry = {
    * - `none`: its course has no upcoming date for it.
    * - `byHand`: it has no code, so its dates cannot be found.
    * - `loading`: the dates of its course are on their way.
-   * - `unavailable`: the backend did not answer and there is no copy.
+   * - `unavailable`: the backend did not answer, or does not know the course, and there is no copy.
    */
   status: "dates" | "none" | "byHand" | "loading" | "unavailable";
   lines: ExamLine[];
@@ -58,7 +58,8 @@ function entryOf(
   const state = states[examPlaceKey(place)];
   const calendar = state?.data ?? null;
   if (calendar === null) {
-    return { subject, status: state?.status === "failed" ? "unavailable" : "loading", lines: [] };
+    const isAnswerMissing = state?.status === "failed" || state?.status === "notServed";
+    return { subject, status: isAnswerMissing ? "unavailable" : "loading", lines: [] };
   }
   const exams = calendar.subjects.find(({ code }) => code === subject.code);
   const lines = examLines(exams?.dates ?? [], today);
@@ -84,12 +85,21 @@ export function examList(
 }
 
 /**
+ * Whether the page says that a course was not updated, in the box that also offers to ask again.
+ * A course that the backend does not know counts only when its copy is shown, because the box says
+ * how old the copy is. Without a copy the box would offer only a retry that cannot help.
+ */
+export function isNotUpdated({ data, status }: CopyState<ExamCalendar>): boolean {
+  return status === "failed" || (status === "notServed" && data !== null);
+}
+
+/**
  * When the dates of the courses that were not updated were collected: the oldest moment, or `null`
  * when none of them has a copy.
  */
 export function oldestFailedCopy(states: ExamStates): string | null {
   const moments = Object.values(states)
-    .filter(({ status }) => status === "failed")
+    .filter(isNotUpdated)
     .flatMap(({ data }) => data?.collectedAt ?? []);
   // Every moment is written in the same way, so the oldest is the first in the order of texts.
   return moments.sort()[0] ?? null;

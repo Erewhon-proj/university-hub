@@ -1,7 +1,7 @@
 import { router } from "expo-router";
 import { StyleSheet, Text, View } from "react-native";
 
-import { examList, examPlaces, oldestFailedCopy } from "../../exams/examList";
+import { examList, examPlaces, isNotUpdated, oldestFailedCopy } from "../../exams/examList";
 import { useExamCalendars } from "../../exams/useExamCalendars";
 import { localDay } from "../../lib/localDay";
 import { goBack } from "../../navigation/goBack";
@@ -24,7 +24,7 @@ export function ExamsScreen() {
   const ownPlace = university && course && { universityId: university.id, courseId: course.id };
   const { states, retry } = useExamCalendars(examPlaces(subjects, ownPlace));
   const entries = examList(subjects, ownPlace, states, localDay(new Date()));
-  const hasFailed = Object.values(states).some(({ status }) => status === "failed");
+  const hasFailed = Object.values(states).some(isNotUpdated);
   const copyMoment = oldestFailedCopy(states);
 
   return (
