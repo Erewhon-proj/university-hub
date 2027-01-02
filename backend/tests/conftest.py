@@ -25,6 +25,7 @@ def isolated_environment(monkeypatch: pytest.MonkeyPatch, tmp_path: Path) -> Non
     """
     monkeypatch.setenv("HUB_COLLECT_NEWS", "false")
     monkeypatch.setenv("HUB_COLLECT_SPOTTED", "false")
+    monkeypatch.setenv("HUB_COLLECT_COURSES", "false")
     monkeypatch.setenv("HUB_DATABASE_PATH", str(tmp_path / "test.sqlite3"))
 
 
@@ -84,6 +85,27 @@ def index_folder(tmp_path: Path, university_data: dict[str, Any]) -> Path:
     file = tmp_path / "universities" / "sample.json"
     file.write_text(json.dumps(university_data), encoding="utf-8")
     return tmp_path
+
+
+@pytest.fixture
+def dmi_index_folder(tmp_path: Path, university_data: dict[str, Any]) -> Path:
+    """Index folder with the University of Catania and two courses of its DMI, L-31 and LM-18."""
+    courses = [
+        {
+            "id": course_id,
+            "name": {"it": "Informatica"},
+            "level": level,
+            "website": f"https://web.dmi.unict.it/corsi/{course_id}",
+        }
+        for course_id, level in (("l-31", "bachelor"), ("lm-18", "master"))
+    ]
+    dmi = {**university_data["departments"][0], "id": "dmi", "degreeCourses": courses}
+    catania = {**university_data, "id": "unict", "departments": [dmi]}
+    folder = tmp_path / "dmi-index"
+    (folder / "universities").mkdir(parents=True)
+    file = folder / "universities" / "unict.json"
+    file.write_text(json.dumps(catania), encoding="utf-8")
+    return folder
 
 
 @pytest.fixture

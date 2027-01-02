@@ -6,7 +6,12 @@ from threading import Event
 
 import pytest
 
-from hub_backend.core.background import RepeatingJob, time_until_due
+from hub_backend.core.background import (
+    STOP_TIMEOUT_SECONDS,
+    RepeatingJob,
+    stop_jobs,
+    time_until_due,
+)
 
 WAIT_SECONDS = 5
 
@@ -36,7 +41,7 @@ def test_job_runs_at_once_even_with_a_long_interval() -> None:
     # act
     job.start()
     reached = action.reached.wait(WAIT_SECONDS)
-    job.stop()
+    stop_jobs([job])
 
     # assert
     assert reached
@@ -52,7 +57,7 @@ def test_job_waits_for_its_first_delay() -> None:
     job.start()
     ran_early = action.reached.wait(0.05)
     still_waiting = job.is_running()
-    job.stop()
+    stop_jobs([job])
 
     # assert
     assert not ran_early
@@ -68,7 +73,7 @@ def test_job_runs_again_after_the_interval() -> None:
     # act
     job.start()
     reached = action.reached.wait(WAIT_SECONDS)
-    job.stop()
+    stop_jobs([job])
 
     # assert
     assert reached
@@ -82,7 +87,7 @@ def test_stopped_job_runs_no_more() -> None:
     action.reached.wait(WAIT_SECONDS)
 
     # act
-    job.stop()
+    stop_jobs([job])
     runs_when_stopped = action.runs
 
     # assert
@@ -101,11 +106,67 @@ def test_failed_run_is_logged_and_the_next_one_still_happens(
     with caplog.at_level(logging.ERROR):
         job.start()
         reached = action.reached.wait(WAIT_SECONDS)
-        job.stop()
+        stop_jobs([job])
 
     # assert
     assert reached
     assert "The background job 'news' failed" in caplog.text
+
+
+class FakeMonotonicClock:
+    """Stands for the module `time`: its moment changes only when a job is waited for."""
+
+    def __init__(self) -> None:
+        self.now = 100.0
+
+    def monotonic(self) -> float:
+        return self.now
+
+
+class StuckJob(RepeatingJob):
+    """A job in a run that never ends: it records what it is asked, and waiting moves the clock."""
+
+    def __init__(self, record: list[str | float], clock: FakeMonotonicClock) -> None:
+        super().__init__(lambda: None, timedelta(days=1), name="stuck")
+        self._record = record
+        self._clock = clock
+
+    def is_running(self) -> bool:
+        return True
+
+    def ask_to_stop(self) -> None:
+        self._record.append("asked")
+
+    def wait_for_the_end(self, timeout_seconds: float) -> None:
+        self._record.append(timeout_seconds)
+        self._clock.now += timeout_seconds
+
+
+def test_stop_jobs_asks_every_job_first_and_then_waits_within_one_limit(
+    monkeypatch: pytest.MonkeyPatch,
+) -> None:
+    # arrange
+    clock = FakeMonotonicClock()
+    monkeypatch.setattr("hub_backend.core.background.time", clock)
+    record: list[str | float] = []
+    jobs = [StuckJob(record, clock) for _ in range(3)]
+
+    # act
+    stop_jobs(jobs)
+
+    # assert: the first job uses the whole limit, and nothing is left for the others
+    assert record == ["asked", "asked", "asked", STOP_TIMEOUT_SECONDS, 0, 0]
+
+
+def test_stop_jobs_skips_a_job_never_started() -> None:
+    # arrange
+    job = RepeatingJob(CountingAction(runs_wanted=1), timedelta(days=1), name="test")
+
+    # act
+    stop_jobs([job])
+
+    # assert
+    assert not job.is_running()
 
 
 NOW = datetime(2027, 1, 1, 12, 0, tzinfo=UTC)

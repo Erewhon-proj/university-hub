@@ -1,12 +1,13 @@
 """Work that repeats in the background while the server runs, such as the collection of news."""
 
 import logging
-from collections.abc import Callable
+import time
+from collections.abc import Callable, Sequence
 from datetime import datetime, timedelta
 from threading import Event, Thread
 
-# How long stopping waits for a run in progress. A download may still be running after that: the
-# thread is a daemon, so it does not keep the process alive.
+# How long stopping waits for the runs in progress, all jobs together. A download may still be
+# running after that: the thread is a daemon, so it does not keep the process alive.
 STOP_TIMEOUT_SECONDS = 5
 
 logger = logging.getLogger(__name__)
@@ -34,10 +35,13 @@ class RepeatingJob:
     def start(self) -> None:
         self._thread.start()
 
-    def stop(self) -> None:
-        """Ask the job to stop, and wait a little for a run in progress."""
+    def ask_to_stop(self) -> None:
+        """Make the run in progress the last one, without waiting for its end."""
         self._stopped.set()
-        self._thread.join(timeout=STOP_TIMEOUT_SECONDS)
+
+    def wait_for_the_end(self, timeout_seconds: float) -> None:
+        """Wait for a started job that was asked to stop, no longer than the timeout."""
+        self._thread.join(timeout=timeout_seconds)
 
     def is_running(self) -> bool:
         return self._thread.is_alive()
@@ -52,6 +56,19 @@ class RepeatingJob:
                 # A failed run must not end the job: the next one may work.
                 logger.exception("The background job '%s' failed", self._thread.name)
             self._stopped.wait(self._interval.total_seconds())
+
+
+def stop_jobs(jobs: Sequence[RepeatingJob]) -> None:
+    """Stop the jobs together, and wait a little for their runs in progress.
+
+    The limit is one for all the jobs, so closing the server takes as long with many as with one.
+    """
+    for job in jobs:
+        job.ask_to_stop()
+    deadline = time.monotonic() + STOP_TIMEOUT_SECONDS
+    for job in jobs:
+        if job.is_running():
+            job.wait_for_the_end(max(0, deadline - time.monotonic()))
 
 
 def time_until_due(last: datetime | None, interval: timedelta, now: datetime) -> timedelta:
