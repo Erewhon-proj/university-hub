@@ -4,13 +4,18 @@ import { Pressable, StyleSheet } from "react-native";
 import { useTexts } from "../../texts";
 import { useTheme } from "../../theme/useTheme";
 import { useUniversity } from "../../university/UniversityContext";
+import { useOffline } from "./useOffline";
 
-/** The icon shown on every tab while the backend cannot be reached. It opens the message. */
+/**
+ * The icon shown on every screen, and in the in-app browser, while a backend cannot be reached and
+ * saved data may be shown. It opens the message.
+ */
 export function ConnectionBadge() {
   const { colors } = useTheme();
   const texts = useTexts();
-  const { connection, openMessage } = useUniversity();
-  if (connection !== "unreachable") {
+  const { openMessage } = useUniversity();
+  const { offline } = useOffline();
+  if (!offline) {
     return null;
   }
   return (

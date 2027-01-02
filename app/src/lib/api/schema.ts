@@ -190,6 +190,36 @@ export interface paths {
         patch?: never;
         trace?: never;
     };
+    "/v1/departments/{department_id}/spotted": {
+        parameters: {
+            query?: never;
+            header?: never;
+            path?: never;
+            cookie?: never;
+        };
+        /**
+         * List Spotted
+         * @description List the Spotted channels of the university and of a department, and their posts.
+         *
+         *     A department with no Spotted channel, and none of its university, gets empty lists.
+         *     Each channel gives its address and that of the bot that receives new posts. `department` is
+         *     null for a channel of the whole university. The posts are those of the last 30 days, newest
+         *     first, and each names its `channel`. `text` is plain text with line breaks, empty for a post
+         *     with only media; `media` says only what kind of media the post shows, and `url` opens it on
+         *     Telegram. A post removed from its channel disappears at the next collection.
+         *
+         *     The posts are collected in the background, so the answer is immediate. `collectedAt` says when
+         *     the last collection that read at least one channel finished, and is null until one has.
+         */
+        get: operations["list_spotted_v1_departments__department_id__spotted_get"];
+        put?: never;
+        post?: never;
+        delete?: never;
+        options?: never;
+        head?: never;
+        patch?: never;
+        trace?: never;
+    };
 }
 export type webhooks = Record<string, never>;
 export interface components {
@@ -493,6 +523,62 @@ export interface components {
          * @enum {string}
          */
         ServiceKind: "native" | "web" | "telegram" | "external";
+        /**
+         * SpottedChannel
+         * @description A Spotted channel, and the bot that receives the posts to publish in it.
+         */
+        SpottedChannel: {
+            /** Username */
+            username: string;
+            /** Name */
+            name: {
+                [key: string]: string;
+            };
+            /** Department */
+            department: string | null;
+            /** Url */
+            url: string;
+            /** Boturl */
+            botUrl: string;
+        };
+        /**
+         * SpottedFeed
+         * @description The Spotted channels of a department and of its university, and their posts.
+         */
+        SpottedFeed: {
+            /** Channels */
+            channels: components["schemas"]["SpottedChannel"][];
+            /** Posts */
+            posts: components["schemas"]["SpottedPost"][];
+            /** Collectedat */
+            collectedAt: string | null;
+        };
+        /**
+         * SpottedMedia
+         * @description What a post shows besides its text. Only the kind is kept, never the media itself.
+         * @enum {string}
+         */
+        SpottedMedia: "none" | "photo" | "video" | "other";
+        /**
+         * SpottedPost
+         * @description One post of a Spotted channel.
+         */
+        SpottedPost: {
+            /** Channel */
+            channel: string;
+            /** Number */
+            number: number;
+            /**
+             * Publishedat
+             * Format: date-time
+             */
+            publishedAt: string;
+            /** Url */
+            url: string;
+            /** Text */
+            text: string;
+            media: components["schemas"]["SpottedMedia"];
+        };
         /**
          * StoreApp
          * @description The app of a service in the stores, which the hub opens directly in place of its site.
@@ -914,6 +1000,46 @@ export interface operations {
                 };
                 content: {
                     "application/json": components["schemas"]["Channel"][];
+                };
+            };
+            /** @description Not Found */
+            404: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content: {
+                    "application/json": components["schemas"]["ErrorMessage"];
+                };
+            };
+            /** @description Validation Error */
+            422: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content: {
+                    "application/json": components["schemas"]["HTTPValidationError"];
+                };
+            };
+        };
+    };
+    list_spotted_v1_departments__department_id__spotted_get: {
+        parameters: {
+            query?: never;
+            header?: never;
+            path: {
+                department_id: string;
+            };
+            cookie?: never;
+        };
+        requestBody?: never;
+        responses: {
+            /** @description Successful Response */
+            200: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content: {
+                    "application/json": components["schemas"]["SpottedFeed"];
                 };
             };
             /** @description Not Found */

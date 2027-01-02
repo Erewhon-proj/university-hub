@@ -5,8 +5,11 @@
 export type CopyState<T> = {
   /** The answer of the backend, or the copy until it comes. */
   data: T | null;
-  /** `loading` while the backend is asked, `failed` when it did not answer. */
-  status: "loading" | "current" | "failed";
+  /**
+   * `loading` while the backend is asked, `failed` when it did not answer, `notServed` when it
+   * answered that it does not have the data.
+   */
+  status: "loading" | "current" | "failed" | "notServed";
 };
 
 export type CopyEvent<T> =
@@ -16,7 +19,8 @@ export type CopyEvent<T> =
   | { type: "retried" }
   | { type: "copyRead"; data: T }
   | { type: "answered"; data: T }
-  | { type: "failed" };
+  | { type: "failed" }
+  | { type: "notServed" };
 
 /** Nothing is known yet and the backend is being asked. */
 export const NOTHING_YET: CopyState<never> = { data: null, status: "loading" };
@@ -33,6 +37,7 @@ export function nextCopyState<T>(state: CopyState<T>, event: CopyEvent<T>): Copy
     case "answered":
       return { data: event.data, status: "current" };
     case "failed":
-      return { ...state, status: "failed" };
+    case "notServed":
+      return { ...state, status: event.type };
   }
 }

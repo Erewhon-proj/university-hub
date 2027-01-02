@@ -146,6 +146,17 @@ describe("useCatalogue", () => {
     expect(storedCopy(store)).toEqual({ key: firstCourse.key, catalogue: savedCatalogue });
   });
 
+  it.each([
+    { name: "a course that the backend does not know", status: 404, shown: "none, notServed" },
+    { name: "a backend that cannot read the source", status: 502, shown: "none, failed" },
+  ])("tells apart $name", async ({ status, shown }) => {
+    // act
+    await openPage(fakeStore(), answering({ detail: "No subjects" }, status));
+
+    // assert
+    expect(await screen.findByText(shown)).toBeTruthy();
+  });
+
   it("asks again after a failure", async () => {
     // arrange
     const fakeFetch = answering(newCatalogue).mockRejectedValueOnce(new TypeError("no network"));

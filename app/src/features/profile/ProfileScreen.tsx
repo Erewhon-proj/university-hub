@@ -13,6 +13,7 @@ import { useUniversity } from "../../university/UniversityContext";
 import { Screen } from "../../ui/Screen";
 import { Segment } from "../../ui/Segment";
 import { CoverChoices } from "../cover/CoverChoices";
+import { BarPanel } from "../services/BarPanel";
 import { UniversitySheet } from "../university/UniversitySheet";
 import { AccessSheet } from "./AccessSheet";
 import { BackendAddressForm } from "./BackendAddressForm";
@@ -25,7 +26,7 @@ export function ProfileScreen() {
   const texts = useTexts();
   const { settings, language, updateSettings } = useSettings();
   const { university } = useUniversity();
-  const [openSheet, setOpenSheet] = useState<"access" | "university" | null>(null);
+  const [openSheet, setOpenSheet] = useState<"access" | "university" | "bar" | null>(null);
   const universityName =
     university === null
       ? texts.university.none
@@ -73,6 +74,16 @@ export function ProfileScreen() {
             {universityName}
           </Text>
         </Pressable>
+        <Pressable
+          role="button"
+          onPress={() => setOpenSheet("bar")}
+          style={[styles.row, { backgroundColor: colors.surface }]}
+        >
+          <Text style={[styles.rowLabel, { color: colors.ink }]}>{texts.bar.title}</Text>
+          <Text style={[styles.muted, styles.rowValue, { color: colors.muted }]}>
+            {texts.bar.edit}
+          </Text>
+        </Pressable>
       </Section>
 
       <Section title={texts.profile.backend.title}>
@@ -81,6 +92,7 @@ export function ProfileScreen() {
 
       <AccessSheet visible={openSheet === "access"} onClose={() => setOpenSheet(null)} />
       <UniversitySheet visible={openSheet === "university"} onClose={() => setOpenSheet(null)} />
+      <BarPanel visible={openSheet === "bar"} onClose={() => setOpenSheet(null)} />
     </Screen>
   );
 }

@@ -7,7 +7,6 @@ import { useCover } from "../../cover/CoverContext";
 import { CoverPicture } from "../../cover/CoverPicture";
 import { useTexts } from "../../texts";
 import { useTheme } from "../../theme/useTheme";
-import { ProfileButton } from "../../ui/ProfileButton";
 import { Screen } from "../../ui/Screen";
 import { CoverSheet } from "../cover/CoverSheet";
 import { InfoShortcut } from "../info/InfoShortcut";
@@ -20,7 +19,6 @@ export function HomeScreen() {
     <Screen
       title={texts.tabs.home}
       heading={<UniversitySwitcher />}
-      action={<ProfileButton />}
       cover={<HomeCover onChange={() => setSheetOpen(true)} />}
     >
       <InfoShortcut />

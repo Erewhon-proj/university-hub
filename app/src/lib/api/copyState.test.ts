@@ -37,6 +37,12 @@ describe("nextCopyState", () => {
       expected: { data: "copy", status: "failed" },
     },
     {
+      name: "keeps the copy of data that is no longer served",
+      state: withCopy,
+      event: { type: "notServed" },
+      expected: { data: "copy", status: "notServed" },
+    },
+    {
       name: "keeps the copy while it tries again",
       state: { data: "copy", status: "failed" },
       event: { type: "retried" },

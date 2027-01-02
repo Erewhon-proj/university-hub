@@ -38,7 +38,7 @@ export function combineResults<T>(
   );
   const news = mergeFeeds([own.data, ...feeds]);
   return {
-    result: { source: own.source, data: { news, collectedAt: own.data.collectedAt } },
+    result: { ...own, data: { news, collectedAt: own.data.collectedAt } },
     failed: others.filter(({ result }) => result?.source === "error").map(({ place }) => place),
   };
 }

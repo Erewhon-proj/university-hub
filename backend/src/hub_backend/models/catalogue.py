@@ -1,5 +1,6 @@
 """Format of the catalogue: the services and the channels of a university, one JSON file each."""
 
+import re
 from enum import StrEnum
 from typing import Annotated, Self
 
@@ -143,6 +144,16 @@ class Service(IndexModel):
         return self
 
 
+# The address of a public channel or bot on Telegram, with its username.
+TELEGRAM_ADDRESS = re.compile(r"^https://t\.me/(?P<username>[A-Za-z][A-Za-z0-9_]{3,31})$")
+
+
+def telegram_username(url: object) -> str | None:
+    """The username in the address of a channel or bot on Telegram, or None for another address."""
+    match = TELEGRAM_ADDRESS.match(str(url))
+    return match["username"] if match else None
+
+
 class Channel(IndexModel):
     """A public channel, profile, site or bot, official or kept by the community."""
 
@@ -156,6 +167,21 @@ class Channel(IndexModel):
     official: bool
     maintainer: Text
     url: HttpsUrl
+    # Given only for a Spotted channel on Telegram: the bot that receives the posts to publish in
+    # it. The backend reads the posts of such a channel and serves them on their own route; the
+    # answer of the channels leaves the field out, and the app lists the channel like any other.
+    spotted_bot: HttpsUrl | None = Field(default=None, exclude=True)
+
+    @model_validator(mode="after")
+    def check_spotted(self) -> Self:
+        """The posts are read only from a Telegram channel, and published through a Telegram bot."""
+        if self.spotted_bot is None:
+            return self
+        if self.platform is not ChannelPlatform.TELEGRAM or self.form is not ChannelForm.CHANNEL:
+            raise ValueError("only a Telegram channel gives spottedBot")
+        if telegram_username(self.url) is None or telegram_username(self.spotted_bot) is None:
+            raise ValueError("a Spotted channel and its bot are addresses as https://t.me/<name>")
+        return self
 
 
 class CatalogueFile(IndexModel):

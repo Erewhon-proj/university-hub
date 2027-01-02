@@ -11,6 +11,7 @@ import { fontFamily } from "../../theme/fonts";
 import { useTheme } from "../../theme/useTheme";
 import { Screen } from "../../ui/Screen";
 import { courseLabel } from "../../university/choice";
+import { useUniversity } from "../../university/UniversityContext";
 import { CourseCatalogue } from "./CourseCatalogue";
 
 /**
@@ -22,10 +23,12 @@ export function OtherCourseSubjectsScreen() {
   const texts = useTexts();
   const { language } = useSettings();
   const { currentKey } = useSubjects();
+  const { university } = useUniversity();
   const params = useLocalSearchParams<{ origin?: string; search?: string }>();
   const origin = parseOriginText(params.origin ?? "");
 
-  if (origin === null || currentKey === null) {
+  // An old address can hold a course of the university of before, which the backend does not serve.
+  if (origin === null || currentKey === null || origin.universityId !== university?.id) {
     return <Redirect href="/booklet/other-course" />;
   }
   // An old address can hold the course that the student has chosen since then.

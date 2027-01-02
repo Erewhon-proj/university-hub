@@ -18,11 +18,13 @@ from hub_backend.services.news import StoredNews
 
 @pytest.fixture(autouse=True)
 def isolated_environment(monkeypatch: pytest.MonkeyPatch, tmp_path: Path) -> None:
-    """Every test, even one that starts the backend on the real index, stays off the sites.
+    """Every test, even one that starts the backend on the real index, stays off the sites and
+    off Telegram.
 
     The settings read these variables for every field that a test does not pass itself.
     """
     monkeypatch.setenv("HUB_COLLECT_NEWS", "false")
+    monkeypatch.setenv("HUB_COLLECT_SPOTTED", "false")
     monkeypatch.setenv("HUB_DATABASE_PATH", str(tmp_path / "test.sqlite3"))
 
 
