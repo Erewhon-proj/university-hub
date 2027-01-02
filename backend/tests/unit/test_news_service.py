@@ -363,6 +363,28 @@ def test_unknown_department_has_no_feed() -> None:
     assert feed is None
 
 
+class RepositoryDuringACollection(MemoryRepository):
+    """A collection finishes right after the news are read."""
+
+    def all_since(self, moment: datetime) -> list[StoredNews]:
+        items = super().all_since(moment)
+        self.finish_collection(NOW)
+        return items
+
+
+def test_answer_during_a_collection_does_not_say_the_old_news_are_fresh() -> None:
+    # arrange
+    repository = RepositoryDuringACollection()
+
+    # act
+    feed = service(repository, [], frozenset({"dmi"})).find("dmi")
+
+    # assert
+    assert feed is not None
+    assert feed.news == []
+    assert feed.collected_at is None
+
+
 def test_before_any_collection_the_feed_is_empty() -> None:
     # arrange
     news = service(MemoryRepository(), [], frozenset({"dmi"}))
