@@ -38,6 +38,11 @@ type ScreenProps = {
   header?: ReactNode;
   /** Drawn over the whole page, such as the info sheet of an entry of the page. */
   overlay?: ReactNode;
+  /**
+   * When given, stays at the bottom of the screen, above the tab bar, while the page scrolls, such
+   * as the main button of a page.
+   */
+  footer?: ReactNode;
   children?: ReactNode;
 };
 
@@ -56,6 +61,7 @@ export function Screen({
   info = null,
   header,
   overlay,
+  footer,
   children,
 }: ScreenProps) {
   const { colors } = useTheme();
@@ -100,6 +106,8 @@ export function Screen({
     </>
   );
   const bottomSpace = { paddingBottom: TAB_BAR_SPACE + insets.bottom };
+  // With a footer, the footer leaves the space for the tab bar, and the page ends above it.
+  const pageEnd = footer === undefined ? bottomSpace : styles.pageEndAboveFooter;
   return (
     <View style={[styles.root, { backgroundColor: colors.background }]}>
       <SafeAreaView style={styles.root} edges={["top", "left", "right"]}>
@@ -111,7 +119,7 @@ export function Screen({
               keyboardShouldPersistTaps="handled"
               // On iOS the keyboard would cover the fields at the end of the page.
               automaticallyAdjustKeyboardInsets
-              contentContainerStyle={[styles.content, bottomSpace]}
+              contentContainerStyle={[styles.content, pageEnd]}
             >
               {top}
               {children}
@@ -125,12 +133,13 @@ export function Screen({
               <ScrollView
                 keyboardShouldPersistTaps="handled"
                 automaticallyAdjustKeyboardInsets
-                contentContainerStyle={[styles.scrollUnderHeader, bottomSpace]}
+                contentContainerStyle={[styles.scrollUnderHeader, pageEnd]}
               >
                 {children}
               </ScrollView>
             </>
           )}
+          {footer !== undefined && <View style={[styles.footer, bottomSpace]}>{footer}</View>}
         </FadeIn>
       </SafeAreaView>
       {info !== null && (
@@ -209,6 +218,8 @@ const styles = StyleSheet.create({
   content: { padding: 16 },
   fixed: { paddingHorizontal: 16, paddingTop: 16, paddingBottom: 8, gap: 10 },
   scrollUnderHeader: { paddingHorizontal: 16, paddingTop: 4 },
+  pageEndAboveFooter: { paddingBottom: 16 },
+  footer: { paddingHorizontal: 16, paddingTop: 8 },
   back: {
     width: 40,
     height: 40,

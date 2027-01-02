@@ -50,6 +50,30 @@ describe("Screen", () => {
     expect(scrolls(screen.getByText("Entries"))).toBe(true);
   });
 
+  it.each([0, 34])(
+    "keeps the footer out of the scrolling page, above the tab bar and a bottom inset of %i",
+    async (bottomInset) => {
+      // arrange
+      await render(
+        withSafeArea(
+          <Screen title="Spotted" footer={<Text>Write</Text>}>
+            <Text>Posts</Text>
+          </Screen>,
+          bottomInset,
+        ),
+      );
+
+      // act
+      const footer = screen.getByText("Write");
+      const footerStyle = StyleSheet.flatten(footer.parent?.props.style);
+
+      // assert
+      expect(scrolls(footer)).toBe(false);
+      expect(scrolls(screen.getByText("Posts"))).toBe(true);
+      expect(footerStyle).toMatchObject({ paddingBottom: TAB_BAR_SPACE + bottomInset });
+    },
+  );
+
   it.each([
     ["a main page", undefined, true],
     ["a page with a back button", () => {}, false],

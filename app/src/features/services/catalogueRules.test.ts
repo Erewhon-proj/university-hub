@@ -1,6 +1,7 @@
 import type { AccessLevel, Service } from "../../lib/api/catalogue";
 import type { DataResult } from "../../lib/api/dataSource";
 import { makeChannel, makeModuleService, makeService } from "../../testing/sampleCatalogue";
+import { SAMPLE_SERVICES } from "./sampleCatalogue";
 import {
   availableModules,
   canOpen,
@@ -253,6 +254,12 @@ describe("availableModules", () => {
       ["booklet", "maps", "news"],
     ],
     ["no unknown module", [makeModuleService("radio")], ["booklet"]],
+    ["Spotted when the catalogue lists it", [makeModuleService("spotted")], ["booklet", "spotted"]],
+    [
+      "no Spotted in the sample catalogue",
+      SAMPLE_SERVICES,
+      ["booklet", "channels", "maps", "news"],
+    ],
   ])("gives %s", (_case, services, expected) => {
     // act
     const modules = availableModules(services);
