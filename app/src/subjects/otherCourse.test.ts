@@ -77,6 +77,14 @@ describe("catalogueOf", () => {
       expected: { kind: "none" },
     },
     {
+      name: "nothing in another university, even with a backend",
+      university: { ...withBackend, id: "other" },
+      department: scienceDepartment,
+      course: sampleCourse,
+      key: ownKey,
+      expected: { kind: "none" },
+    },
+    {
       name: "nothing in a department without courses",
       university: withBackend,
       department: artsDepartment,
@@ -85,8 +93,11 @@ describe("catalogueOf", () => {
       expected: { kind: "none" },
     },
   ])("gives $name", ({ university, department, course, key, expected }) => {
+    // arrange
+    const own = { universityId: sampleUniversity.id, key };
+
     // act
-    const found = catalogueOf({ university, department, course }, key);
+    const found = catalogueOf({ university, department, course }, own);
 
     // assert
     expect(found).toEqual(expected);

@@ -43,11 +43,19 @@ export function CourseCatalogue({
   const found = searchSubjects(catalogue?.subjects ?? [], searched);
   const savedCopy =
     catalogue === null ? undefined : texts.savedCopy(shortDate(catalogue.collectedAt));
+  // Trying again would not help. A copy on the device is still shown, with its date.
+  const notServed = status === "notServed" && catalogue === null;
+  const failed = status === "failed" || (status === "notServed" && catalogue !== null);
   const noResults = catalogue !== null && found.length === 0;
 
   return (
     <View style={styles.content}>
-      {status === "failed" && <ErrorBox message={savedCopy} onRetry={retry} />}
+      {failed && <ErrorBox message={savedCopy} onRetry={retry} />}
+      {notServed && (
+        <Text role="status" style={[styles.text, { color: colors.muted }]}>
+          {texts.noCatalogue}
+        </Text>
+      )}
       {catalogue === null && status === "loading" && <LoadingText />}
       {catalogue !== null && (
         <TextField label={texts.search} value={searched} onChange={setSearched} />

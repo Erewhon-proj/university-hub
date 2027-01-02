@@ -119,6 +119,12 @@ describe("nextCatalogue", () => {
         expected: { catalogue: sampleCatalogue, status: "failed" },
       },
       {
+        name: "keeps the copy of a course that is no longer served",
+        state: withCopy,
+        event: { type: "notServed" },
+        expected: { catalogue: sampleCatalogue, status: "notServed" },
+      },
+      {
         name: "keeps the copy while it tries again",
         state: { catalogue: sampleCatalogue, status: "failed" },
         event: { type: "retried" },

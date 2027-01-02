@@ -147,7 +147,7 @@ const it = {
     savedCopy: (date: string) => `Elenco non aggiornato. Vedi quello del ${date}.`,
     addByHand: "Aggiungi a mano",
     searchElsewhere: "Cerca in un altro corso",
-    noCatalogue: "Le materie di questo dipartimento non sono ancora disponibili.",
+    noCatalogue: "Queste materie non sono ancora disponibili.",
     chooseAnother: "Scegli un altro corso",
     form: {
       name: "Nome",
@@ -487,7 +487,7 @@ const en: Texts = {
     savedCopy: (date) => `List not updated. You are seeing the one from ${date}.`,
     addByHand: "Add by hand",
     searchElsewhere: "Search in another course",
-    noCatalogue: "The subjects of this department are not available yet.",
+    noCatalogue: "These subjects are not available yet.",
     chooseAnother: "Choose another course",
     form: {
       name: "Name",

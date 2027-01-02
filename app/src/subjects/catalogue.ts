@@ -64,8 +64,11 @@ export function parseCatalogueCopy(raw: unknown): CatalogueCopy | null {
 export type CatalogueState = {
   /** What is shown: the answer of the backend, or the copy until it comes. */
   catalogue: SubjectCatalogue | null;
-  /** `loading` while the backend is asked, `failed` when it did not answer. */
-  status: "loading" | "current" | "failed";
+  /**
+   * `loading` while the backend is asked, `failed` when it did not answer, `notServed` when it
+   * answered that it has no catalogue for the course.
+   */
+  status: "loading" | "current" | "failed" | "notServed";
 };
 
 export type CatalogueEvent =
@@ -75,7 +78,8 @@ export type CatalogueEvent =
   | { type: "retried" }
   | { type: "copyRead"; catalogue: SubjectCatalogue }
   | { type: "answered"; catalogue: SubjectCatalogue }
-  | { type: "failed" };
+  | { type: "failed" }
+  | { type: "notServed" };
 
 export const INITIAL_CATALOGUE: CatalogueState = { catalogue: null, status: "loading" };
 
@@ -91,6 +95,7 @@ export function nextCatalogue(state: CatalogueState, event: CatalogueEvent): Cat
     case "answered":
       return { catalogue: event.catalogue, status: "current" };
     case "failed":
-      return { ...state, status: "failed" };
+    case "notServed":
+      return { ...state, status: event.type };
   }
 }

@@ -32,8 +32,8 @@ export function OtherCourseScreen() {
     return <Redirect href="/booklet" />;
   }
 
-  function open(place: Place, ownKey: string) {
-    const catalogue = catalogueOf(place, ownKey);
+  function open(place: Place, own: { universityId: string; key: string }) {
+    const catalogue = catalogueOf(place, own);
     switch (catalogue.kind) {
       case "own":
         router.dismissTo("/booklet/add");
@@ -60,7 +60,7 @@ export function OtherCourseScreen() {
             firstStep="university"
             currentUniversity={university}
             inPage
-            onChosen={(place) => open(place, currentKey)}
+            onChosen={(place) => open(place, { universityId: university.id, key: currentKey })}
           />
         ) : (
           <NoCatalogue
@@ -82,7 +82,7 @@ type NoCatalogueProps = {
   onChooseAnother: () => void;
 };
 
-/** Says that the subjects of a department cannot be read, and what the student can do. */
+/** Says that the subjects of a place cannot be read, and what the student can do. */
 function NoCatalogue({ place, onAddByHand, onChooseAnother }: NoCatalogueProps) {
   const { colors } = useTheme();
   const { subjects: texts } = useTexts();

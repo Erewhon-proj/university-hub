@@ -45,16 +45,24 @@ const university: University = {
   backend: "http://hub.test",
   departments: [{ ...scienceDepartment, degreeCourses: [sampleCourse, ownCourse] }, artsDepartment],
 };
-/** Another university, that has courses and no backend. */
+/** Another university, that has courses with the same ids and no backend. */
 const otherUniversity: University = {
   ...sampleUniversity,
   id: "other",
   name: { it: "Università Altrove" },
 };
+/** Another university that has its own backend, which the app does not ask. */
+const servedUniversity: University = {
+  ...otherUniversity,
+  id: "served",
+  name: { it: "Università Servita" },
+  backend: "http://served.test",
+};
 
 const backend = {
-  "/v1/universities": [university, otherUniversity],
+  "/v1/universities": [university, otherUniversity, servedUniversity],
   "/v1/universities/other": otherUniversity,
+  "/v1/universities/served": servedUniversity,
   "/v1/degree-courses/lm-01/subjects": ownCatalogue,
   "/v1/degree-courses/l-01/subjects": sampleCatalogue,
 };
@@ -134,6 +142,7 @@ async function searchElsewhere(text: string) {
   await press("Cerca in un altro corso");
 }
 
+const NO_CATALOGUE = "Queste materie non sono ancora disponibili.";
 const mechanicsOption = { name: "Meccanica celeste, 9 CFU" };
 
 describe("the search in another course", () => {
@@ -236,6 +245,17 @@ describe("the search in another course", () => {
       ],
       heading: "Dipartimento di Scienze",
     },
+    {
+      name: "another university with its own backend",
+      way: [
+        "Cambia dipartimento",
+        "Cambia ateneo",
+        "Università Servita, Esempio, UNIES",
+        "Dipartimento di Scienze, DS",
+        "Astronomia, triennale, L-01",
+      ],
+      heading: "Dipartimento di Scienze",
+    },
   ])("offers to add by hand in $name", async ({ way, heading }) => {
     // arrange
     await openAt("/booklet/add");
@@ -246,9 +266,7 @@ describe("the search in another course", () => {
       await press(step);
     }
     const title = await screen.findByRole("heading", { name: heading });
-    const message = screen.queryByText(
-      "Le materie di questo dipartimento non sono ancora disponibili.",
-    );
+    const message = screen.queryByText(NO_CATALOGUE);
     await press("Aggiungi a mano");
 
     // assert
@@ -306,36 +324,22 @@ describe("the search in another course", () => {
     expect((await screen.findByLabelText("Nome")).props.value).toBe("Filologia");
   });
 
-  it("keeps a subject apart from the one with the same code in another university", async () => {
+  it("offers to add by hand, not to retry, when the backend does not serve the course", async () => {
     // arrange
-    const store = fakeStore();
-    const own = { ...mechanics, id: mechanics.code, origin: null, result: 27 };
-    const served: University = { ...otherUniversity, backend: "http://hub.test" };
-    replaceGlobalFetch(answeringPaths({ ...backend, "/v1/universities/other": served }));
-    await openAt("/booklet/other-course", { store, lists: { [OWN_KEY]: [own] } });
-    for (const step of [
-      "Cambia dipartimento",
-      "Cambia ateneo",
-      "Università Altrove, Esempio, UNIES",
-      "Dipartimento di Scienze, DS",
-      "Astronomia, triennale, L-01",
-    ]) {
-      await press(step);
-    }
-    const chosenBefore = await screen.findByRole("checkbox", {
-      ...mechanicsOption,
-      checked: false,
-    });
+    const { "/v1/degree-courses/l-01/subjects": _notServed, ...others } = backend;
+    replaceGlobalFetch(answeringPaths(others));
+    await openAt("/booklet/other-course?search=Filologia");
 
     // act
-    await fireEvent.press(chosenBefore);
-    const storedAfterAdding: unknown = JSON.parse(store.saved.get(SUBJECTS_KEY) ?? "null");
-    await fireEvent.press(screen.getByRole("checkbox", mechanicsOption));
-    await press("Rimuovi");
+    await press("Astronomia, triennale, L-01");
+    const message = await screen.findByText(NO_CATALOGUE);
+    const retry = screen.queryByRole("button", { name: "Riprova" });
+    await press("Aggiungi a mano");
 
     // assert
-    expect(storedAfterAdding).toMatchObject({ [OWN_KEY]: [{ id: "1001" }, { id: "other/1001" }] });
-    expect(JSON.parse(store.saved.get(SUBJECTS_KEY) ?? "null")).toEqual({ [OWN_KEY]: [own] });
+    expect(message).toBeTruthy();
+    expect(retry).toBeNull();
+    expect((await screen.findByLabelText("Nome")).props.value).toBe("Filologia");
   });
 
   it("shows a course that the backend has added since the page opened", async () => {
@@ -416,6 +420,12 @@ describe("the search in another course", () => {
   it.each([
     { name: "without a course", address: "/booklet/other-course-subjects" },
     { name: "with a broken course", address: "/booklet/other-course-subjects?origin=%7B" },
+    {
+      name: "with a course of another university",
+      address: `/booklet/other-course-subjects?origin=${encodeURIComponent(
+        JSON.stringify({ ...sampleOrigin, universityId: "served" }),
+      )}`,
+    },
   ])("asks for the course when its page is opened $name", async ({ address }) => {
     // act
     await openAt(address);

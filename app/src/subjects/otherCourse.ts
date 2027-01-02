@@ -19,16 +19,20 @@ export function firstQuestion(university: University, department: Department): C
 export type FoundCatalogue =
   { kind: "own" } | { kind: "other"; origin: SubjectOrigin } | { kind: "none" };
 
-/** Finds the catalogue of a place. `ownKey` is the key of the list of the student's own course. */
+/**
+ * Finds the catalogue of a place. `own` is the student's university, and the key of the list of
+ * their course. Only the backend of that university is asked, and a request names just the
+ * course: another university can use the same id for a different course, so it has no catalogue.
+ */
 export function catalogueOf(
   { university, department, course }: Place,
-  ownKey: string,
+  own: { universityId: string; key: string },
 ): FoundCatalogue {
-  if (course !== null && listKey(university.id, department.id, course.id) === ownKey) {
+  if (course !== null && listKey(university.id, department.id, course.id) === own.key) {
     return { kind: "own" };
   }
-  // A university without a backend has no catalogue to ask for.
-  if (course === null || university.backend === null) {
+  const isAskable = university.backend !== null && university.id === own.universityId;
+  if (course === null || !isAskable) {
     return { kind: "none" };
   }
   const { id, name, level } = course;

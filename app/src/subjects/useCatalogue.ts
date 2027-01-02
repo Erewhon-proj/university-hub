@@ -43,7 +43,7 @@ export function useCatalogue(copyKey: string | null, courseId: string): Catalogu
         return;
       }
       if (result.source === "error") {
-        dispatch({ type: "failed" });
+        dispatch({ type: result.answered ? "notServed" : "failed" });
         return;
       }
       dispatch({ type: "answered", catalogue: result.data });
