@@ -1,7 +1,8 @@
-import { Pressable, StyleSheet, Text, View } from "react-native";
+import { StyleSheet, Text, View } from "react-native";
 
 import { fontFamily } from "../../theme/fonts";
 import { useTheme } from "../../theme/useTheme";
+import { PressableScale } from "../../ui/PressableScale";
 
 type CheckRowProps = {
   label: string;
@@ -19,7 +20,7 @@ export function CheckRow({ label, checked, depth = 0, swatch, onPress }: CheckRo
   const { colors } = useTheme();
   const filled = checked !== false;
   return (
-    <Pressable
+    <PressableScale
       role="checkbox"
       aria-checked={checked}
       aria-label={label}
@@ -39,7 +40,7 @@ export function CheckRow({ label, checked, depth = 0, swatch, onPress }: CheckRo
       </View>
       {swatch !== undefined && <View style={[styles.swatch, { backgroundColor: swatch }]} />}
       <Text style={[styles.label, { color: colors.ink }]}>{label}</Text>
-    </Pressable>
+    </PressableScale>
   );
 }
 
@@ -53,7 +54,7 @@ type RadioRowProps = {
 export function RadioRow({ label, checked, onPress }: RadioRowProps) {
   const { colors } = useTheme();
   return (
-    <Pressable
+    <PressableScale
       role="radio"
       aria-checked={checked}
       aria-label={label}
@@ -64,7 +65,7 @@ export function RadioRow({ label, checked, onPress }: RadioRowProps) {
         {checked && <View style={[styles.dot, { backgroundColor: colors.activeBackground }]} />}
       </View>
       <Text style={[styles.label, { color: colors.ink }]}>{label}</Text>
-    </Pressable>
+    </PressableScale>
   );
 }
 

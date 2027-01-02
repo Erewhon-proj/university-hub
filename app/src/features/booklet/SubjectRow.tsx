@@ -1,6 +1,6 @@
 import { Ionicons } from "@expo/vector-icons";
 import { useState } from "react";
-import { Pressable, StyleSheet, Text, View } from "react-native";
+import { StyleSheet, Text, View } from "react-native";
 
 import { useSettings } from "../../settings/SettingsContext";
 import type { ChosenSubject } from "../../subjects/chosenSubjects";
@@ -12,6 +12,7 @@ import { courseWithLevel } from "../../university/choice";
 import { RemoveSheet } from "../subjects/RemoveSheet";
 import { ResultSheet } from "./ResultSheet";
 import { resultText } from "./resultText";
+import { PressableScale } from "../../ui/PressableScale";
 
 type SubjectRowProps = {
   subject: ChosenSubject;
@@ -44,7 +45,7 @@ export function SubjectRow({ subject, onRemove, onResult }: SubjectRowProps) {
   const close = () => setOpen(null);
   return (
     <View role="listitem" style={[styles.row, { borderColor: colors.line }]}>
-      <Pressable
+      <PressableScale
         role="button"
         aria-label={texts.booklet.openResult(
           name,
@@ -63,15 +64,15 @@ export function SubjectRow({ subject, onRemove, onResult }: SubjectRowProps) {
         ) : (
           <Text style={[styles.result, { color: colors.activeTint }]}>{written.label}</Text>
         )}
-      </Pressable>
-      <Pressable
+      </PressableScale>
+      <PressableScale
         role="button"
         aria-label={texts.subjects.remove(name)}
         onPress={() => setOpen("removal")}
         style={styles.remove}
       >
         <Ionicons name="trash-outline" size={20} color={colors.muted} aria-hidden />
-      </Pressable>
+      </PressableScale>
       <ResultSheet
         subject={subject}
         visible={open === "result"}

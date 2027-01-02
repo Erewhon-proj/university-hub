@@ -26,6 +26,7 @@ import {
   type InfoSheetStop,
 } from "./infoSheetStops";
 import { useAndroidBack } from "./Sheet";
+import { PressableScale } from "./PressableScale";
 
 type InfoButtonProps = {
   onPress: () => void;
@@ -38,7 +39,7 @@ export function InfoButton({ onPress, name }: InfoButtonProps) {
   const { colors } = useTheme();
   const texts = useTexts();
   return (
-    <Pressable
+    <PressableScale
       role="button"
       aria-label={name === undefined ? texts.infoSheet.open : `${texts.infoSheet.open}: ${name}`}
       onPress={onPress}
@@ -46,7 +47,7 @@ export function InfoButton({ onPress, name }: InfoButtonProps) {
       style={styles.infoButton}
     >
       <Ionicons name="information-circle-outline" size={24} color={colors.muted} aria-hidden />
-    </Pressable>
+    </PressableScale>
   );
 }
 
@@ -180,7 +181,7 @@ function InfoPanel({ onClose, summary, details }: Omit<InfoSheetProps, "visible"
         ]}
       >
         <View style={styles.header}>
-          <Pressable
+          <PressableScale
             role="button"
             aria-label={texts.infoSheet.close}
             onPress={close}
@@ -188,17 +189,17 @@ function InfoPanel({ onClose, summary, details }: Omit<InfoSheetProps, "visible"
             style={[styles.close, { backgroundColor: colors.surface }]}
           >
             <Ionicons name="close" size={20} color={colors.ink} aria-hidden />
-          </Pressable>
+          </PressableScale>
         </View>
         <ScrollView style={styles.scroll} contentContainerStyle={styles.content}>
           {summary}
           {(dragging || showsDetails(stop)) && details}
           {!dragging && stop !== nextStop(stop) && (
-            <Pressable role="button" onPress={() => goTo(nextStop(stop))} style={styles.more}>
+            <PressableScale role="button" onPress={() => goTo(nextStop(stop))} style={styles.more}>
               <Text style={[styles.moreText, { color: colors.activeTint }]}>
                 {texts.infoSheet.more}
               </Text>
-            </Pressable>
+            </PressableScale>
           )}
         </ScrollView>
         {/* Dragging is for touch. "Show more" and the close button do the same for everyone. */}

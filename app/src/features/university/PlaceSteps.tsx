@@ -1,6 +1,6 @@
 import { Ionicons } from "@expo/vector-icons";
 import { useState, type ReactNode } from "react";
-import { Pressable, StyleSheet, Text, View } from "react-native";
+import { StyleSheet, Text, View } from "react-native";
 
 import type { Department, DegreeCourse, University } from "../../lib/api/universities";
 import { backendAddress } from "../../settings/backendAddress";
@@ -14,6 +14,7 @@ import { localizedText } from "../../university/localizedText";
 import { ChoiceList } from "./ChoiceList";
 import { SheetButton } from "../../ui/Sheet";
 import { UniversityStep } from "./UniversityStep";
+import { PressableScale } from "../../ui/PressableScale";
 
 type PlaceStepsProps = {
   /** The step shown first, with the parts of the choice made before it. */
@@ -121,14 +122,14 @@ function StepHeading({ text, onBack }: { text: string; onBack?: () => void }) {
   return (
     <View style={styles.headingRow}>
       {onBack && (
-        <Pressable
+        <PressableScale
           role="button"
           aria-label={texts.common.back}
           onPress={onBack}
           style={[styles.back, { backgroundColor: colors.surface }]}
         >
           <Ionicons name="chevron-back" size={22} color={colors.ink} aria-hidden />
-        </Pressable>
+        </PressableScale>
       )}
       <Text role="heading" style={[styles.heading, { color: colors.ink }]}>
         {text}

@@ -12,6 +12,7 @@ import {
 
 import { fontFamily } from "../theme/fonts";
 import { useTheme } from "../theme/useTheme";
+import { PressableScale } from "./PressableScale";
 
 type SheetProps = {
   visible: boolean;
@@ -131,7 +132,7 @@ export function SheetButton({
 }: SheetButtonProps) {
   const { colors } = useTheme();
   return (
-    <Pressable
+    <PressableScale
       role="button"
       disabled={disabled}
       onPress={onPress}
@@ -143,7 +144,7 @@ export function SheetButton({
       <Text style={[styles.buttonText, { color: primary ? colors.activeTint : colors.ink }]}>
         {label}
       </Text>
-    </Pressable>
+    </PressableScale>
   );
 }
 

@@ -1,4 +1,4 @@
-import { Pressable, StyleSheet, Text, View } from "react-native";
+import { StyleSheet, Text, View } from "react-native";
 
 import type { NewsItem } from "../../lib/api/news";
 import { useSettings } from "../../settings/SettingsContext";
@@ -9,6 +9,7 @@ import { useUniversity } from "../../university/UniversityContext";
 import { fullDay, localDayOf } from "./dates";
 import { DayBadge, NewsMeta, StarButton } from "./NewsParts";
 import { sourceLabel } from "./sources";
+import { PressableScale } from "../../ui/PressableScale";
 
 type NewsRowProps = {
   item: NewsItem;
@@ -35,7 +36,7 @@ export function NewsRow({ item, onOpen }: NewsRowProps) {
     .join(", ");
   return (
     <View style={[styles.row, { backgroundColor: colors.surface }]}>
-      <Pressable
+      <PressableScale
         role="button"
         aria-label={label}
         onPress={() => onOpen(item)}
@@ -51,7 +52,7 @@ export function NewsRow({ item, onOpen }: NewsRowProps) {
             </Text>
           )}
         </View>
-      </Pressable>
+      </PressableScale>
       <StarButton item={item} />
     </View>
   );

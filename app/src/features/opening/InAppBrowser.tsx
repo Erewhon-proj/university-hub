@@ -7,7 +7,7 @@ import {
   type ReactNode,
   type RefObject,
 } from "react";
-import { Animated, Linking, Modal, Pressable, StyleSheet, Text, View } from "react-native";
+import { Animated, Linking, Modal, StyleSheet, Text, View } from "react-native";
 import { SafeAreaProvider, SafeAreaView } from "react-native-safe-area-context";
 import { WebView, type WebViewNavigation } from "react-native-webview";
 
@@ -142,7 +142,7 @@ function BrowserPageView({ page, onClose, backRef, appBar }: BrowserPageViewProp
               disabled={!history.canGoForward}
               onPress={() => web.current?.goForward()}
             />
-            <Pressable
+            <PressableScale
               role="button"
               aria-label={addressShown ? texts.opening.hideAddress : texts.opening.showAddress}
               aria-expanded={addressShown}
@@ -152,13 +152,13 @@ function BrowserPageView({ page, onClose, backRef, appBar }: BrowserPageViewProp
               <Text numberOfLines={1} style={[styles.host, { color: colors.ink }]}>
                 {hostOf(history.url)}
               </Text>
-            </Pressable>
+            </PressableScale>
             <ConnectionBadge />
             {appBar !== null && (
               <BarToggle shown={barShown} onPress={() => setBarShown(!barShown)} />
             )}
             {page.info !== null && <InfoButton onPress={() => setInfoOpen(true)} />}
-            <Pressable
+            <PressableScale
               role="link"
               aria-label={texts.opening.realSite}
               onPress={() => void Linking.openURL(history.url)}
@@ -166,7 +166,7 @@ function BrowserPageView({ page, onClose, backRef, appBar }: BrowserPageViewProp
               style={styles.barButton}
             >
               <Ionicons name="open-outline" size={22} color={colors.ink} aria-hidden />
-            </Pressable>
+            </PressableScale>
           </View>
           {addressShown && <AddressPanel url={history.url} />}
         </View>

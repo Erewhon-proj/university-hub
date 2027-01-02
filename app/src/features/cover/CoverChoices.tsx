@@ -1,5 +1,5 @@
 import { useState } from "react";
-import { Pressable, ScrollView, StyleSheet, Text, View } from "react-native";
+import { ScrollView, StyleSheet, Text, View } from "react-native";
 
 import { BUNDLED_COVERS, type CoverChoice } from "../../cover/cover";
 import { useCover } from "../../cover/CoverContext";
@@ -8,6 +8,7 @@ import { pickCoverImage } from "../../lib/image/pickCoverImage";
 import { useTexts } from "../../texts";
 import { fontFamily } from "../../theme/fonts";
 import { useTheme } from "../../theme/useTheme";
+import { PressableScale } from "../../ui/PressableScale";
 
 /**
  * The cover choices: every bundled cover, the own image when there is one, and the button that
@@ -42,7 +43,7 @@ export function CoverChoices() {
             const checked = cover.choice === choice;
             const label = choice === "own" ? texts.cover.own : texts.cover.names[choice];
             return (
-              <Pressable
+              <PressableScale
                 key={choice}
                 role="radio"
                 aria-checked={checked}
@@ -67,12 +68,12 @@ export function CoverChoices() {
                 >
                   {label}
                 </Text>
-              </Pressable>
+              </PressableScale>
             );
           })}
         </View>
       </ScrollView>
-      <Pressable
+      <PressableScale
         role="button"
         aria-label={texts.cover.choose}
         aria-disabled={picking}
@@ -81,7 +82,7 @@ export function CoverChoices() {
         style={[styles.choose, { backgroundColor: colors.surface, borderColor: colors.line }]}
       >
         <Text style={[styles.chooseText, { color: colors.ink }]}>{texts.cover.choose}</Text>
-      </Pressable>
+      </PressableScale>
       {failed && (
         <Text role="alert" style={[styles.failed, { color: colors.activeTint }]}>
           {texts.cover.failed}

@@ -1,4 +1,4 @@
-import { Pressable, StyleSheet, Text, View } from "react-native";
+import { StyleSheet, Text, View } from "react-native";
 
 import type { NewsItem, NewsType } from "../../lib/api/news";
 import { useSettings } from "../../settings/SettingsContext";
@@ -11,6 +11,7 @@ import { useNews } from "./NewsContext";
 import { isSaved } from "./saved";
 import { sourceLabel } from "./sources";
 import { TYPE_COLORS, TYPE_INK } from "./typeColors";
+import { PressableScale } from "../../ui/PressableScale";
 
 type NewsMetaProps = {
   item: NewsItem;
@@ -66,7 +67,7 @@ export function StarButton({ item }: { item: NewsItem }) {
   const { saved, toggle } = useNews();
   const on = isSaved(saved, item.url);
   return (
-    <Pressable
+    <PressableScale
       role="button"
       aria-label={on ? texts.news.unsave : texts.news.save}
       hitSlop={8}
@@ -76,7 +77,7 @@ export function StarButton({ item }: { item: NewsItem }) {
       <Text style={[styles.starText, { color: on ? colors.activeTint : colors.muted }]}>
         {on ? "★" : "☆"}
       </Text>
-    </Pressable>
+    </PressableScale>
   );
 }
 

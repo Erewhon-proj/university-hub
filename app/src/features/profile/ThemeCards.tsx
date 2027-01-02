@@ -1,4 +1,4 @@
-import { Pressable, StyleSheet, Text, View } from "react-native";
+import { StyleSheet, Text, View } from "react-native";
 
 import { useSettings } from "../../settings/SettingsContext";
 import { THEME_CHOICES, type ThemeChoice } from "../../settings/settings";
@@ -6,6 +6,7 @@ import { useTexts } from "../../texts";
 import { fontFamily } from "../../theme/fonts";
 import { mattina, notte, type Theme } from "../../theme/themes";
 import { useTheme } from "../../theme/useTheme";
+import { PressableScale } from "../../ui/PressableScale";
 
 /** The themes each card previews: Automatico shows both, half and half. */
 const PREVIEWS: Record<ThemeChoice, readonly Theme[]> = {
@@ -24,7 +25,7 @@ export function ThemeCards() {
       {THEME_CHOICES.map((choice) => {
         const checked = settings.theme === choice;
         return (
-          <Pressable
+          <PressableScale
             key={choice}
             role="radio"
             aria-checked={checked}
@@ -60,7 +61,7 @@ export function ThemeCards() {
             >
               {texts.profile.themes[choice]}
             </Text>
-          </Pressable>
+          </PressableScale>
         );
       })}
     </View>

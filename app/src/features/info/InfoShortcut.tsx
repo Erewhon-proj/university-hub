@@ -1,6 +1,6 @@
 import { Ionicons } from "@expo/vector-icons";
 import { Link } from "expo-router";
-import { Pressable, StyleSheet, Text, View } from "react-native";
+import { StyleSheet, Text, View } from "react-native";
 
 import { useSettings } from "../../settings/SettingsContext";
 import { useTexts } from "../../texts";
@@ -8,6 +8,7 @@ import { fontFamily } from "../../theme/fonts";
 import { useTheme } from "../../theme/useTheme";
 import { localizedText } from "../../university/localizedText";
 import { useUniversity } from "../../university/UniversityContext";
+import { PressableScale } from "../../ui/PressableScale";
 
 /** The card of Home that opens the contacts of the chosen department. */
 export function InfoShortcut() {
@@ -21,7 +22,7 @@ export function InfoShortcut() {
   const departmentName = localizedText(department.name, language, university.language);
   return (
     <Link href="/info" asChild>
-      <Pressable
+      <PressableScale
         role="link"
         aria-label={`${texts.info.title}, ${departmentName}`}
         // Link passes the style on to the Pressable, and it accepts only one style object.
@@ -33,7 +34,7 @@ export function InfoShortcut() {
           <Text style={[styles.department, { color: colors.muted }]}>{departmentName}</Text>
         </View>
         <Ionicons name="chevron-forward" size={18} color={colors.muted} aria-hidden />
-      </Pressable>
+      </PressableScale>
     </Link>
   );
 }

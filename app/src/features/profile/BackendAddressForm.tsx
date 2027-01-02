@@ -1,5 +1,5 @@
 import { useState } from "react";
-import { Pressable, StyleSheet, Text, TextInput, View } from "react-native";
+import { StyleSheet, Text, TextInput, View } from "react-native";
 
 import {
   addressToStore,
@@ -10,6 +10,7 @@ import { useSettings } from "../../settings/SettingsContext";
 import { useTexts } from "../../texts";
 import { fontFamily } from "../../theme/fonts";
 import { useTheme } from "../../theme/useTheme";
+import { PressableScale } from "../../ui/PressableScale";
 
 type Feedback = "none" | "saved" | "invalid";
 
@@ -51,7 +52,7 @@ export function BackendAddressForm() {
         ]}
       />
       <View style={styles.row}>
-        <Pressable
+        <PressableScale
           role="button"
           onPress={save}
           style={[styles.button, { backgroundColor: colors.activeBackground }]}
@@ -59,7 +60,7 @@ export function BackendAddressForm() {
           <Text style={[styles.buttonText, { color: colors.activeTint }]}>
             {texts.profile.backend.save}
           </Text>
-        </Pressable>
+        </PressableScale>
         {feedback === "saved" && (
           <Text style={[styles.text, { color: colors.muted }]}>{texts.profile.backend.saved}</Text>
         )}

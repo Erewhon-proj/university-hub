@@ -1,8 +1,9 @@
-import { Pressable, StyleSheet, Text, View } from "react-native";
+import { StyleSheet, Text, View } from "react-native";
 
 import { useTexts } from "../texts";
 import { fontFamily } from "../theme/fonts";
 import { useTheme } from "../theme/useTheme";
+import { PressableScale } from "./PressableScale";
 
 type ErrorBoxProps = {
   /** What went wrong, when it is not simply that the data could not be loaded. */
@@ -21,7 +22,7 @@ export function ErrorBox({ message, onRetry }: ErrorBoxProps) {
       <Text role="alert" style={[styles.message, { color: colors.ink }]}>
         {message ?? texts.dataSource.error}
       </Text>
-      <Pressable
+      <PressableScale
         role="button"
         onPress={onRetry}
         style={[styles.button, { backgroundColor: colors.activeBackground }]}
@@ -29,7 +30,7 @@ export function ErrorBox({ message, onRetry }: ErrorBoxProps) {
         <Text style={[styles.buttonText, { color: colors.activeTint }]}>
           {texts.dataSource.retry}
         </Text>
-      </Pressable>
+      </PressableScale>
     </View>
   );
 }

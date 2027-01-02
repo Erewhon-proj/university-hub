@@ -1,14 +1,6 @@
 import { router } from "expo-router";
 import { useState } from "react";
-import {
-  FlatList,
-  Platform,
-  Pressable,
-  RefreshControl,
-  StyleSheet,
-  Text,
-  View,
-} from "react-native";
+import { FlatList, Platform, RefreshControl, StyleSheet, Text, View } from "react-native";
 import { useSafeAreaInsets } from "react-native-safe-area-context";
 
 import type { NewsFeed, NewsItem } from "../../lib/api/news";
@@ -26,6 +18,7 @@ import { visibleNews } from "./filters";
 import { useNews } from "./NewsContext";
 import { NewsFilterBar } from "./NewsFilterBar";
 import { NewsRow } from "./NewsRow";
+import { PressableScale } from "../../ui/PressableScale";
 
 /**
  * The news of the chosen department, under a search bar and filters that stay in place. With
@@ -56,7 +49,7 @@ export function NewsScreen() {
           <Text role="alert" style={[styles.collectedText, { color: colors.ink }]}>
             {texts.news.notLoaded(failed.map(({ shortName }) => shortName).join(", "))}
           </Text>
-          <Pressable
+          <PressableScale
             role="button"
             onPress={reload}
             style={[styles.clear, { backgroundColor: colors.activeBackground }]}
@@ -64,7 +57,7 @@ export function NewsScreen() {
             <Text style={[styles.clearText, { color: colors.activeTint }]}>
               {texts.dataSource.retry}
             </Text>
-          </Pressable>
+          </PressableScale>
         </View>
       )}
     </>
@@ -99,7 +92,7 @@ export function NewsScreen() {
                 <Text style={[styles.message, { color: colors.muted }]}>
                   {texts.news.noResults}
                 </Text>
-                <Pressable
+                <PressableScale
                   role="button"
                   onPress={() => {
                     setQuery("");
@@ -110,7 +103,7 @@ export function NewsScreen() {
                   <Text style={[styles.clearText, { color: colors.activeTint }]}>
                     {texts.news.clearAll}
                   </Text>
-                </Pressable>
+                </PressableScale>
               </View>
             )
           }
@@ -144,7 +137,7 @@ function CollectedLine({ feed, demo, onRefresh }: CollectedLineProps) {
               dayUnlessToday(feed.collectedAt, new Date(), language),
             )}
       </Text>
-      <Pressable
+      <PressableScale
         role="button"
         aria-label={texts.news.refresh}
         hitSlop={8}
@@ -152,7 +145,7 @@ function CollectedLine({ feed, demo, onRefresh }: CollectedLineProps) {
         style={styles.refresh}
       >
         <Text style={[styles.refreshText, { color: colors.activeTint }]}>↻</Text>
-      </Pressable>
+      </PressableScale>
     </View>
   );
 }

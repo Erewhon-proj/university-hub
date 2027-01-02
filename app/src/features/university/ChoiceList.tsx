@@ -1,7 +1,8 @@
-import { Pressable, StyleSheet, Text, View } from "react-native";
+import { StyleSheet, Text, View } from "react-native";
 
 import { fontFamily } from "../../theme/fonts";
 import { useTheme } from "../../theme/useTheme";
+import { PressableScale } from "../../ui/PressableScale";
 
 export type ChoiceItem = {
   id: string;
@@ -17,7 +18,7 @@ export function ChoiceList({ items }: { items: ChoiceItem[] }) {
   return (
     <View style={styles.list}>
       {items.map(({ id, name, detail, onChoose }) => (
-        <Pressable
+        <PressableScale
           key={id}
           role="button"
           aria-label={`${name}, ${detail}`}
@@ -26,7 +27,7 @@ export function ChoiceList({ items }: { items: ChoiceItem[] }) {
         >
           <Text style={[styles.name, { color: colors.ink }]}>{name}</Text>
           <Text style={[styles.detail, { color: colors.muted }]}>{detail}</Text>
-        </Pressable>
+        </PressableScale>
       ))}
     </View>
   );
